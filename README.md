@@ -4,6 +4,10 @@
 
 求职意向：编辑 / 内容运营实习
 
+## 在线地址（GitHub Pages，永久）
+
+**https://manzuganjiyi.github.io/Portfolio/**
+
 ## 本地预览
 
 ```bash
@@ -12,19 +16,27 @@ python -m http.server 8000
 # 然后访问 http://localhost:8000
 ```
 
-## 部署（GitHub Pages）
+## 部署说明
 
-本仓库已配好 Git LFS 处理 `assets/*.mp4`（视频），其余为静态文件。
-
-推送到 GitHub 后，在仓库 **Settings → Pages** 选择 `main` 分支、`/ (root)` 目录，保存即可获得 `https://<用户名>.github.io/<仓库名>/` 永久地址。
-
-> 注意：GitHub 免费账户的 LFS 带宽为 1GB/月。两个视频共约 309MB，适合作品集这类低频访问场景；若担心带宽，可把视频改为外链（B 站 / 对象存储）后在 `index.html` 中替换 `assets/media*.mp4` 路径。
+- 网站为纯静态文件（`index.html` + `assets/` 图片），由 GitHub Pages 从 `main` 分支根目录构建。
+- 两个视频（共约 309MB）**托管在 GitHub Releases**（`media-v1` 标签），通过 `https://github.com/Manzuganjiyi/Portfolio/releases/download/media-v1/media*.mp4` 引用。原因：GitHub Pages 不服务 Git LFS 里的视频二进制（只会得到几字节的指针文件），而 Release 资产可公开流式播放，且与仓库同生命周期、稳定可用。
+- `assets/*.mp4` 走 Git LFS 仅用于本地仓库存档，线上播放不依赖它们。
 
 ## 目录结构
 
 ```
 index.html        # 网站入口
-assets/           # 图片与视频（*.mp4 走 LFS）
-  media1.mp4      # 《二十而已，我正要长大》成人初显期科普视频
-  media2.mp4      # 笔搭子产品演示
+assets/           # 图片（png/jpg/svg）；*.mp4 走 LFS 仅本地存档
+  image17.png     # 视频1 海报
+  image45.png     # 视频2 海报
+build_site.py     # 站点生成脚本
+```
+
+## 修改后更新
+
+```bash
+python build_site.py && cp portfolio.html index.html
+git add index.html build_site.py README.md
+git commit -m "更新内容"
+git push
 ```
