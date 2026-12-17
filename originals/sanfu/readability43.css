@@ -1,0 +1,23 @@
+/* Local display font and readable viewport. Original game's colors unchanged. */
+@font-face{font-family:Story43;src:url('../../assets/editorial-serif43.woff2') format('woff2');font-weight:200 900;font-display:swap}
+body{font-family:Story43,'Songti SC',serif;font-size:16px}
+html,.detail,#screen-ritual{scrollbar-width:thin;scrollbar-color:var(--dim,var(--muted)) transparent;color-scheme:dark}
+body:has(.detail.open){overflow:hidden}
+.detail{right:0!important;width:min(860px,100%);height:100dvh;transform:translateX(102%);transition:transform .45s cubic-bezier(.16,1,.3,1);overscroll-behavior:contain;font-size:17px}
+.detail.open{transform:translateX(0)}
+.detail .close{position:sticky;top:0;display:block;margin:0 0 14px auto;padding:8px 12px;z-index:3;background:var(--panel2)}
+.layout>.main{overflow:visible}
+.wrap{max-width:1120px;padding:28px 32px 50px}
+.wrap>p:first-child{display:none}.wrap>.banner{margin-bottom:20px;font-size:14px}.wrap>.sub{margin-bottom:20px;font-size:14px}
+.wrap .foot{display:none}
+body:has(#stage-read[style*="block"]) .wrap>:is(h1,.sub,.banner){display:none}
+.instructions p,.instructions li{font-family:Story43,'Songti SC',serif;font-size:15px;line-height:1.85}.instructions .lead{font-family:Story43,'Songti SC',serif;font-size:14px}
+#stage-read[style*="block"]{display:grid!important;grid-template-columns:210px minmax(0,1fr);column-gap:32px;align-items:start}
+#stage-read>.name-line{grid-column:1/-1;margin-top:12px}
+#nights{grid-column:1;grid-row:3/5;position:sticky;top:20px;margin:20px 0 0;gap:8px}
+.night{padding:10px 12px}.night .t{font-size:14px;letter-spacing:0}.night .s{font-size:12px}.night[aria-current=true]{border-color:var(--cinnabar)}
+#letter-host{grid-column:2;min-width:0;scroll-margin-top:16px}.letter{font-size:18px;line-height:1.95;padding:24px;margin-top:20px;min-height:300px}
+#guide-host{grid-column:2}
+@media(max-width:650px){.wrap{padding:24px 18px 36px}#stage-read[style*="block"]{display:block!important}#nights{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px 0 12px}.night{padding:10px 6px;display:block;line-height:1.45}.night .t{font-size:12px}.night .s{display:block;font-size:11px;margin-top:6px}.letter{padding:20px 18px;font-size:17px}.detail{padding:18px 18px 45px!important}.detail .sub{font-size:14px}.day .tx{font-size:16px;line-height:1.9}}
+@media(prefers-reduced-motion:reduce){.detail{transition:none}}
+@media(max-width:650px){#nights{position:sticky;top:0;z-index:3;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--bg);padding:8px 0;margin-top:15px}.night{padding:9px 4px;text-align:center}.night:before{content:attr(data-night43);font-size:16px}.night .t,.night .s{display:none}#letter-host{scroll-margin-top:62px}.letter{margin-top:8px}}

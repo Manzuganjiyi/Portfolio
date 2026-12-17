@@ -1,0 +1,116 @@
+/* Impeccable typeset + distill. The approved palette is unchanged. */
+@font-face{font-family:Display45;src:url('assets/display-xiaowei45.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+body.story45{--type-display:Display45,Editorial43,serif;--type-body:Interface41,'Microsoft YaHei',sans-serif;--reading43:var(--type-display);--text-body:1rem;--text-caption:.875rem;--text-title:clamp(2.5rem,5.2vw,5rem);font-family:var(--type-body);font-synthesis:none;font-kerning:normal}
+.story45 .story-stage44{grid-template-rows:minmax(260px,1fr) 156px 104px;padding:20px 4vw 0;gap:0}
+.story45 .story-top44,.story45 .story-bridge44,.story45 .story-ruler44,.story45 .story-prev44,.story45 .story-next44{display:none!important}
+.story45 .fold-space44{grid-row:1;width:100%;max-width:1240px;padding:0;perspective:1600px}
+.story45 .fold-space44:before,.story45 .paper-front44:after,.story45 .front-stamp44,.story45 .crease44{display:none}
+.story45 .story-heading44{grid-row:2;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:8px 48px;align-content:center;padding:12px 0 16px}
+.story45 .story-kind44{font-size:.875rem;letter-spacing:.025em;line-height:1.5;color:var(--rust)}
+.story45 .story-heading44 h1{font:400 var(--text-title)/1.12 var(--type-display)!important;letter-spacing:0!important;margin:0!important;max-width:none;text-wrap:balance}
+.story45 .story-note44{font:400 1rem/1.75 var(--type-body);color:var(--muted);max-width:29em;margin:0;align-self:center}
+.story45 .paper-front44{border:0;transform-origin:center center;will-change:transform,opacity;cursor:pointer}
+.story45 .paper-front44 .artifact37{position:relative!important;inset:auto!important;width:90%!important;height:94%!important;max-width:1040px;transform:none!important;opacity:1!important}
+.story45 .open-material45{position:absolute;inset:0;width:100%;height:100%;padding:0;cursor:pointer;background:none}
+.story45 .open-material45:focus-visible{outline-offset:-8px}
+.story45 .ttc-front41{display:block;height:100%;max-width:780px;margin:auto}
+.story45 .ttc-front41>figure{display:none}
+.story45 .ttc-front41 .report-front41{height:100%;gap:0;align-items:center}
+.story45 .ttc-front41 .report-front41 img{width:50%;height:100%;object-fit:contain}
+.story45 .ttc-front41 .report-front41 img:first-child{transform:perspective(1200px) rotateY(8deg)!important}
+.story45 .ttc-front41 .report-front41 img:last-child{transform:perspective(1200px) rotateY(-8deg)!important}
+.story45 .paper-front44.object-product .artifact37{width:82%!important;max-width:1020px;height:94%!important}
+.story45 .product-object40{border:0!important;box-shadow:none;max-width:100%;margin:auto}
+.story45 .product-object40>span{display:none}
+.story45 .product-object40 img{height:100%!important;object-fit:contain!important}
+.story45 .paper-front44.object-game .artifact37{width:64%!important;max-width:680px}
+.story45 .ritual-object40>img{height:40%;max-height:none;bottom:0}
+.story45 .ritual-object40>div{height:88%;top:0;bottom:auto;gap:10%}
+.story45 .paper-front44.object-music .artifact37{width:100%!important;height:94%!important}
+.story45 .paper-front44.object-music .artifact37>img{width:100%;height:100%;object-fit:contain;transform:none;box-shadow:none}
+.story45 .paper-front44 .bili-front41{display:block;max-width:900px;margin:auto}
+.story45 .paper-front44 .bili-front41>img{object-fit:contain}
+.story45 .paper-back44{background:none;border:0;padding:24px 40px;max-width:1160px;margin:auto}
+.story45 .paper-back44 :is(button,p){font-family:var(--type-body)}
+.story45 .paper-back44 .specimen-label44{font-size:.875rem;margin-bottom:24px}
+.story45 .paper-back44 .specimen-foot44{font-size:.875rem;line-height:1.6}
+.story45 .paper-back44 .quote44{font:400 clamp(1.8rem,3vw,2.75rem)/1.65 var(--type-display)!important}
+.story45 .reply44{gap:72px}.story45 .reply44 p,.story45 .reply44 button{font-size:1rem;line-height:1.8}
+.story45 .reply44 small{font-size:.875rem}.story45 .reply44 strong{font:400 2rem/1.6 var(--type-display)}
+.story45 .delivery-item44>span:last-child{font-size:.875rem}.story45 .delivery-item44 strong{font-size:1.125rem}
+.story45 .delivery44 .seed44{font:400 1.375rem var(--type-display)}
+.story45 .causal-nodes44 button,.story45 .voice44{background:var(--base)}
+.story45 .causal-nodes44 strong{font:400 clamp(2rem,3.5vw,3.25rem)/1.6 var(--type-display)}
+.story45 .causal-nodes44 :is(small,span),.story45 .causal44>p{font-size:.875rem}
+.story45 .lesson-note44{font:400 1.625rem/1.7 var(--type-display)}
+.story45 .voice44 strong{font:400 2.25rem/1.5 var(--type-display)}
+.story45 .story-bottom44{grid-row:3;padding:0;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end}
+.story45 .story-controls44{justify-content:flex-end;gap:28px;min-height:48px}
+.story45 .story-controls44 .fold-button44{min-width:0;font:400 .9375rem var(--type-body);color:var(--muted);padding:12px 0}
+.story45 .story-controls44 .story-open44{position:static;font:500 1rem var(--type-body);border:0;color:var(--ink);padding:12px 0}
+.story45 .story-chapters44{margin:0;gap:24px;justify-content:flex-start;min-height:52px;align-items:center}
+.story45 .story-chapters44 button{font:400 .875rem var(--type-body);padding:14px 0;border-top:1px solid transparent;opacity:.8}
+.story45 .story-chapters44 button[aria-current=step]{border-color:var(--rust);opacity:1;color:var(--ink)}
+.story45 .story-chapters44 button span{margin-left:8px}
+.story45 .story-chapters44 button:last-child{margin-left:auto}
+.story45 .motion45{position:absolute;top:12px;left:0;font:400 .8125rem var(--type-body);color:var(--muted);padding:6px 0}
+.story45 .story-end44 h2{font:400 clamp(2.5rem,4.5vw,4rem)/1.3 var(--type-display)}
+.story45 .story-end44 p,.story45 .story-end44 small{font-size:1rem}
+.story45 #project-reader #project-body>.case-prelude39>h1,.story45 #project-reader #project-body .process42 h2,.story45 #project-reader #project-body .music-copy h2{font-family:var(--type-display)!important;font-weight:400!important;letter-spacing:0!important;line-height:1.3!important}
+.story45 #project-reader #project-body>.case-prelude39>h1{font-size:clamp(2.5rem,5.5vw,5.25rem)!important}
+body.story45.experience41 #project-reader[data-case39] #project-body>.case-prelude39>h1{font-family:var(--type-display)!important;font-weight:400!important;letter-spacing:0!important}
+.story45 #project-reader #project-body .process42 h2{font-size:clamp(2rem,3.3vw,3rem)!important;max-width:24em!important}
+.story45 #project-reader #project-body :is(.process42,.depth-copy,.music-copy,.case-reading22) p{font:400 1rem/1.85 var(--type-body)!important}
+.story45 #project-reader #project-body .decisions42 h3{font:500 1.25rem/1.6 var(--type-body)!important}
+.story45 .profile-sheet41 :is(h1,h2){font-family:var(--type-display)!important;font-weight:400!important}
+.story45 .profile-sheet41 p{font-size:1rem;line-height:1.85}
+@media(max-width:900px){
+ .story45 .story-stage44{grid-template-rows:minmax(260px,1fr) 170px 108px;padding:20px 24px 0}
+ .story45 .story-heading44{grid-template-columns:1.2fr 1fr;gap:8px 24px;padding:12px 0}
+ .story45 .story-heading44 h1{font-size:clamp(2.5rem,5vw,3.5rem)!important}
+ .story45 .story-note44{font-size:1rem;line-height:1.65}
+ .story45 .paper-back44{padding:20px 12px}
+ .story45 .story-chapters44{gap:20px;justify-content:space-between}
+ .story45 .story-chapters44 button{font-size:.8125rem}
+ .story45 .story-chapters44 button:last-child{margin-left:0}
+ .story45 .paper-front44 .artifact37{width:96%!important}
+}
+@media(max-width:600px){
+ .story45 #home37.story-home44{min-height:710px}
+ .story45 .story-stage44{grid-template-rows:minmax(280px,1fr) 174px 118px;padding:16px 20px 0}
+ .story45 .story-heading44{display:grid;grid-template-columns:1fr;gap:8px;align-content:center}
+ .story45 .story-kind44{font-size:.8125rem;line-height:1.5}
+ .story45 .story-heading44 h1{font-size:2.35rem!important;line-height:1.2!important}
+ .story45 .story-note44{font-size:.9375rem;line-height:1.65;max-width:none}
+ .story45 .story-controls44{gap:24px;min-height:52px}
+ .story45 .story-controls44 .fold-button44{font-size:.875rem}
+ .story45 .story-controls44 .story-open44{font-size:.9375rem;margin-left:0}
+ .story45 .motion45{font-size:.75rem;top:13px}
+ .story45 .story-chapters44{min-height:62px;gap:8px;justify-content:space-between}
+ .story45 .story-chapters44 button{font-size:.75rem}
+ .story45 .story-chapters44 button span{display:block;margin:6px 0 0;font-size:.8125rem}
+ .story45 .story-chapters44 button:last-child{display:none}
+ .story45 .paper-back44{padding:16px 0}
+ .story45 .paper-back44 .specimen-label44{font-size:.8125rem;margin-bottom:16px}
+ .story45 .paper-back44 .specimen-foot44{font-size:.75rem}
+ .story45 .paper-back44 .quote44{font-size:1.65rem!important}
+ .story45 .reply44{gap:20px}.story45 .reply44 p,.story45 .reply44 button{font-size:.875rem;line-height:1.7}
+ .story45 .reply44 small{font-size:.75rem}.story45 .reply44 strong{font-size:1.65rem}
+ .story45 .ttc-front41{width:82%;max-width:300px}
+ .story45 .ttc-front41 .report-front41>img:last-child{display:none}
+ .story45 .ttc-front41 .report-front41>img:first-child{width:100%;transform:none!important}
+ .story45 .delivery44{gap:16px;padding-top:32px}
+ .story45 .delivery44 .seed44{font-size:1.125rem}.story45 .delivery-item44 strong{font-size:.9375rem}
+ .story45 .delivery-item44>span:last-child{font-size:.75rem}.story45 .delivery-item44 img{height:90px;object-fit:contain}
+ .story45 .book-spine44{font-size:1.125rem;height:90px;max-height:90px}
+ .story45 .causal-nodes44 :is(small,span){font-size:.75rem}.story45 .causal-nodes44 strong{font-size:2rem}
+ .story45 .causal44>p{font-size:.875rem;line-height:1.7}
+ .story45 .paper-front44.object-product .artifact37{width:100%!important}
+ .story45 .paper-front44.object-game .artifact37{width:90%!important}
+ .story45 .cutaway44 .underlink{font-size:.875rem;line-height:1.6}
+ .story45 .cut-caption44{font-size:.875rem;line-height:1.7}.story45 .audience44>span{font-size:.75rem}
+ .story45 .lesson-note44{font-size:1.125rem;line-height:1.6;margin-bottom:12px}.story45 .lesson-proof44>img{height:140px;max-height:40%}
+ .story45 .psych-links44{font-size:.8125rem}.story45 .voice44 strong{font-size:1.75rem}
+ .story45 .duet44>p,.story45 .duet44 .underlink,.story45 .exchange44{font-size:.875rem}
+ .story45 .story-end44 h2{font-size:2.5rem}.story45 .story-end44 p{font-size:.9375rem}
+}

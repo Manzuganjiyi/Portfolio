@@ -1,0 +1,22 @@
+(()=>{'use strict';
+const $=s=>document.querySelector(s),api=window.folio41,home=$('#home37'),reader=$('#project-reader');if(!api||!home)return;
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduced-motion');
+const entry=document.createElement('section');entry.className='front46';entry.setAttribute('aria-label','首页，任颢天的作品与经历');
+entry.innerHTML=`<div class="front-intro46"><p class="front-eyebrow46">应用心理背景 <span>／</span> 内容制作与 AI 实践</p><h1>在团队里做内容，<br>也做自己的<span>产品与创作。</span></h1><p class="front-description46">从 TTC 的报告、稿件与视频，到独立开发的写作工具和互动叙事。<br>这里放着做过的东西，也保留它们是怎样做出来的。</p></div><div class="front-works46" aria-label="重点项目"><a href="#project/report" data-feature46="report"><span class="front-art46 report46"><img src="assets/ttc-chapter.webp" alt="AI 人才市场图鉴章节页"><img src="assets/ttc-cover.webp" alt="AI 人才市场图鉴原封面"></span><span class="front-label46"><span><small>01 / 团队内容工作</small><strong>TTC<span class="ttc-name46">报告与传播</span></strong><span class="front-role46">资料、图表、页面与发布</span></span><i>↗</i></span></a><a href="#project/product" data-feature46="product"><span class="front-art46 product46"><span class="writing46"><span class="writing-top46">笔 · 写法 <em>春 · 节选</em></span><span class="writing-line46">小草偷偷地从土里<b>钻</b>出来，<br>嫩嫩的，绿绿的。</span><span class="writing-rule46"></span><span class="writing-match46"><span>相似作者 <strong>朱自清</strong></span><span>《春》<small>公开文本演示</small></span></span></span></span><span class="front-label46"><span><small>02 / 个人产品</small><strong>笔搭子</strong><span class="front-role46">写作、解读与相似作者</span></span><i>↗</i></span></a><a href="#project/game" data-feature46="game"><span class="front-art46 game46"><img src="assets/sanfu-glyph-0.svg" alt="三符契原项目第一道符"><img src="assets/sanfu-glyph-1.svg" alt="三符契原项目第二道符"><img src="assets/sanfu-glyph-2.svg" alt="三符契原项目第三道符"></span><span class="front-label46"><span><small>03 / 互动叙事</small><strong>三符契</strong><span class="front-role46">取信、燃符与七夜来信</span></span><i>↗</i></span></a></div><div class="front-foot46"><p>也在做 <a href="#project/class">心理课程</a><span>／</span><a href="#project/bili">B 站视频</a><span>／</span><a href="#project/music">AI 音乐</a></p><button class="front-explore46">连着制作过程一起看 <span>→</span></button></div>`;
+home.prepend(entry);
+let origin='home',returnTarget=null;
+function intro(){if(reduced())return;entry.querySelectorAll('.front-eyebrow46,h1,.front-description46,[data-feature46],.front-foot46').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(28px)',clipPath:'inset(0 0 20% 0)'},{opacity:1,transform:'none',clipPath:'inset(0)'}],{duration:800,delay:i*65,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));}
+function showHome(animate=true){document.body.classList.add('landing46');entry.inert=false;$('.story-stage44').inert=true;origin='home';homeLink.setAttribute('aria-current','page');if(animate)intro();}
+function showWorks(){document.body.classList.remove('landing46');entry.inert=true;$('.story-stage44').inert=false;origin='works';homeLink.removeAttribute('aria-current');if(!reduced())$('.story-stage44').animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});}
+const nav=$('.mast nav'),homeLink=document.createElement('a');homeLink.href='#home';homeLink.className='home-link46';homeLink.textContent='首页';nav.prepend(homeLink);
+function returnHome(e){e?.preventDefault();showHome(!reader.open);if(reader.open)$('#reader-back').click();else{history.replaceState(null,'',location.pathname+location.search);window.scrollTo({top:0,behavior:reduced()?'instant':'smooth'});}}
+homeLink.onclick=returnHome;
+const brand=$('.mast>a');if(brand)brand.onclick=returnHome;
+entry.querySelector('.front-explore46').onclick=()=>{showWorks();$('.story-open44').focus({preventScroll:true});};
+entry.addEventListener('pointerdown',e=>{returnTarget=e.target.closest('a,button');});
+entry.addEventListener('focusin',e=>{if(e.target.closest('a'))returnTarget=e.target.closest('a');});
+document.addEventListener('project-opened',()=>{$('#reader-back').textContent=origin==='home'?'← 首页':'← 作品浏览';});
+reader.addEventListener('close',()=>{if(origin==='home'){showHome(false);requestAnimationFrame(()=>{const id=reader.dataset.case39;const target=entry.querySelector(`[data-feature46="${id}"]`)||returnTarget||entry.querySelector('a');target?.focus({preventScroll:true});});}});
+// One surface per state. Direct project links retain a real homepage behind them.
+showHome(!location.hash.startsWith('#project/'));
+})();

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="envGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e4d4ad"/>
+          <stop offset="1" stop-color="#c9b687"/>
+        </linearGradient>
+      </defs>
+      <!-- 内部暗影 -->
+      <rect x="60" y="100" width="280" height="170" rx="8" fill="#080706"/>
+      <!-- 信封主体 -->
+      <rect id="envBody" x="60" y="100" width="280" height="170" rx="8" fill="url(#envGrad)" stroke="#a98f5e" stroke-width="2"/>
+      <!-- 底部折角线 -->
+      <path d="M60,270 L200,206 L340,270" fill="none" stroke="#a98f5e" stroke-width="1.5"/>
+      <!-- 封口 flap（向下三角，闭合时遮住开口；火漆在顶点，与 flap 同组一起翻起） -->
+      <g id="letterFlapGroup">
+        <path id="letterFlap" d="M60,100 L340,100 L200,176 Z" fill="url(#envGrad)" stroke="#a98f5e" stroke-width="2"/>
+        <g id="waxSeal">
+          <circle cx="200" cy="176" r="19" fill="#b5402f"/>
+          <circle cx="200" cy="176" r="13" fill="none" stroke="#7d281c" stroke-width="1.5"/>
+          <text x="200" y="182" text-anchor="middle" font-size="15" fill="#f0d9c0" font-family="'Noto Serif SC',serif" font-weight="900">契</text>
+        </g>
+      </g>
+    </svg>

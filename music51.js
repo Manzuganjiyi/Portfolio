@@ -1,0 +1,179 @@
+(() => {
+  'use strict';
+
+  const music = document.querySelector('#music');
+  const reader = document.querySelector('#project-reader');
+  const tracks = window.portfolioTracks51;
+  if (!music || !reader || !tracks?.length) return;
+
+  const cover = music.querySelector('.music-cover img');
+  const oldCopy = music.querySelector('.music-copy');
+  const deck = document.createElement('div');
+  deck.className = 'player51';
+  const formatTime = (value) => {
+    const seconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  };
+  deck.innerHTML = `
+    <header class="player-title51">
+      <p>止焰息流</p>
+      <h2>${tracks[0].title}</h2>
+    </header>
+    <div class="wave51">
+      <div class="wave-bars51" aria-hidden="true"></div>
+      <div class="wave-position51" aria-hidden="true"></div>
+      <input type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+    </div>
+    <div class="time51"><span>0:00</span><span>${formatTime(Math.round(tracks[0].duration))}</span></div>
+    <div class="transport51">
+      <div class="transport-main51">
+        <button type="button" data-control="previous" aria-label="上一首"><i></i></button>
+        <button type="button" data-control="play" aria-label="播放"><i></i></button>
+        <button type="button" data-control="next" aria-label="下一首"><i></i></button>
+      </div>
+      <label class="volume51">音量 <input type="range" min="0" max="100" value="100" aria-label="音量"></label>
+    </div>
+    <p class="error51" role="status" hidden>暂时无法播放。<a>打开音频文件 ↗</a></p>
+    <ol class="playlist51" aria-label="曲目">
+      ${tracks.map((track, index) => `<li><button type="button" ${index === 0 ? 'aria-current="true"' : ''}>
+        <span class="track-position51">${String(index + 1).padStart(2, '0')}</span>
+        <span>${track.title}</span>
+        <span class="track-length51">${formatTime(Math.round(track.duration))}</span>
+      </button></li>`).join('')}
+    </ol>
+    <audio preload="metadata" src="assets/${tracks[0].audio}"></audio>`;
+
+  const notes = document.createElement('details');
+  notes.className = 'song-notes51';
+  notes.innerHTML = '<summary>《潮信》制作说明</summary>';
+  const description = oldCopy.querySelector(':scope > p:not(.annotation)');
+  if (description) notes.append(description);
+  oldCopy.hidden = true;
+  oldCopy.after(deck);
+  deck.append(notes);
+
+  const audio = deck.querySelector('audio');
+  const seek = deck.querySelector('.wave51 input');
+  const waveform = deck.querySelector('.wave-bars51');
+  const times = deck.querySelectorAll('.time51 span');
+  const play = deck.querySelector('[data-control=play]');
+  const next = deck.querySelector('[data-control=next]');
+  const previous = deck.querySelector('[data-control=previous]');
+  const buttons = [...deck.querySelectorAll('.playlist51 button')];
+  const error = deck.querySelector('.error51');
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('reduced-motion');
+  let active = 0;
+  let frame = 0;
+
+  function paintProgress() {
+    const duration = Number.isFinite(audio.duration) ? audio.duration : tracks[active].duration;
+    const fraction = Math.min(1, Math.max(0, audio.currentTime / duration));
+    seek.value = String(Math.round(fraction * 1000));
+    seek.setAttribute('aria-valuetext', formatTime(audio.currentTime) + ' / ' + formatTime(Math.round(tracks[active].duration)));
+    deck.style.setProperty('--played51', (fraction * 100) + '%');
+    times[0].textContent = formatTime(audio.currentTime);
+    times[1].textContent = formatTime(Math.round(tracks[active].duration));
+  }
+
+  function animateProgress() {
+    paintProgress();
+    if (!audio.paused && !audio.ended && !reduced()) {
+      frame = requestAnimationFrame(animateProgress);
+    }
+  }
+
+  function syncPlayback() {
+    const playing = !audio.paused && !audio.ended;
+    deck.classList.toggle('playing51', playing);
+    play.setAttribute('aria-label', playing ? '暂停' : '播放');
+    cancelAnimationFrame(frame);
+    animateProgress();
+  }
+
+  function showError() {
+    error.querySelector('a').href = audio.src;
+    error.hidden = false;
+  }
+
+  function startPlayback() {
+    error.hidden = true;
+    audio.play().catch((failure) => {
+      if (failure.name !== 'AbortError' && reader.open && reader.dataset.case39 === 'music') showError();
+    });
+  }
+
+  function renderTrack() {
+    const track = tracks[active];
+    cover.src = 'assets/' + track.cover;
+    cover.alt = track.title + ' 封面';
+    const heading = deck.querySelector('h2');
+    const [mainTitle, subtitle] = track.title.split(' · ');
+    heading.textContent = mainTitle;
+    if (subtitle) {
+      const translation = document.createElement('small');
+      translation.textContent = subtitle;
+      heading.append(' ', translation);
+    }
+    waveform.innerHTML = track.peaks.map((peak) => `<i style="--height51:${peak * 100}%"></i>`).join('');
+    buttons.forEach((button, index) => {
+      if (index === active) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+    notes.hidden = active !== 0;
+    previous.disabled = active === 0 && audio.currentTime < 3;
+    next.disabled = active === tracks.length - 1;
+    paintProgress();
+  }
+
+  function selectTrack(index, autoplay) {
+    if (index < 0 || index >= tracks.length) return;
+    if (active !== index) {
+      active = index;
+      audio.src = 'assets/' + tracks[active].audio;
+      error.hidden = true;
+      renderTrack();
+      if (!reduced()) cover.animate([{ opacity: .3, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], {
+        duration: 410, easing: 'cubic-bezier(.2,.7,.2,1)'
+      });
+    }
+    if (autoplay) startPlayback();
+  }
+
+  play.onclick = () => audio.paused ? startPlayback() : audio.pause();
+  previous.onclick = () => {
+    if (audio.currentTime >= 3) audio.currentTime = 0;
+    else selectTrack(active - 1, !audio.paused);
+  };
+  next.onclick = () => selectTrack(active + 1, !audio.paused);
+  buttons.forEach((button, index) => { button.onclick = () => selectTrack(index, true); });
+  seek.oninput = () => {
+    if (!Number.isFinite(audio.duration)) return;
+    audio.currentTime = audio.duration * Number(seek.value) / 1000;
+    paintProgress();
+  };
+  deck.querySelector('.volume51 input').oninput = (event) => {
+    audio.volume = Number(event.currentTarget.value) / 100;
+  };
+  for (const event of ['play', 'pause']) audio.addEventListener(event, syncPlayback);
+  for (const event of ['loadedmetadata', 'timeupdate', 'seeked']) {
+    audio.addEventListener(event, () => {
+      previous.disabled = active === 0 && audio.currentTime < 3;
+      paintProgress();
+    });
+  }
+  audio.addEventListener('error', showError);
+  audio.addEventListener('ended', () => {
+    if (active < tracks.length - 1) selectTrack(active + 1, true);
+    else syncPlayback();
+  });
+  reader.addEventListener('close', () => audio.pause());
+  document.addEventListener('project-opened', () => {
+    if (reader.dataset.case39 !== 'music') audio.pause();
+    else reader.querySelector('#reader-title').textContent = '音乐作品';
+  });
+
+  if (reader.dataset.case39 === 'music') reader.querySelector('#reader-title').textContent = '音乐作品';
+  renderTrack();
+})();
+
