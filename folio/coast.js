@@ -35,6 +35,7 @@ F.frameFor=(id,t)=>cuts[id]?.includes(+t)?'assets/cuts/'+cuts[id][0]+'-'+t+'.web
 F.makeCoast=({mount,activate,position})=>{
  const panes=new Map(),shown=new Set();
  let frame=0,live=false,x=0,goal=0,prev=0,velocity=0,flight=null,dragging=false,mapping=false,impulse=0,timer=0,startX=0,last=0,lastDir=0;
+ let compact=stage.clientWidth<700;
  let stoppedX=0,settlingHand=false;
  let entryDebt=0,lastNudge=0;
  const focus=id=>{
@@ -62,12 +63,13 @@ F.makeCoast=({mount,activate,position})=>{
    if(el.hidden)el.hidden=false;
    shown.add(el);
    const active=s.id===F.id;
-   el.inert=!active||mapping;
+   const inert=!active||mapping;
+   if(el.inert!==inert)el.inert=inert;
    // In transit the visitor is still looking at the current live player,
    // proof or reader. Its margins slide away, then the adjoining work enters.
    const d=Math.abs(k);
    const depth=quiet()?0:amount;
-   const small=stage.clientWidth<700;
+   const small=compact;
    const scale=1-(small?.027:.054)*depth;
    const pan=quiet()?100:small?100:98;
    const opacity=1-smooth((d-.63)/.37);
@@ -75,13 +77,13 @@ F.makeCoast=({mount,activate,position})=>{
    el.style.opacity=String(opacity);
    if(d>0||depth>.001){
      el.style.transform='translate3d('+xPct+'%,0,0) scale('+scale.toFixed(4)+')';
-     el.dataset.passing='true';
+     if(!el.hasAttribute('data-passing'))el.dataset.passing='true';
    }else if(el.hasAttribute('data-passing')){
      el.style.removeProperty('transform');delete el.dataset.passing
    }
    el.style.setProperty('--depth',depth.toFixed(4));
    el.style.setProperty('--travel',k.toFixed(4));
-   el.style.setProperty('--read',progress.toFixed(4));
+   if(s.id==='culture'||s.id==='book')el.style.setProperty('--read',progress.toFixed(4));
    el.style.zIndex=active?'2':'1';
    if(active&&!mapping&&(!flight||flight.hand||d<.95)){
      el.flowAt?.(progress,{moving:!stopped,interactive:!flight||flight.hand,settled:stopped,k,hand:settlingHand||!!impulse||dragging||!!flight?.hand,dir:lastDir});
@@ -111,7 +113,6 @@ F.makeCoast=({mount,activate,position})=>{
    const value=wide?lerp(flight.startX,goal,flight.t):x;
    const n=wide?locate(value).l.i:l.i,j=Math.min(track.length-1,n+1);
    position(n,j,clamp((value-track[n].a)/Math.max(.01,track[j].a-track[n].a)));
-   stage.style.setProperty('--location',String(x/end));
  }
  function next(){if(!frame)frame=requestAnimationFrame(tick)}
  function tick(now){
@@ -277,16 +278,17 @@ F.makeCoast=({mount,activate,position})=>{
      }
      const next=at(id);if(!next)return;
      const following=track[next.i+1];
-     if(following&&live&&['editorial','posters','culture','book'].includes(following.id)&&!panes.has(following.id)){
+     if(following&&live&&['editorial','posters','culture','book','product'].includes(following.id)&&!panes.has(following.id)){
        focus(following.id)
      }
+     if(live&&id==='game')panes.get('game')?.prepareCards?.();
      for(const s of track.slice(next.i,next.i+2))if(cuts[s.id])F.preflight(cuts[s.id][0]);
    };
    if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1350});else setTimeout(run,430)
  }
  document.addEventListener('project-opened',e=>warm(e.detail));
  document.addEventListener('motion-changed',finish);
- new ResizeObserver(()=>{if(live)next()}).observe(stage);
+ new ResizeObserver(entries=>{compact=entries[0].contentRect.width<700;if(live)next()}).observe(stage);
  return {start,leave,go:seek,stop,finish,restore:()=>false,unfold:()=>false,delta,begin,dragTo,release,homeward,selectPrint,stepStop,map,unmapped,setLocal,
     enabled:()=>live,active:id=>!!at(id),sweeping:()=>!!flight?.wide,
     get position(){return x},get target(){return goal},get unsettled(){return !!(frame||flight||impulse||Math.abs(x-goal)>.0003)},track}

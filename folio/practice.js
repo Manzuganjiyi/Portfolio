@@ -45,6 +45,7 @@ function incoming(body,label,night){
  let sheet=$('.arrival-art',body);
  if(!sheet){sheet=dom('div','arrival-art');sheet.setAttribute('aria-hidden','true');body.append(sheet)}
  sheet.innerHTML=(night?F.nightMark(night):'')+'<span>'+esc(label)+'</span>';
+  sheet.classList.remove('with-line');
  body.dataset.busy='true';body.setAttribute('aria-busy','true')
 }
 function received(body){
@@ -159,11 +160,11 @@ F.views.game=()=>{
    frame.hidden=k!==mode;frame.inert=frame.hidden;
    cache.set(k,frame);return frame
  }
- // The dial and the card reader share a catalogue. Prepare the local
- // card view while the dial is forming without changing the chosen person.
+ // Load both local documents while the visitor is choosing a character.
+ // They stay inert and send no story or wish until a reader requests one.
  el.prepareCards=()=>{
-   if(F.quiet()||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
-   frameFor('cards')
+   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
+   frameFor('reader');frameFor('cards')
  };
  function open(k,request=null,fromURL=false){
    if(!modes.includes(k))return;
@@ -180,7 +181,23 @@ F.views.game=()=>{
      card={id,name,night:day||choices.get(id)||0}
    }
    mode=k;mark(buttons,modes.indexOf(k));show();
-   if(!ready.has(cache.get(k)))incoming(body,day?'第'+'一二三四五六七'[day-1]+'夜':steps[modes.indexOf(k)],day);
+   if(!ready.has(cache.get(k))){
+     incoming(body,day?'第'+'一二三四五六七'[day-1]+'夜':steps[modes.indexOf(k)],day);
+     if(k==='cards'||k==='reader'&&day){
+       const sheet=$('.arrival-art',body),heading=$('span',sheet);
+       const id=card.id;
+       F.collection().then(library=>{
+         if(mode!==k||!heading.isConnected||!body.dataset.busy||!sheet.contains(heading))return;
+         const c=library.card(id);
+         if(!c)return;
+         const excerpt=day?library.lines(c)[day-1]:[c.domainName,c.targetName,c.sentimentName,c.actionName].join(' · ');
+         if(!excerpt)return;
+         heading.textContent=c.arche+'　/　'+heading.textContent;
+         const line=dom('p','arrival-line');line.textContent=excerpt;
+         sheet.classList.add('with-line');sheet.append(line)
+       })
+     }
+   }
    if(!fromURL){
     const params={mode:k};if(request?.id)params.person=request.id;if(k==='reader'&&day)params.night=day;F.query(params)
    }

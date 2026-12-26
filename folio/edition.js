@@ -303,7 +303,7 @@ F.views.editorial=()=>{
  const archive=F.newsCopies;
  const insert=(n,s)=>'<button data-action="readArticle" data-id="'+s.id+'" class="drop-print" aria-label="阅读'+esc(s.title)+'">'+F.printImage('assets/articles38/'+srcs[n]+'.jpg')+'</button>';
  const inspect=[
-   '<button class="bar-proof" data-action="motiveProof" aria-label="放大文中的原图"><span><img src="'+full(2)+'" alt="图 4.2　跳槽动机排序"><i></i></span><small>图鉴第 26 页　图 4.2 '+icon('zoom')+'</small></button>',
+   '<button class="bar-proof" data-action="motiveProof" aria-label="放大文中的原图"><span><img decoding="async" src="'+full(2)+'" alt="图 4.2　跳槽动机排序"><i></i></span><small>图鉴第 26 页　图 4.2 '+icon('zoom')+'</small></button>',
    '<button class="clipping-preview" data-clue aria-label="翻阅文章配图">'+F.printImage(full(4))+'</button>',
    '<button class="game-proof" data-action="readArticle" data-id="astra" aria-label="展开 GPT-6 Astra 稿件">'+F.printImage(full(17))+'</button>'
  ];

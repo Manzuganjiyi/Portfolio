@@ -973,3 +973,13 @@
 #stage #music .reconnect button{color:var(--rust);font:inherit;pointer-events:auto;min-height:30px;border-bottom:1px solid currentColor}
 #stage #music .reconnect button:hover{color:var(--ink)}
 #stage #music .reconnect output:empty{display:none}
+
+/* Keep the same paper and words underneath the original app on a slow connection. */
+#stage #product .real-app .arrival-art{background:#fcfaf6;color:#453b34}
+#stage #product .real-app .arrival-art span:after{background:#78644b}
+#stage #game .real-app .arrival-art{background:#0d0c0f;color:#e4d6bf}
+#stage #game .real-app .arrival-art span:after{background:#bd9f75}
+#stage #game .real-app .arrival-art.with-line{gap:clamp(11px,2vh,18px);padding-inline:6%;font-size:clamp(16px,min(3vw,3.5vh),26px)}
+#stage #game .real-app .arrival-art.with-line svg{width:clamp(36px,9vh,94px);color:#bd9f75}
+#stage #game .real-app .arrival-line{max-width:27em;font:450 clamp(16px,min(1.7vw,3.7vh),28px)/1.75 var(--face);text-align:center;text-wrap:balance;margin:0}
+@media(max-height:450px){#stage #game .real-app .arrival-art.with-line svg{display:none}}
