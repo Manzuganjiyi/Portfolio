@@ -197,9 +197,27 @@ function make(id){
   box.classList.toggle('playing',!paused);toggle.innerHTML=icon(paused?'play':'pause');
   if(!paused)hero.tabIndex=-1;else hero.tabIndex=0;
  }
+ let frozen=null;
+ function clearStill(){
+   frozen?.remove();frozen=null
+ }
+ function revealFrame(){
+   const image=frozen;
+   if(!image||v.readyState<2||v.seeking||Math.abs(v.currentTime-Number(image.dataset.time))>.32)return;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(image===frozen&&!v.seeking)clearStill()}))
+ }
+ for(const event of ['loadeddata','seeked','canplay'])v.addEventListener(event,revealFrame);
+ v.addEventListener('playing',clearStill);v.addEventListener('error',clearStill);
  function jump(s){
   const n=Math.min(Math.max(0,s),v.duration||f.length);
-  v.currentTime=n;present(n);box.classList.add('has-position')
+  const src=F.frameFor?.(id,n);
+  clearStill();
+  if(src&&v.paused&&(v.readyState<2||v.seeking||Math.abs(v.currentTime-n)>.12)){
+    frozen=new Image();frozen.src=src;frozen.alt='';frozen.dataset.time=n;
+    frozen.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
+    v.after(frozen)
+  }
+  v.currentTime=n;present(n);box.classList.add('has-position');revealFrame()
  }
  function watch(){
   if(!v.paused){askedToPlay=false;v.pause();return}
@@ -265,7 +283,7 @@ function make(id){
  });
  F.routes[id]=()=>{if(F.params.has('t')){let n=Number(F.params.get('t'));if(Number.isFinite(n))jump(n)}};
  F.enter[id]=()=>{if(v.error)recover();else if(!v.readyState)waitForVideo();dismiss()};
- F.leave[id]=()=>{askedToPlay=false;stopTimer();dismiss();preview.hidden=true;if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})};
+ F.leave[id]=()=>{askedToPlay=false;clearStill();stopTimer();dismiss();preview.hidden=true;if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})};
  present(0);state();return el
 }
 for(const id of Object.keys(films))F.views[id]=()=>make(id);

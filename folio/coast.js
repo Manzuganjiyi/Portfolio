@@ -51,7 +51,7 @@ const joins={
   paper('ttc-numbers.webp','薪资分位','report@4'),paper('articles38/image-03.jpg','白皮书发布','editorial?article=report'),
   paper('articles38/image-00.jpg','跳槽专题','editorial?article=mobility')],
  editorial:()=>[paper('articles38/image-00.jpg','跳槽专题','editorial?article=mobility'),pict('meet','posters?print=meet','月有圆时'),pict('moon','posters?print=moon','中秋月明'),pict('way','posters?print=way','向新而行'),pict('axis','posters?print=axis','山河正好')],
- posters:()=>[pict('meet','posters?print=meet','月有圆时'),pict('comic','culture@comic','六格漫画'),pict('draft-2','culture?voice=2','事实与判断'),pict('voice-2','culture?voice=2','事实与揣测'),pict('voice-3','culture?voice=3','责任与结果')],
+ posters:()=>[pict('meet','posters?print=meet','月有圆时'),pict('comic','culture@comic','六格漫画'),pict('draft-2','culture?voice=2&split=100','事实与判断'),pict('voice-2','culture?voice=2','事实与揣测'),pict('voice-3','culture?voice=3','责任与结果')],
  culture:()=>[pict('voice-1','culture?voice=1','对人的评价'),pict('voice-4','culture?voice=4','对外表达'),paper('ttc-book-a4.png','宣传单页','book'),paper('ttc-book-banner.png','易拉宝','book')],
  book:()=>[paper('atelier/talk.webp','演讲末页','book@talk'),...filmstrip('video',[5,15,23,33,42,0])],
  video:()=>[...filmstrip('video',[7,15,24,36]),bili(0),bili(1),bili(2)],
@@ -65,6 +65,13 @@ const joins={
  game:()=>[letter(6),letter(7),...window.portfolioTracks51.slice(0,4).map((s,i)=>paper(s.cover,s.title.split(' · ')[0],'music?track='+(i+1)))],
  music:()=>[paper(window.portfolioTracks51[0].cover,'潮信','music?track=1'),{mail:1,cap:'rhtpsy@163.com',route:'contact'}]
 };
+// These time codes have matching, server-local film stills. Keep the
+// same frame on screen while a cold media stream seeks to the shot.
+const stills=new Map();
+for(const id of ['book','video','bili','mv','film']){
+ for(const d of joins[id]())if(d.file)stills.set(d.route,d.img)
+}
+F.frameFor=(id,t)=>stills.get(id+'?t='+t);
 function findingParts(i){
  const [label,p]=F.motives[i];
  return [paper('articles38/image-02.jpg','跳槽动机原图','report@finding'),
@@ -248,15 +255,27 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
  stage.addEventListener('click',e=>{
    if(e.defaultPrevented||e.target!==stage||!e.detail||e.pointerType!=='mouse')return;
    const i=pick(e);
-   if(i!==-1)openBridge(trail.ds[i].route)
+   if(i!==-1)openBridge(trail.ds[i].route,i)
  });
- function openBridge(path){
+ function openBridge(path,index){
   const [id,action]=path.split('@');
   if(action==='finding'){F.actions.motiveProof();return}
   if(action){if(F.id!==id)F.go(id);
     if(action==='comic')F.actions.comic();else if(action==='talk')F.zoom([['assets/atelier/talk.webp','演讲末页']]);else F.actions.spread({dataset:{page:action}});return}
-  const [k,q]=id.split('?');
-  F.go(k,new URLSearchParams(q))
+  const [k,q]=id.split('?'),data=trail.ds[index];
+  const lift=parked&&!quiet()&&!data.str&&!data.finding&&!(q||'').includes('article=')&&
+   ['posters','culture','book','video','bili','mv','film','class','activities','game','music'].includes(k);
+  let shot;
+  if(lift){
+    const b=trail.parts[index],r=b.getBoundingClientRect(),area=stage.getBoundingClientRect();
+    const angle=Number(/rotateZ\(([-\d.]+)/.exec(b.style.transform)?.[1]||0);
+    shot={index,data,scene:k,cross:activeSeam,x:r.x+r.width*.5-area.left,y:r.y+r.height*.5-area.top,
+          w:r.width,h:r.height,angle,opacity:trail.parts.map(p=>Number(p.style.opacity||1))};
+  }
+  F.go(k,new URLSearchParams(q));
+  if(shot&&flight&&!flight.wide){
+     flight.shot=shot;flight.ms=clamp(flight.ms+95,660,1030)
+  }
  }
  function bindJoin(id,into){
   const finding=id==='report'&&(F.reportView==='move'||(F.id==='editorial'&&F.params.has('reason')));
@@ -272,7 +291,7 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
     b.tabIndex=-1;b.setAttribute('aria-label',d.cap||into.short);b.dataset.chase='';
     b.onclick=e=>{
       const idx=e.detail&&e.pointerType==='mouse'?pick(e):-1;
-      openBridge(idx>=0?ds[idx].route:d.route)
+      openBridge(idx>=0?ds[idx].route:d.route,idx>=0?idx:i)
     };run.append(b);
    }
    const more=dom('button','join-label','<span>'+(finding?'第四章的跳槽专题':joinsName[id])+'</span>'+icon('arrow'));
@@ -379,7 +398,47 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
    }
    return null
  }
+ // Lift the exact shot, proof or letter the reader picked, including its
+ // current magnification. Only its neighbours fade back into the binding.
+ function placeShot(shot,t){
+    const {index,data,scene}=shot;
+    const b=trail.parts[index];
+    const fade=smooth(t/.39),finish=smooth((t-.26)/.674);
+    let target=envelope(scene);
+    if(scene==='book'&&data.img){
+      const sel=data.img.endsWith('banner.png')?'.sheet-1 .original-print':'.sheet-0 .original-print';
+      const el=$(sel,panes.get('book')||stage);
+      if(el?.offsetWidth){
+        const r=el.getBoundingClientRect(),a=stage.getBoundingClientRect();
+        target={x:r.x-a.left+r.width*.5,y:r.y-a.top+r.height*.5,w:r.width,h:r.height}
+      }
+    }
+    const middle={x:lerp(shot.x,w*.50,.57),y:lerp(shot.y,h*.46,.57),w:Math.max(shot.w,Math.min(.55*w,h*.81)),h:shot.h};
+    middle.h=Math.min(middle.w*shot.h/shot.w,h*.78);
+    if(data.day){middle.w=middle.h*.72;middle.y=h*.49}
+    if(!target||!target.w||!target.h)target=middle;
+    if(data.day){
+       target.h=Math.min(target.h,h*.85);target.w=Math.min(target.w,target.h*.84)
+    }
+    const a=smooth(t/.46);
+    const coord=key=>lerp(lerp(shot[key],middle[key],a),target[key],finish);
+    const cx=coord('x'),cy=coord('y'),bw=Math.max(2,coord('w')),bh=Math.max(2,coord('h'));
+    seam.inert=true;seam.hidden=false;seam.style.opacity='1';
+    trail.more.style.opacity=String(1-fade);
+    for(const [j,p] of trail.parts.entries()){
+      prop(p,'--reveal',0);
+      if(j!==index)p.style.opacity=String((1-fade)*shot.opacity[j])
+    }
+    b.style.width=pos(bw,1)+'px';b.style.height=pos(bh,1)+'px';
+    b.style.zIndex='128';
+    b.style.transform='translate3d('+pos(cx-bw*.5,1)+'px,'+pos(cy-bh*.5,1)+'px,0) perspective(1400px) rotateZ('+pos(shot.angle*(1-a))+'deg) rotateY('+(data.day?pos(-78*finish):0)+'deg)';
+    b.style.opacity=String(1-smooth((t-(data.day?.44:.62))/(data.day?.36:.32)));
+ }
  function bridge(l,r,k,alpha){
+  if(flight?.shot&&flight.shot.cross===activeSeam){
+    placeShot(flight.shot,flight.t);
+    return
+  }
   if(l===r||alpha<.001||quiet()){
     seam.hidden=true;resetLens();return
   }

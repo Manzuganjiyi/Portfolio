@@ -337,6 +337,10 @@ function overlay(sub){
 F.overlay=overlay;
 function followIssue(id,params,from,source){
  const carried=new URLSearchParams(params||'');
+ if(parked&&from===id&&source&&!carried.size){
+   source.forEach((value,key)=>{if(!sections.includes(key))carried.set(key,value)})
+ }
+ if(id==='editorial'&&from==='editorial'&&source?.has('reason')&&!carried.has('reason'))carried.set('reason',source.get('reason'));
  if(from==='report'&&id==='editorial'&&source?.get('view')==='move'&&!carried.has('reason')){
   carried.set('reason',F.moveReason)
  }else if(from==='editorial'&&id==='report'&&source?.has('reason')&&!carried.has('view')){

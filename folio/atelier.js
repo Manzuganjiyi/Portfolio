@@ -125,10 +125,17 @@ F.views.culture=()=>{
    if(update)F.query({voice:i+1});
  }
  choices.forEach((b,i)=>b.onclick=()=>change(i,true));
+ const saveComparison=()=>F.query({voice:picked+1,split:+range.value});
  range.oninput=()=>expose(+range.value,true);
- $$('[data-proof]',el).forEach(b=>b.onclick=()=>expose(+b.dataset.proof===1?0:100,true));
- $('[data-detail]',el).onclick=()=>F.zoom([voice[picked],[src('draft-'+(picked+1)),checks[picked][0]+'　/　初稿'],comic]);
- F.routes.culture=()=>{let k=Number(F.params.get('voice'))-1;change(Number.isInteger(k)&&k>=0&&k<4?k:1,false)};
+ range.onchange=saveComparison;
+ $$('[data-proof]',el).forEach(b=>b.onclick=()=>{expose(+b.dataset.proof===1?0:100,true);saveComparison()});
+ $('[data-detail]',el).onclick=()=>F.zoom([voice[picked],[src('draft-'+(picked+1)),checks[picked][0]+'　/　初稿'],comic],Number(range.value)>=50?1:0);
+ F.routes.culture=()=>{
+   const k=Number(F.params.get('voice'))-1,split=Number(F.params.get('split'));
+   change(Number.isInteger(k)&&k>=0&&k<4?k:1,false);
+   const set=F.params.has('split')&&Number.isFinite(split);
+   adjusted=set;expose(set?cap(Math.round(split),0,100):picked===1?13:10,set)
+ };
  el.reveal=offset=>{if(!adjusted)expose(Math.round((picked===1?13:10)+cap(offset,-.3,.3)*128))};
  change(1,false);return el
 };

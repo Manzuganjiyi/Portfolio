@@ -286,7 +286,7 @@ F.views.editorial=()=>{
  pull.onclick=F.actions.motiveProof;
  F.linkFinding(F.moveReason);
  F.routes.editorial=()=>{
-  const idx=Number(F.params.get('reason')??F.moveReason);
+  const idx=Number(F.params.get('reason')??0);
   F.moveReason=Number.isInteger(idx)&&F.motives[idx]?idx:0;
   F.linkFinding(F.moveReason);
   const a=articles.find(a=>a.id===F.params.get('article'));
