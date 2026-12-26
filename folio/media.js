@@ -37,6 +37,7 @@ const films={
   ]
  }
 };
+F.filmFiles=films;
 F.cueAt=route=>{
  const [id,query]=route.split('?');
  const t=Number(new URLSearchParams(query).get('t'));
@@ -190,6 +191,7 @@ function make(id){
     flexCard.value=t;flexCard.setAttribute('aria-valuetext',time(t));
     flexCard.parentElement.style.setProperty('--read',100*t/f.length+'%')
    }
+   el.onPlayHead?.(t,c);
    if(c===last)return;
    last=c;mark(buttons,c);
    const [s,k,desc]=cuts[c];
@@ -263,6 +265,7 @@ function make(id){
  el.setShot=s=>{if(v.paused&&Math.abs(v.currentTime-s)>.14)jump(s)};
  el.currentShot=()=>v.currentTime;
  el.showTime=(s)=>{if(v.paused)present(s)};
+  el.seekFilm=jump;el.toggleFilm=watch;el.showFrame=present;
  range.oninput=()=>jump(+range.value);
  range.onchange=()=>F.query({t:Math.round(v.currentTime*10)/10});
  range.addEventListener('keydown',e=>{
@@ -356,6 +359,7 @@ function watchable(well,v){
    frame.focus({preventScroll:true})
  }
 }
+F.channel={posts,picks,fields,count,display,watchable,address,extra,mv};
 F.notes.bili=['拟态型满足感极意',
  '<section><h3>六支代表作的分工</h3><p>选题、填词或写文案、声音制作、素材整理、剪辑、封面和发布运营都由我独立完成。账号以 Dota 2 的选手与战队为主，也有评论、短视频和独立 MV。</p></section>'+
  '<section><h3>同一个人，两次填词</h3><p>《像我这样的人》把镜头留给 Chalice 自己。《嘉宾》则借一个被邀请的场合写他的处境。我用 ACE 虚拟歌姬的雀河音色制作《嘉宾》的人声，再配上选手画面和重新写的字幕。</p><p>两支合计约 20.3 万播放。前一支播放更高，后一支在投币、点赞、收藏和分享上都更高。</p><a class="line-link" href="#project/bili?clip=BV16t421K7ZB&sort=coins">对比两支的投币'+icon('arrow')+'</a></section>'+
@@ -487,11 +491,13 @@ F.views.mv=()=>{
   more.innerHTML=self?'我为 Frank Ocean 的《Self Control》做了非官方 MV。故事从歌里的 UFO 意象展开，两个人醒着的时间总是错开。':initial;
   $('.mv-original',el).innerHTML=outside(mv[i].url,'原投稿');
   el.dataset.film=self?'self':'best';
+  el.changeTitle?.(i);
   F.notes.mv=self?F.notes.self:F.notes.best;
   $('.case-actions [data-notes]',el).innerHTML=(self?'分镜构思':'创作手记')+icon('more');
   animate(self?other:main,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}])
  }
  $$('[data-mv]',el).forEach((b,i)=>b.onclick=()=>{switchFilm(i);F.query({film:i?'self':'best'})});
+ el.switchFilm=switchFilm;
  switchFilm(0);
  F.routes.mv=()=>{const film=F.params.get('film');switchFilm(film?Number(film==='self'):F.params.has('t')?0:Math.max(0,active));oldRoute()};
  return el

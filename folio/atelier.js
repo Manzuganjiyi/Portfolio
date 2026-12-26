@@ -32,6 +32,7 @@ F.notes.culture=['从一则漫画到四个问题',
 const art=prints.map(([k,festival,title])=>[src(k),festival+'海报设计稿　/　'+title]);
 const voice=checks.map(([s],i)=>[src('voice-'+(i+1)),'公开可接受　/　'+s]);
 const comic=[src('comic'),'企业文化漫画初稿　/　职业信用'];
+F.studioPrints={prints,art,checks,voice,comic};
 F.actions.pairMoon=()=>F.zoom([art[0],art[1]]);
 F.actions.national=()=>F.zoom(art.slice(2));
 F.actions.comic=()=>F.zoom([comic]);

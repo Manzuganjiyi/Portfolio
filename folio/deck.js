@@ -43,14 +43,16 @@
     </ol>
     <audio preload="none" src="assets/${tracks[0].audio}"></audio>`;
 
-  const notes = document.createElement('details');
-  notes.className = 'song-notes51';
-  notes.innerHTML = '<summary>《潮信》制作说明</summary>';
+  const notes = document.createElement('button');
+  notes.className = 'liner-link desk-link';
+  notes.type = 'button';
+  notes.setAttribute('data-notes','');
+  notes.innerHTML = '《潮信》制作说明'+window.Folio.icon('more');
   const description = oldCopy.querySelector(':scope > p:not(.annotation)');
-  if (description) notes.append(description);
+  window.Folio.notes.music=['潮信 · Tidings','<section><h3>两个主唱</h3>'+(description?.outerHTML||'')+'</section><section><h3>其他曲目</h3><p>'+tracks.slice(1).map((t,i)=>'<a href="#project/music?track='+(i+2)+'" class="line-link">'+t.title+window.Folio.icon('arrow')+'</a>').join(' ')+'</p></section>','止焰息流　/　AI 音乐'];
   oldCopy.hidden = true;
   oldCopy.after(deck);
-  deck.append(notes);
+  music.querySelector('.lp-name').append(notes);
 
   const audio = deck.querySelector('audio');
   const seek = deck.querySelector('.wave51 input');
@@ -126,7 +128,7 @@
     cover.alt = track.title + ' 封面';
     sleeve.setAttribute('aria-label','播放《'+track.title+'》');
     platter.style.setProperty('--sleeve','url("'+new URL('assets/'+track.cover,document.baseURI).href+'")');
-    if(active!==0)notes.open=false;
+    pocket.dataset.active=active;
     const heading = deck.querySelector('h2');
     const [mainTitle, subtitle] = track.title.split(' · ');
     heading.textContent = mainTitle;
@@ -143,6 +145,7 @@
     notes.hidden = active !== 0;
     previous.disabled = active === 0 && audio.currentTime < 3;
     next.disabled = active === tracks.length - 1;
+    music.setTrack?.(active);
     paintProgress();
   }
 
@@ -153,8 +156,8 @@
       audio.src = 'assets/' + tracks[active].audio;
       error.hidden = true;
       renderTrack();
-      if (!reduced()) cover.animate([{ opacity: .3, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], {
-        duration: 410, easing: 'cubic-bezier(.2,.7,.2,1)'
+      if (!reduced()) cover.animate([{ opacity:.55, transform:'rotate(-5deg) translate(-8%,-10%)' }, { opacity:1, transform:'none' }], {
+        duration:505, easing:'cubic-bezier(.19,.77,.18,1)'
       });
     }
     if (window.Folio.id==='music')window.Folio.query({track:active+1});
@@ -201,10 +204,9 @@
     const t=Number(window.Folio.params.get('track'));
     if(Number.isInteger(t)&&t>0&&t<=tracks.length&&t-1!==active)selectTrack(t-1,false);
   };
-  window.Folio.enter.music=({initial})=>{
-    if(audio.preload==='none')audio.preload='metadata';
-    window.Folio.animate(pocket,[{opacity:0,translate:'-10% 6%',rotate:'-11deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:810,delay:initial?0:130,fill:'backwards'});
-    window.Folio.animate(music.querySelector('.record'),[{translate:'0 0'},{}],{duration:820,delay:initial?100:260,fill:'backwards'})
+  window.Folio.enter.music=()=>{
+    if(audio.preload==='none')audio.preload='metadata'
   };
+  music.chooseSide=(i,play=true)=>i===active&&play?buttons[i].click():selectTrack(i,play);
   renderTrack();
 })();

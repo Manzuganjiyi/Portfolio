@@ -119,7 +119,7 @@ ticks.forEach((el,i)=>{
  };
  el.onpointerup=e=>{
   if(!grab)return;
-  if(grab.moved){coast?.unmapped();ignoreClick=performance.now()+400;go(items[grab.idx].id)}
+  if(grab.moved){coast?.unmapped();ignoreClick=performance.now()+400;openPrint(items[grab.idx].id)}
   grab=null;closeHint()
  };
  el.onpointercancel=()=>{if(grab?.moved&&coast?.enabled()){coast.unmapped();coast.go(F.id)}grab=null;closeHint()};
@@ -167,6 +167,10 @@ function sync(){
  root.dataset.case39=id;root.dataset.chapter=item?.gi??-1;
  if(!tutorial)tutor.hidden=['about','contact'].includes(id);
  $('#reader-title').textContent=pageName(id);
+  const running=$('.running-title');
+  running.hidden=!item;
+  if(item)running.innerHTML='<span>'+esc(item.group)+'</span><i></i><b>'+esc(item.id==='music'?'四首全曲':item.short)+'</b>';
+
  document.title=id==='home'?'任颢天 · 市场内容与项目协作':pageName(id)+' · 任颢天';
  $$('.topbar a').forEach(el=>{if(el.hash===url(id))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  const prev=pos>0?routes[pos-1]:id==='about'?'home':'about';
@@ -179,7 +183,7 @@ function sync(){
 }
 function step(dir){
  const el=$(dir>0?'.next':'.prev',dock);
- if(el.dataset.dest)go(el.dataset.dest)
+ if(el.dataset.dest)resume(el.dataset.dest)
 }
 $$('.step').forEach(el=>{
  // A quick tap after panning does not always dispatch a compatibility click.
@@ -199,7 +203,7 @@ $$('.step').forEach(el=>{
    const p=e.changedTouches[0],at=point;release();
    if(e.defaultPrevented||!at||!p||e.touches.length||at.id!==p.identifier||!at.to||Math.hypot(p.clientX-at.x,p.clientY-at.y)>11)return;
    if(e.cancelable)e.preventDefault();
-   tapTime=performance.now();understood();go(at.to)
+   tapTime=performance.now();understood();resume(at.to)
  },{passive:false});
  el.onclick=e=>{
    if(e.detail&&performance.now()-tapTime<425)return;
@@ -208,6 +212,11 @@ $$('.step').forEach(el=>{
 });
 document.addEventListener('motion-changed',()=>{if(current)sync()});
 F.step=step;
+function openPrint(id){
+ const selected=F.chosenPrint(id);
+ if(!selected)return go(id);
+ go(id,selected.params)
+}
 function groupLinks(){
  return groups.map(([title,rows],g)=>'<section><h3>'+title+'</h3><div>'+rows.map(([id])=>{
   const x=find(id);
@@ -218,8 +227,12 @@ index.innerHTML='<header class="drawer-top"><h2>作品索引 <sup>'+items.length
 function updateIndex(id){
  const sample=$('.sample',index),w=find(id);if(!w)return;
  $$('.catalog a').forEach(el=>el.classList.toggle('lit',el.dataset.choice===id));
- if(sample.dataset.id===id)return;
- sample.dataset.id=id;sample.innerHTML=stageLink(id,art(w)+'<span>'+w.desc+icon('out')+'</span>');
+ const chosen=F.chosenPrint(id),target=chosen?.href||url(id);
+ if(sample.dataset.id===id&&sample.dataset.to===target)return;
+ sample.dataset.id=id;sample.dataset.to=target;
+ const picture=chosen?.src?'<img draggable="false" alt="" referrerpolicy="no-referrer" src="'+esc(F.leaf(chosen.src))+'">':art(w);
+ const caption=chosen?'接着看　'+esc(chosen.label):w.desc;
+ sample.innerHTML='<a href="'+esc(target)+'">'+picture+'<span>'+caption+icon('out')+'</span></a>';
  animate(sample.firstChild,[{opacity:.1,transform:'translateY(12px) rotate(-1deg)',clipPath:'inset(0 0 80% 0)'},{opacity:1,transform:'none',clipPath:'inset(0)'}],{duration:345})
 }
 $$('.catalog a').forEach(el=>{
@@ -270,6 +283,7 @@ function openIndex(){
  if(coast?.enabled())coast.finish();
  if(index.open)return;
  if(idFor(location.hash)!=='index')overlay('index');
+ choices.forEach(a=>{const id=a.dataset.choice;a.href=F.chosenPrint(id)?.href||url(id)});
  closeHint();finder.value="";filterIndex();
  const dismiss=$("[data-dismiss]",index);
  dismiss.autofocus=matchMedia("(pointer:coarse)").matches;
@@ -291,7 +305,7 @@ function rise(el){
 }
 let beforeDetail=null;
 function detail(title,html,meta='',kind=''){
- closeHint();if(!panel.open)beforeDetail=document.activeElement;
+ F.closeProof?.();closeHint();if(!panel.open)beforeDetail=document.activeElement;
  panel.className='drawer '+kind;
  panel.innerHTML='<header class="drawer-top"><div><span class="label">'+meta+'</span><h2 id="detail-title">'+title+'</h2></div><button data-dismiss>返回'+icon('close')+'</button></header><div class="detail-body">'+html+'</div>';
  if(!panel.open)panel.showModal();
@@ -300,6 +314,7 @@ function detail(title,html,meta='',kind=''){
 }
 F.detail=detail;
 panel.addEventListener('close',()=>{
+ if(!panel.open)F.closeProof?.();
  $$('.detail-body video,.detail-body audio',panel).forEach(el=>el.pause());
  if(!panel.open&&history.state?.layer==='detail'&&history.state.folio===F.id){history.back()}
  else if(!panel.open&&Object.keys(Object.fromEntries(F.params)).some(k=>sections.includes(k))){
@@ -351,6 +366,9 @@ function followIssue(id,params,from,source){
  if(parked&&from===id&&source&&!carried.size){
    source.forEach((value,key)=>{if(!sections.includes(key))carried.set(key,value)})
  }
+  if(id==='editorial'&&from==='report'&&!carried.size&&source?.has('view')&&['industry','pay'].includes(source.get('view'))){
+    carried.set('story','report');carried.set('column',source.get('view')==='pay'?'3':'0')
+  }
  if(id==='editorial'&&from==='editorial'&&source?.has('reason')&&!carried.has('reason'))carried.set('reason',source.get('reason'));
  if(from==='report'&&id==='editorial'&&source?.get('view')==='move'&&!carried.has('reason')){
   carried.set('reason',F.moveReason)
@@ -367,6 +385,15 @@ function go(id,params={},replace=false){
  render()
 }
 F.go=go;
+function resume(id){
+  // Only wayfinding controls return to an earlier reading position.
+  // Links to a particular letter, shot or article retain their own arguments.
+  const from=F.id;
+  const explicit=(id==='editorial'&&from==='report')||(id==='report'&&from==='editorial'&&F.params.has('reason'));
+  const state=explicit||from==='home'?{}:saved.get(id)||{};
+  go(id,state)
+}
+F.resume=resume;
 F.query=(params={})=>{
  if(index.open||panel.open||zoom.open)return;
  F.params=new URLSearchParams(params);
@@ -375,6 +402,10 @@ F.query=(params={})=>{
 function openCase(id){
  let scene=document.getElementById(id);
  if(!scene&&F.views[id])scene=F.views[id]();
+ if(scene&&!scene.dataset.bound){
+   scene.dataset.bound='yes';
+   F.bindings?.[id]?.(scene)
+ }
  if(!scene)throw Error('Missing view: '+id);
  return scene
 }
@@ -427,7 +458,7 @@ function turnBook(from,to){
 }
 function carryArtwork(from,to,edge){
  if(from!==cover||cover.dataset.focus!==to.id)return;
- const img=$('.cover-proof img'),selector=({editorial:'.news-object .paper-clip',posters:'.hanging[aria-pressed=true]',culture:'.rewrite',book:'.sheet-0 .original-print',product:'.real-app',game:'.real-app',video:'.moving-picture',mv:'.moving-picture',film:'.moving-picture',bili:'.player-host',music:'.music-cover',activities:'.notices',class:'.blackboard'})[to.id];
+ const img=$('.cover-proof img'),selector=({editorial:'.news-fold.opened .drop-print',posters:'.sheet-fold[aria-pressed=true]',culture:'.versions',book:'.format-0 .artwork',product:'.real-app',game:'.fortune-table',video:'.ensemble',mv:'.pair-prints',film:'.moving-picture',bili:'.player-host',music:'.music-cover',activities:'.press-cuttings',class:'.name-tags'})[to.id];
  if(!img||!selector||!img.naturalWidth)return;
  const dest=$(selector,to);if(!dest)return;
  const a=img.getBoundingClientRect(),b=dest.getBoundingClientRect(),area=stage.getBoundingClientRect();
@@ -465,11 +496,12 @@ function showNotes(){
 function readRoute(id){
  // Choosing someone on the dial sets the cast for the next seven letters.
  // Only touching the open card itself opts into its long reference text.
- if(id==='game'&&F.params.get('mode')==='cards')delete current.dataset.engaged;
+ if(id==='game'&&['cards','map','letters'].includes(F.params.get('mode')))delete current.dataset.engaged;
  else if(['product','game'].includes(id)&&F.params.has('mode')&&!restoring)current.dataset.engaged='yes';
  F.routes[id]?.();
  if(F.params.get('notes')==='1')showNotes();
  else if(F.params.get('archive')==='1'&&id==='bili')F.actions.archive();
+ else if(F.params.get('draft')==='pitch'&&id==='editorial')F.actions.pitch();
  else if(F.params.get('draft')==='jev'&&id==='editorial')F.actions.jev()
 }
 function depart(){
@@ -490,12 +522,10 @@ function drift(id){
  const state=new URLSearchParams(F.params);sections.forEach(k=>state.delete(k));saved.set(prev,state);
  depart();select(id,next);
  F.params=new URLSearchParams(saved.get(id)||'');
- // Arrive in the material that continued across the binding. A prior reader's choice always wins.
- if(id==='game'&&prev==='product'&&!next.dataset.visited&&!F.params.has('mode'))F.params=new URLSearchParams({mode:'cards',person:'0000018'});
- if(id==='activities'&&prev==='class'&&!next.dataset.visited&&!F.params.has('issue'))F.params.set('issue','2');
+  if(id==='activities'&&prev==='class'&&!next.dataset.visited&&!F.params.has('issue'))F.params.set('issue','2');
  if(next.dataset.engaged)delete next.dataset.engaged;
  if((prev==='report'&&id==='editorial')||(prev==='editorial'&&id==='report')){
-   if(prev==='report')F.params.delete('reason');
+   if(prev==='report')F.params=new URLSearchParams();
    if(prev==='editorial'&&state.has('reason'))F.params=new URLSearchParams();
    F.params=followIssue(id,F.params,prev,state);
  }
@@ -517,15 +547,14 @@ function render(){
  if(!initial&&prev!==id){
    const state=new URLSearchParams(F.params);sections.forEach(k=>state.delete(k));saved.set(prev,state)
  }
- const waypoint=rememberedAt(hash);
+ const waypoint=null;
  F.params=paramFor(hash);F.params.delete('spread');F.params.delete('at');
  if(initial&&id!=='home')clearScene(cover);
  const both=coast.enabled()&&coast.active(id);
  if(prev===id&&current){
   clearDialogs();
    if(both&&waypoint){restoring=true;readRoute(id);if(!coast.restore(waypoint))coast.go(id,true);restoring=false;return}
-  if(both)coast.go(id);
-  readRoute(id);return
+  readRoute(id);if(both)coast.go(id);return
  }
  transition?.finish();clearDialogs();
  const from=current;
@@ -580,7 +609,8 @@ document.addEventListener('keydown',e=>{
  }
  if(panel.open||index.open)return;
  if(e.target.closest('input,textarea,select,[contenteditable],video,audio,iframe,[role=slider]'))return;
- if(e.key==='Escape'&&current.classList.contains('expanded')){e.preventDefault();$('.enlarge',current)?.click();return}
+ if(e.key==='Escape'&&F.dismiss?.()){e.preventDefault();return}
+  if(e.key==='Escape'&&current.classList.contains('expanded')){e.preventDefault();$('.enlarge',current)?.click();return}
  if(e.key==='Escape'&&parked){e.preventDefault();go(F.id);return}
  if(e.key==='Escape'){e.preventDefault();if(F.id==='home')F.previewCover('report',true);else go('home');return}
  if(e.key==='Home'&&coast.enabled()){e.preventDefault();go('home');return}

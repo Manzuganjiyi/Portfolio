@@ -81,6 +81,7 @@ F.views.product=()=>{
    const i=keys.indexOf(mode);if(i<0)return;
    view=mode;mark(buttons,i);prompt.textContent=descriptions[i];
    nav.innerHTML='<button class="plain" data-go-demo="'+(i+1)%4+'">'+['查看解读','匹配作者','生成卡片','回到编辑'][i]+icon('arrow')+'</button>';
+   el.productStep?.(mode);
    nav.firstChild.onclick=()=>move(keys[(i+1)%4])
  };
  const move=(mode,fromURL=false)=>{
@@ -91,8 +92,8 @@ F.views.product=()=>{
  function reset(){
    ready=false;requested=false;body.replaceChildren();show('read');
    incoming(body,'盼望着，盼望着，东风来了，春天的脚步近了。');
-   frame=demoFrame('笔搭子 · 编辑器和解读', 'originals/bidazi/index.html?v=58',body,()=>{
-     ready=true;emit('motion');if(requested||view!=='read')emit(view)
+   frame=demoFrame('笔搭子 · 编辑器和解读', 'originals/bidazi/index.html?v=61',body,()=>{
+     ready=true;emit('motion');if(requested||view!=='read')emit(view);el.readyBidazi?.(frame)
    })
  }
  $('.demo-reset',el).onclick=()=>{reset();F.query({mode:'read'})};
@@ -166,6 +167,7 @@ F.views.game=()=>{
  };
  function open(k,request=null,fromURL=false){
    if(!modes.includes(k))return;
+   el.releaseMap?.(k);
    if(k==='reader'&&!request&&(!cache.has(k)||selected!==card.id&&!composing))request={id:card.id};
    if(request&&k==='reader'){composing=!!request.compose;selected=request.id||null}
    if(k==='cards'&&!request&&mode==='reader'&&!composing)request={id:card.id};
@@ -180,7 +182,7 @@ F.views.game=()=>{
    mode=k;mark(buttons,modes.indexOf(k));show();
    if(!ready.has(cache.get(k)))incoming(body,day?'第'+'一二三四五六七'[day-1]+'夜':steps[modes.indexOf(k)],day);
    if(!fromURL){
-    const params={mode:k};if(request?.id)params.person=request.id;F.query(params)
+    const params={mode:k};if(request?.id)params.person=request.id;if(k==='reader'&&day)params.night=day;F.query(params)
    }
    if(request)pending.set(k,request);
    for(const [key,f] of cache){f.hidden=key!==mode;f.inert=f.hidden}
@@ -198,7 +200,7 @@ F.views.game=()=>{
  };
  buttons.forEach((b,i)=>b.onclick=()=>open(modes[i]));
  window.addEventListener('message',e=>{
-   if(F.id!=='game'||e.origin!==dest||e.source!==cache.get(mode)?.contentWindow)return;
+   if(F.id!=='game'||el.inMap?.()||e.origin!==dest||e.source!==cache.get(mode)?.contentWindow)return;
    const d=e.data;
    if(d?.type==='sanfu-progress38'&&mode==='index'){
     hint=['点开邮箱，取出寄给你的信。','点开信封，展开契约。','读完契约，可以继续仪式或放回信件。','已燃 '+Number(d.count||0)+' / 3 张。写下愿望或留空，立契后进入第一夜。'][d.step]||hint;show();return
@@ -217,12 +219,14 @@ F.views.game=()=>{
  });
  document.addEventListener('motion-changed',()=>{for(const f of cache.values())post(f,{type:'sanfu-motion57',quiet:F.quiet()})});
  el.readCard=()=>({...card,mode,composing});
+  el.enterCast=(k,id,night)=>open(k,id?{id,night}:null);
+  el.clearCast=()=>{for(const f of cache.values()){f.inert=true;f.hidden=true}};
  F.routes.game=()=>{
   const target=F.params.get('mode')||mode,id=F.params.get('person');
   const night=Number(F.params.get('night'));
   if(target==='reader'&&Number.isInteger(night)&&night>=1&&night<=7)return open('reader',{id:/^\d{7}$/.test(id||'')?id:'0000018',night},true);
   if(!modes.includes(target))return open('index',null,true);
-  if(target===mode&&cache.has(target)&&!id)return;
+  if(target===mode&&cache.has(target)&&!id&&!cache.get(target).hidden)return;
   open(target,/^\d{7}$/.test(id||'')&&['reader','cards'].includes(target)?{id}:null,true)
  };
  return el
@@ -239,6 +243,7 @@ const slide=[
  ['image25.webp','友谊黄牌','讨论边界','“他们都这样叫你，我为什么不可以？”','同一个玩笑，有人觉得亲近，有人听了却不舒服。']
 ];
 const images=slide.map(s=>['assets/'+s[0],s[1]]);
+F.classroom={slide,images};
 F.notes.class=['一堂同伴交往课',
  '<section><h3>先让学生有话可说</h3><p>我把自我介绍放到“友谊动物农场”里。先选喜欢的动物，想一个名字、一个爱好和一个性格特点。轮到下一位时，先介绍上一位，再介绍自己。为了接得上，同学们得留意别人究竟说了什么。</p></section>'+
  '<section><h3>拿出一张友谊黄牌</h3><p>什么事在运动场上会犯规？换到朋友之间呢？我用“黄牌”引出人际边界，让学生尝试说清楚自己不喜欢哪一种做法。</p><button class="line-link" data-action="lessonPages">翻阅原课件'+icon('zoom')+'</button></section>'+
@@ -286,8 +291,9 @@ F.views.class=()=>{
  F.routes.class=()=>{const n=+F.params.get('part');if(F.params.has('part')&&[0,1,2].includes(n))show(n)};show(at);return el
 };
 const clippings=[
- ['image34.webp','诗歌微电影大赛'],['image33.webp','我想听你说，我不念的'],['image32.webp','心动 Be with you']
+ ['image34.webp','诗歌微电影大赛'],['image33.webp','我想听你说｜我怀念的'],['image32.webp','心动 Be with you']
 ].map(([img,title])=>['assets/'+img,title]);
+F.notices=clippings;
 F.notes.activities=['校园和区青少年成长中心',
  '<section><h3>心理气象站 · 基管部副部长</h3><p>我和同学们策划过户外拓展、心理知识密室逃脱等活动，参与方案、人员分工、现场执行、反馈整理和通讯稿撰写。部门日常还要组织干事选拔、考核和管理。</p><button data-action="campus" class="line-link">翻阅校园推送'+icon('zoom')+'</button></section>'+
  '<section><h3>区青少年成长中心 · 中心助理</h3><p>在宜昌市夷陵区青少年成长中心，我协助对接学校，接待来访、接听咨询电话，整理档案与活动台账。培训期间，参与全市心理教师专项培训、督导及技能训练的会务支持。</p></section>'+

@@ -176,6 +176,7 @@ F.views.report=()=>{
  }
  $$('[data-figure]',el).forEach((b,i)=>b.onclick=()=>show(i,true));
  el.readyPlot=()=>{if(mode<0)show(0)};
+ el.turnPage=i=>show(i);
  // Bring the real, selectable Figure 4.2 into the reading. Returning
  // against the direction of travel restores the reader's previous chart.
  let chapterFrom=-1;
@@ -219,9 +220,15 @@ const articles=[
 ].map(([id,date,title,line,idx])=>({...archive.find(a=>a.id===id),date,head:title,line,src:'assets/articles38/image-'+pad(idx)+'.jpg'}));
 const openOriginal=(url,text='微信原文')=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer" class="plain outside">'+text+icon('out')+'</a>';
 const sampleTitle='一个不会说话的模型，怎么让开发者连夜给它做了一堆好玩的东西';
-F.notes.editorial=['一条线索怎样变成选题',
- '<section><h3>从 34 个案例到每日 10 条候选</h3><p>我梳理了 34 个媒体和创作者用 AI 找选题的案例，给团队做了一个自动整理和推送选题的 Skill。每轮给出 10 条候选选题，附上最初的信源、发生时间、适合的栏目和可写的角度。编辑可以直接回到原始材料，决定哪些值得跟进。</p></section>'+
- '<section class="pitch-note"><p class="pitch-date">11 月 27 日　/　候选选题</p><h3>一张只调过对比度的照片，会被认成 AI 生成吗？</h3><p>线索来自一场关于图片内容标记的争议。写给摄影师和设计师，可以从交稿时最担心的事问起。交出去的文件里，客户能看到哪些编辑记录？</p><p>我把它放进职场话题，提纲里分开讨论调色、降噪和生成图像，结尾留给交图前能做的检查。手上的材料还支撑不了一篇行业分析，另一个账号就不用跟同一条新闻。</p></section>'+
+const startPitch='<section><h3>从 34 个案例到每日 10 条候选</h3><p>我梳理了 34 个媒体和创作者用 AI 找选题的案例，给团队做了一个自动整理和推送选题的 Skill。每轮给出 10 条候选选题，附上最初的信源、发生时间、适合的栏目和可写的角度。编辑可以直接回到原始材料，决定哪些值得跟进。</p></section>'+
+ '<section class="pitch-note"><p class="pitch-date">11 月 27 日　/　候选选题</p><h3>一张只调过对比度的照片，会被认成 AI 生成吗？</h3><p>线索来自一场关于图片内容标记的争议。写给摄影师和设计师，可以从交稿时最担心的事问起。交出去的文件里，客户能看到哪些编辑记录？</p><p>我把它放进职场话题，提纲里分开讨论调色、降噪和生成图像，结尾留给交图前能做的检查。手上的材料还支撑不了一篇行业分析，另一个账号就不用跟同一条新闻。</p></section>';
+F.actions.pitch=()=>{
+ F.overlay({draft:'pitch'});
+ F.detail('给编辑的选题单',startPitch+'<section><button class="line-link" data-action="pressNotes">改稿记录'+icon('arrow')+'</button></section>','TTC　/　选题工具','notes')
+};
+F.notes.editorial=['公众号选题与改稿',
+ '<section><h3>人才图鉴的两篇推送</h3><p>发布当天，稿件按行业、职能、学历和收入组织。三天后，单独讲跳槽的那篇稿子用了第四章的图 4.2，讲求职者在换工作时考虑的几件事。</p><button class="line-link" data-action="readArticle" data-id="mobility">读跳槽专题'+icon('arrow')+'</button></section>'+
+ '<section><h3>团队怎么挑选题</h3><p>我给团队做了一个收集选题的工具，每轮给出 10 条候选和原始信源。</p><button class="line-link" data-action="pitch">看 11 月 27 日的选题单'+icon('arrow')+'</button></section>'+
  '<section><h3>技术选题 · GPT-6 Astra</h3><p>早稿把模型放在最前面。修改时，我把读者见过的桌面、QQ 和游戏写进开头，先让人想试一试。正文里的作品也换了顺序，把游戏、互动艺术和工作工具分开，每一段都留一个可以自己打开的例子。</p><button class="line-link" data-action="readArticle" data-id="astra">读技术稿'+icon('arrow')+'</button></section>'+
  '<section><h3>写作样稿 · Jev</h3><p>'+sampleTitle+'</p><button class="line-link" data-action="jev">展开样稿'+icon('arrow')+'</button></section>'+
  '<section><h3>账号与发布</h3><p>除了选题和稿件修改，我也参与账号介绍、公众号排版和发布。这里的三篇推送均以 TTC 名义发表。</p></section>',
@@ -235,7 +242,7 @@ function read(id){
  const a=articles.find(t=>t.id===id);
  if(!a)return;
 
- const map={report:'mobility',mobility:'astra',astra:'report'};
+ const map={report:'astra',mobility:'report',astra:'mobility'};
  const next=articles.find(row=>row.id===map[id]);
  F.overlay({article:a.id});
  const isText=id==='astra';
@@ -244,6 +251,7 @@ function read(id){
  '<div class="read-links"><button data-action="readArticle" data-id="'+next.id+'" class="plain">下一篇 · '+(next.id==='report'?'图鉴发布':next.id==='astra'?'GPT-6 Astra':'跳槽专题')+icon('arrow')+'</button>'+openOriginal(a.url)+'</div>',
  a.source,'article-reader');
  const imgs=$$('#detail article img'),pics=imgs.map((im,i)=>[im.getAttribute('src'),a.title+'　'+(i+1)]);
+  F.readPrint?.(id,a);
  imgs.forEach((img,i)=>{
   img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','放大第 '+(i+1)+' 张配图');
   img.onclick=()=>F.zoom(pics,i);
@@ -252,7 +260,7 @@ function read(id){
 }
 F.readFeature=id=>read(id);
 F.actions.readArticle=el=>{
- const source=$('.newsroom .paper-clip[data-id="'+el.dataset.id+'"]');
+ const source=$('#editorial .opened .drop-print[data-id="'+el.dataset.id+'"]');
  const first=$('#detail').open?null:source?.getBoundingClientRect();
  read(el.dataset.id);
  if(first&&first.width&&!F.quiet()){
@@ -262,6 +270,7 @@ F.actions.readArticle=el=>{
    animate(article,[{translate:x+'px '+y+'px',scale:Math.max(.22,Math.min(.7,first.width/end.width)),rotate:el.dataset.id==='report'?'-6deg':'4deg',opacity:.42},{opacity:1,offset:.42},{translate:'0 0',scale:1,rotate:'0deg',opacity:1}],{duration:480})
  }
 };
+F.newsCopies=articles;
 F.views.editorial=()=>{
  const [feature,issue,solo]=articles;
  const readButton=(a,title)=>'<button class="plain open-piece" data-action="readArticle" data-id="'+a.id+'">'+title+icon('arrow')+'</button>';
@@ -328,6 +337,7 @@ F.notes.book=['新书预订的三种场景',
  '<section><h3>演讲末页</h3><p>演讲结束时，观众还需要看清预约入口。我把宣传页改成 16∶9 的投影版式，把书封、作者照片、文案和二维码分成可单独替换的对象，方便下一场改动。</p><button class="lecture-slide" data-zoom="assets/atelier/talk.webp" data-caption="新书预订 · 演讲末页"><img src="assets/atelier/talk.webp" alt="演讲结束时的预订页面"></button></section>'+
  '<section><h3>预订跟进</h3><p>整理预订信息，和同事核对宣传版本、对应的预订入口和交付文件。</p></section>',
  'TTC　/　新书宣传与印刷'];
+F.bookProof={sheets,projection,zones};
 F.views.book=()=>{
  const el=section('book',head('book','我负责新书宣传页、易拉宝和印刷文件，参与营销方案讨论，也把物料改成了演讲结束时投放的页面。',note('营销与交付'))+
  '<div class="print-table">'+sheets.map(([src,k],i)=>
