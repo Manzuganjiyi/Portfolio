@@ -397,7 +397,8 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
        if(!byDrag&&home.l===l&&home.r===l&&Math.abs(gestureX-goal)<.0005&&distance>.041)goal=clamp(goal+dir*perPrint,l.a,l.b)
      }
    }else if(l.id==='music'){
-     goal=distance>.091&&home.l.id==='music'&&home.k===0&&dir>0?r.a:distance>.091&&home.l.id==='contact'&&dir<0?l.b:nearest(goal)
+     const commit=distance>(byDrag?.091:.064);
+     goal=commit&&home.l.id==='music'&&home.k===0&&dir>0?r.a:commit&&home.l.id==='contact'&&dir<0?l.b:nearest(goal)
    }else{
      let u=k;
      if(u<low||u>high){
@@ -410,6 +411,11 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
        else u=u<.5?low:high;
      }
      if(distance<.038&&byDrag&&home.k===0)u=k>.5?1:0;
+     // At a settled work the locator reports k=0 in both directions. When
+     // going back, the end of the preceding passage may still be fading.
+     // Pick the last readable position instead of snapping to the same work.
+     const reopening=dir<0&&home.l===r&&home.r===r&&distance>(byDrag?.086:.038);
+     if(reopening&&u>.79)u=.758;
      if(isRun({l,r})&&u>0&&u<1){
        // Avoid leaving the reader on a half-replaced sentence, but do not
        // quantise the scroll: a detail, image or movie stays wherever read.
@@ -423,7 +429,9 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
        for(const [min,max] of gaps)if(u>min&&u<max){
          const back=dir>0?min:max,next=dir>0?max:min;
          const near=Math.abs(u-min)<Math.abs(max-u)?min:max;
-         u=Math.abs(back-home.k)<.014&&distance>.056?next:near;
+         const leaveEdge=reopening&&max>.79;
+         const continuing=Math.abs(back-home.k)<.014&&distance>(byDrag?.056:.038);
+         u=leaveEdge||continuing?next:near;
          break
        }
      }

@@ -776,21 +776,39 @@ root.addEventListener('touchstart',e=>{
  ownGesture?.abort();finger=null;
  if(e.touches.length!==1||e.defaultPrevented||index.open||zoom.open||panel.open||!current||transition||
    document.fullscreenElement||current.classList.contains('expanded')||!coast.enabled()&&F.id!=='home'||
-   e.target.closest('input:not(.rewrite input),textarea,video[controls],audio,[contenteditable],iframe,[data-keep-wheel]:not(.real-app),select,[role=slider],.topbar,.studio51 input,.range'))return;
+   e.target.closest('input:not([type=range]),textarea,video[controls],audio,[contenteditable],iframe,[data-keep-wheel]:not(.real-app),select,[role=slider],.topbar,.range'))return;
  const a=e.touches[0];finger={x:a.clientX,y:a.clientY,last:a.clientY,t:performance.now(),v:0,el:e.target,active:false};
+ // Touching a native range normally seeks on contact, before we know
+ // whether this is a swipe. Keep mouse, keyboard and assistive input native.
+ if(e.target.matches('input[type=range]:enabled')){
+   if(!e.cancelable){finger=null;return}
+   e.preventDefault();
+   finger.track=e.target.getBoundingClientRect()
+ }
  // The selected plot or paragraph can be replaced before the finger lifts.
  // Touch events keep going to the original target, even off the document.
  ownGesture=new AbortController();
  const signal=ownGesture.signal;
  e.target.addEventListener('touchmove',moveTouch,{signal,passive:false});
  for(const typ of ['touchend','touchcancel'])e.target.addEventListener(typ,dropTouch,{signal,passive:true})
-},{passive:true});
+},{passive:false});
+function setControl(f,x){
+ const s=f.el,box=f.track,old=s.value;
+ const fraction=Math.max(0,Math.min(1,(x-box.left)/Math.max(1,box.width)));
+ s.value=String((+s.min||0)+fraction*((+s.max||100)-(+s.min||0)));
+ if(s.value!==old){
+   s.dispatchEvent(new Event('input',{bubbles:true}));f.changed=true
+ }
+}
 function moveTouch(e){
  const f=finger;if(!f)return;
  if(e.touches.length!==1||!e.cancelable||e.defaultPrevented){if(f.active&&f.from!=null)coast.release(0,true);finger=null;return}
  const a=e.touches[0],dx=f.x-a.clientX,dy=f.y-a.clientY;
  if(!f.active){
-    if(Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*.88){finger=null;return}
+    if(f.scrubbing||Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*.88){
+       if(!f.track){finger=null;return}
+       e.preventDefault();f.scrubbing=true;setControl(f,a.clientX);return
+    }
     if(Math.abs(dy)<7)return;
     if(pan?.moved||!parked&&innerScroll(f.el,Math.sign(dy))){finger=null;return}
     f.active=true;pan=null;understood();rememberGesture=true;
@@ -803,7 +821,13 @@ function moveTouch(e){
 }
 function dropTouch(e){
  ownGesture?.abort();
- const f=finger;finger=null;if(!f?.active)return;
+ const f=finger;finger=null;
+ if(f?.track&&!f.active&&e.type==='touchend'){
+   setControl(f,e.changedTouches[0]?.clientX??f.x);
+   if(f.changed)f.el.dispatchEvent(new Event('change',{bubbles:true}));
+   return
+ }
+ if(!f?.active)return;
  const delta=f.y-f.last,done=e.type==='touchend',speed=performance.now()-f.t<95?f.v:0;
  skipTap=performance.now()+200;
  if(f.from!=null){
