@@ -259,6 +259,9 @@ function make(id){
  soundBtn.onclick=()=>sound(v,!v.muted);
  hero.onclick=toggle.onclick=watch;
  el.playCut=()=>{if(v.paused)watch()};
+ el.setShot=s=>{if(v.paused&&Math.abs(v.currentTime-s)>.14)jump(s)};
+ el.currentShot=()=>v.currentTime;
+ el.showTime=(s)=>{if(v.paused)present(s)};
  range.oninput=()=>jump(+range.value);
  range.onchange=()=>F.query({t:Math.round(v.currentTime*10)/10});
  range.addEventListener('keydown',e=>{
@@ -320,7 +323,7 @@ const extra={
  BV1N84y1X7bV:['我是一只鱼','围绕选手能否重回赛场写的改编。']
 };
 const editorial={
- BV1CK421h7iW:['像我这样的人','Chalice · 人物改编','我用第一人称填词，把赛场上的 Chalice 写成一个会犹豫、也想被理解的人。和他有关的两首改编里，这支看的人更多。'],
+ BV1CK421h7iW:['像我这样的人','Chalice · 人物改编','我用第一人称写 Chalice 的犹豫和对理解的渴望。这支的播放量比《嘉宾》更高。'],
  BV16t421K7ZB:['嘉宾','Chalice · 人物改编','还是 Chalice，这次把他放在被邀请、又被质疑的位置上。播放量低于《像我这样的人》，但多收到了 1,006 枚投币。'],
  BV1UH4y1r75b:['AR AR','Azure Ray · 战队改编','从一个人唱到一支队伍。我把 Azure Ray 和观众熟悉的“小象”梗放进同一首改编里，标题也留了这个暗号。'],
  BV1G1b26FEh6:['简单聊聊 fy 和 TI8','Dota 2 · 赛后评论','从 fy 这个人谈到 TI8 的整支队伍。这次用近五分钟把观点讲完，353 条评论，是六支里讨论最多的一支。'],
@@ -381,7 +384,7 @@ F.actions.archive=()=>{
  list()
 };
 F.views.bili=()=>{
- const el=section('bili',head('bili','从选题、填词或文案，到声音制作、素材整理、剪辑、封面和发布，六支代表作都由我独立完成。',note('创作过程'))+
+ const el=section('bili',head('bili','我独立完成选题、填词和文案、声音制作、素材整理、剪辑、封面与发布。',note('创作过程'))+
  '<div class="bili-body"><div class="current-film"><div class="player-host"></div><div class="video-ident"></div>'+
  '<p class="decision"></p></div>'+
  '<section class="ranking"><div class="rank-title"><h2>六支代表作</h2><button class="plain" data-action="archive">19 支投稿 '+icon('list')+'</button></div>'+
@@ -415,7 +418,7 @@ F.views.bili=()=>{
   sort=i;mark(opts,i);
   const field=fields[i][0],sorted=picks.slice().sort((a,b)=>count(b[field])-count(a[field])),max=count(sorted[0][field]);
   $('.rank-bars',el).setAttribute('aria-label','按'+fields[i][1]+'从高到低选择作品');
-  const before=bars.map(b=>b.getBoundingClientRect().top);
+  const before=bars.map(b=>b.getBoundingClientRect());
   bars.forEach((button,k)=>{
    const row=picks[k];button.style.order=sorted.indexOf(row);
    button.setAttribute('aria-label',row.name+'，'+fields[i][1]+' '+row[field]);
@@ -423,8 +426,8 @@ F.views.bili=()=>{
    $('b',button).textContent=display(row[field])
   });
   bars.forEach((b,k)=>{
-   const diff=before[k]-b.getBoundingClientRect().top;
-   if(diff)animate(b,[{transform:'translateY('+diff+'px)'},{transform:'translateY(0)'}],{duration:620})
+   const next=b.getBoundingClientRect(),dx=before[k].left-next.left,dy=before[k].top-next.top;
+   if(dx||dy)animate(b,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:520})
   })
  }
  function pick(id){
@@ -448,6 +451,8 @@ F.views.bili=()=>{
  function replace(){F.query({clip:chosen.id,sort:fields[sort][0]})}
  opts.forEach((b,i)=>b.onclick=()=>{draw(i);replace()});
  bars.forEach(b=>b.onclick=()=>{pick(b.dataset.feature);replace();if(el.scrollTop>14)el.scrollTo({top:0,behavior:F.quiet()?'instant':'smooth'})});
+ el.comparison=()=>({post:chosen,metric:sort});
+ el.measureBy=i=>{if(sort!==i)draw(i)};
  el.loadFilm=()=>{if(!chosen)pick(picks[0].id);if(sort===-1)draw(0)};
  F.routes.bili=()=>{
   pick(F.params.get('clip')||chosen?.id);const sortKey=F.params.get('sort');
@@ -486,6 +491,7 @@ F.views.mv=()=>{
   animate(self?other:main,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}])
  }
  $$('[data-mv]',el).forEach((b,i)=>b.onclick=()=>{switchFilm(i);F.query({film:i?'self':'best'})});
+ switchFilm(0);
  F.routes.mv=()=>{const film=F.params.get('film');switchFilm(film?Number(film==='self'):F.params.has('t')?0:Math.max(0,active));oldRoute()};
  return el
 };

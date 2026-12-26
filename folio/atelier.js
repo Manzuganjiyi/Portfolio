@@ -18,6 +18,8 @@ const checks=[
  ['责任与结果','全过程公开，你的解释站得住吗？','初稿的问题有三行。我把「如果全过程都摆出来」收成「全过程公开」，让画面里的四个步骤接着往下讲。'],
  ['对外表达','这句话，能代表 TTC 吗？','原句问「所有相关的人都在场」时会怎么说，跟第一张太像。最后一张把场景换成对外沟通，点明发言者代表谁。']
 ];
+// The early moon study and finished handshake sit next to one another.
+prints.unshift(prints.pop());
 F.prints=prints.map(d=>d[0]);
 F.notes.posters=['相遇的两种画法',
  '<section><h3>从指尖到握手</h3><p>第一稿用人的手和数字化的手，写「月有圆时，人有相逢」。后来我把相遇拉回 TTC 的招聘场景。两边都有人走来，月亮落在候选人和企业握手的地方。</p><button class="proof-sample" data-action="pairMoon"><img src="'+src('meet')+'" alt="手与月亮的中秋稿"><img src="'+src('moon')+'" alt="团队相遇的中秋稿"></button></section>'+
@@ -30,8 +32,8 @@ F.notes.culture=['从一则漫画到四个问题',
 const art=prints.map(([k,festival,title])=>[src(k),festival+'海报设计稿　/　'+title]);
 const voice=checks.map(([s],i)=>[src('voice-'+(i+1)),'公开可接受　/　'+s]);
 const comic=[src('comic'),'企业文化漫画初稿　/　职业信用'];
-F.actions.pairMoon=()=>F.zoom([art[4],art[0]]);
-F.actions.national=()=>F.zoom(art.slice(1,4));
+F.actions.pairMoon=()=>F.zoom([art[0],art[1]]);
+F.actions.national=()=>F.zoom(art.slice(2));
 F.actions.comic=()=>F.zoom([comic]);
 const cap=(v,l,h)=>Math.max(l,Math.min(h,v));
 F.views.posters=()=>{
@@ -48,7 +50,7 @@ F.views.posters=()=>{
   if(i===active)return;
   const [k,holiday,title,desc]=prints[i];
   $('.print-number span',el).textContent=pad(i+1)+' / '+pad(prints.length);
-  $('.print-number b',el).textContent=holiday;
+  $('.print-number b',el).textContent=i<2?holiday+(i===0?' · 初稿':' · 修改稿'):holiday;
   $('h2',copy).textContent=title;$('p',copy).textContent=desc;
   if(active>=0&&!F.coast?.sweeping()){
    copy.getAnimations().forEach(a=>a.cancel());
@@ -57,34 +59,90 @@ F.views.posters=()=>{
   active=i;el.dataset.print=k;
   for(const [j,b] of pieces.entries()){
     b.setAttribute('aria-pressed',j===i);labels[j].setAttribute('aria-pressed',j===i);
-    b.setAttribute('aria-label',prints[j][2]+(j===i?'，放大海报':'，移到中央'));
+    b.setAttribute('aria-label',prints[j][2]+(j===i?'，放大海报':'，查看海报'));
   }
  }
+ const mask=domLens();
+ // The large crop is drawn from precisely the point marked on the print.
+ const centres=[[.49,.392,2.04],[.507,.562,2.47],[.50,.513,1.03],[.50,.537,1.29],[.401,.573,2.12]];
+ // Each print has its own geometry. Open the overlapping arcs, carry the
+ // two zeros into the sun above the gate, then follow the ribbon to the hand.
+ function shape(i,theta){
+   const x=Math.cos(theta),y=Math.sin(theta);
+   if(i===1)return [.337*x*(1-.33*y*y),.49*y];
+   if(i===2){
+     const rad=.194*Math.abs(x)+Math.sqrt(.27*.27-.194*.194*y*y);
+     return [rad*x,rad*y]
+   }
+   if(i===3)return [.368*x,y<0?.47*y:(.46*Math.pow(Math.max(0,y),.46))];
+   if(i===4)return [.498*x,.205*y+.09*Math.sin(x*3.66-.21)];
+   return [.496*x,.496*y]
+ }
+ function outline(from,to,u){
+   const pts=Array.from({length:112},(_,i)=>{
+     const theta=Math.PI*(i/56-.5),a=shape(from,theta),b=shape(to,theta);
+     return a.map((v,j)=>+(50+(v+(b[j]-v)*u)*100).toFixed(3))
+   });
+   mask.firstElementChild.style.clipPath='polygon('+pts.map(c=>c.join('% ')+'%').join(',')+')';
+   const boundary=$('.press-outline',mask);
+   $('path',boundary).setAttribute('d','M'+pts.map(z=>z.join(' ')).join('L')+'Z');
+   const dot=$('circle',boundary);
+   const mark=pts[(Math.round((from+u)*26)+1)%112];
+   dot.setAttribute('cx',mark[0]);dot.setAttribute('cy',mark[1])
+ }
+ function domLens(){
+   const focus=F.dom('div','lens-print','<div class="lens-art">'+prints.map(([k])=>'<img src="'+src(k)+'" alt="" draggable="false" decoding="async">').join('')+'</div><i></i>');
+   focus.setAttribute('aria-hidden','true');
+   focus.insertAdjacentHTML('beforeend','<svg class="press-outline" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="var(--stroke)" stroke-width="1" vector-effect="non-scaling-stroke"/><circle r=".68" fill="var(--rust)"/></svg>');
+   wrap.append(focus);return focus
+ }
+ const magnified=$$('img',mask);
+ let aim=null;
  function pose(x){
   const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;
   if(x===lastX&&lastW===w&&lastH===h)return;
   lastX=x;lastW=w;lastH=h;
-  const thin=w<540||innerWidth<820;
-  const ph=Math.min(h*(thin?.91:.89),w*(thin?.97:.74));
-  const step=Math.min(w*(thin?.494:.31),ph*.71);
-  const pivot=w*.5;
-  const radius=pieces.length;
-  for(const [i,b] of pieces.entries()){
-   let d=i-x;if(d< -radius/2)d+=radius;if(d>radius/2)d-=radius;
-   const ad=Math.abs(d),r=Math.sign(d);
-   const dx=(Math.min(ad,1)*1.01+Math.max(0,ad-1)*.536)*r*step;
-   const sh=Math.min(1.8,ad),yaw=-r*Math.min(53,sh*36);
-   const sc=1-.34*Math.min(1,ad)-.22*Math.max(0,sh-1);
-   const angle=(thin?2.2:3.4)*r*Math.min(1,ad)*Math.sin(ad*1.8);
-   const dy=(Math.sin(ad*Math.PI*.78)*.085+(d<0?.018:-.042)*ad)*h;
-   const pw=ph*(prints[i][0]==='meet'?2/3:9/16);
-   b.style.width=pw+'px';b.style.height=ph+'px';
-   b.style.transform='translate3d('+(pivot+dx-pw/2)+'px,'+((h-ph)/2+dy)+'px,0) perspective('+Math.max(800,w*1.3)+'px) rotateZ('+angle+'deg) rotateY('+yaw+'deg) scale('+sc+')';
-   b.style.zIndex=String(Math.round(60-20*ad));b.style.opacity=String(cap((2.49-ad)*2.5,0,1));
-   b.style.setProperty('--shade',Math.min(.59,.25*ad));b.tabIndex=ad<=1.25?0:-1;
-   b.style.pointerEvents=ad<2.26?'':'none'
+  const thin=w<640||innerWidth<820;
+  const ph=Math.min(h*.96,w*(thin?.81:.61));
+  const diameter=Math.min(w*(thin?.54:.62),h*(thin?.75:.93));
+  const pivot=w*(thin?.745:.739);
+  const cx=Math.min(pivot-ph*.29-diameter*.38,w*(thin?.33:.349)),cy=h*(thin?.565:.535);
+  const mid=Math.round(x),spin=Math.sin(x*Math.PI);
+  const left=Math.floor(x),right=Math.min(prints.length-1,left+1);
+  const k=x-left,pass=k*k*(3-2*k);
+  const d=diameter*(1+Math.abs(spin)*.065);
+  outline(left,right,pass);
+  mask.style.cssText='width:'+d+'px;height:'+d+'px;transform:translate3d('+(cx-d/2)+'px,'+(cy-d/2)+'px,0)';
+  for(const [i,b]of pieces.entries()){
+     const img=magnified[i],displayed=i===left||i===right;
+     if(!displayed){
+       b.style.visibility=img.style.visibility='hidden';b.tabIndex=-1;continue
+     }
+     const [ox,oy,mag]=centres[i],scale=1+Math.abs(spin)*.104;
+     const fx=aim&&mid===i?aim[0]:ox,fy=aim&&mid===i?aim[1]:oy;
+     const ar=prints[i][0]==='meet'?2/3:9/16;
+     const pw=ph*ar;
+     b.style.cssText='width:'+pw+'px;height:'+ph+'px;visibility:visible;opacity:1;--shade:0;--mx:'+fx*100+'%;--my:'+fy*100+'%;transform:translate3d('+(pivot-pw/2)+'px,'+((h-ph)/2)+'px,0);z-index:'+(i+3);
+     img.style.visibility='visible';img.style.width=d*mag+'px';img.style.height=d*mag/ar+'px';
+     const fx2=cap(fx,.5/mag,1-.5/mag),fy2=cap(fy,.5*ar/mag,1-.5*ar/mag);
+     img.style.transformOrigin=fx2*100+'% '+fy2*100+'%';
+     img.style.transform='translate3d('+(d*.5-fx2*d*mag)+'px,'+(d*.5-fy2*d*mag/ar)+'px,0) scale('+scale+')';
+     const reveal=left===right||i===left?1:pass;
+     img.style.opacity=i===right&&right!==left?Math.min(1,reveal*3.55):1;
+     b.style.clipPath=reveal===1?'none':('inset(0 '+((1-reveal)*100)+'% 0 0)');
+     img.style.clipPath=reveal===1?'none':'circle('+(d*.615*reveal)+'px at '+(fx2*100)+'% '+(fy2*100)+'%)';
+     img.style.zIndex=i+2;
+     b.tabIndex=i===mid?0:-1;b.style.pointerEvents=mid===i?'auto':'none'
   }
-  set((Math.round(x)%radius+radius)%radius)
+  set(mid)
+ }
+ for(const b of pieces){
+   b.onpointermove=e=>{
+     if(e.pointerType!=='mouse'||e.buttons||F.quiet()||F.stage.classList.contains('moving'))return;
+     const r=b.getBoundingClientRect();aim=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+     const prev=lastX;lastX=null;pose(prev)
+   };
+   b.onpointerleave=()=>{if(aim){aim=null;const prev=lastX;lastX=null;pose(prev)}}
  }
  pieces.forEach((b,j)=>b.onclick=()=>j===active?F.zoom(art,j):choose(j));
  labels.forEach((b,j)=>b.onclick=()=>choose(j));
@@ -136,7 +194,10 @@ F.views.culture=()=>{
    const set=F.params.has('split')&&Number.isFinite(split);
    adjusted=set;expose(set?cap(Math.round(split),0,100):picked===1?13:10,set)
  };
- el.reveal=offset=>{if(!adjusted)expose(Math.round((picked===1?13:10)+cap(offset,-.3,.3)*128))};
+ el.proofValue=()=>+range.value;
+ el.proofSlide=v=>{if(!adjusted)expose(cap(Math.round(v),0,100))};
+ el.proofIndex=()=>picked;
+ el.changeProof=n=>{if(!adjusted)change(n,false)};
  change(1,false);return el
 };
 })();

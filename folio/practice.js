@@ -35,7 +35,8 @@ function playSpace(id,explain,title,labels,index,help){
    focus.innerHTML=active?icon('close'):normal;
  }
  focus.onclick=()=>enlarge(!el.classList.contains('expanded'));
- F.leave[id]=()=>enlarge(false);
+ el.addEventListener('click',e=>{if(e.target.closest('[data-demo],[data-go-demo],[data-quick],.demo-reset'))el.dataset.engaged='yes'},true);
+ F.leave[id]=()=>{delete el.dataset.engaged;enlarge(false)};
  return el
 }
 // Keep the chosen mark while the original app starts. A hidden iframe
@@ -74,7 +75,7 @@ F.views.product=()=>{
  const el=playSpace('product','我独立开发的写作工具。用朱自清《春》演示原句批注、相似作者匹配和分享卡片。','设计思路',['编辑','原句批注','相似作者','分享卡片'],1,descriptions[1]);
  const body=$('.real-app',el),prompt=$('.next-try p',el),nav=$('.next-try nav',el);
  const buttons=$$('[data-demo]',el);
- let ready=false,view='read',frame,requested=false;
+ let ready=false,view='read',frame,requested=false,touring='';
  const emit=(action)=>post(frame,{type:'portfolio-product41',action,quiet:F.quiet()});
  const show=mode=>{
    const i=keys.indexOf(mode);if(i<0)return;
@@ -103,9 +104,16 @@ F.views.product=()=>{
     show('write');prompt.textContent='示例解读对应《春》。试写内容留在本地，打开原站可解读新文本。';
     nav.innerHTML='<button class="plain">恢复《春》'+icon('arrow')+'</button>';nav.firstChild.onclick=()=>$('.demo-reset',el).click();return
    }
-   if(keys.includes(mode)){show(mode);F.query({mode})}
+   if(keys.includes(mode)){
+    if(touring&&mode===touring){touring='';return}
+    touring='';show(mode);F.query({mode})
+   }
  });
  document.addEventListener('motion-changed',()=>emit('motion'));
+ el.demoView=()=>view;
+ el.tryAuthor=mode=>{
+   if(view!==mode&&['read','authors'].includes(view)){touring=mode;move(mode,true)}
+ };
  F.routes.product=()=>{const mode=F.params.get('mode');if(keys.includes(mode))move(mode,true)};
  reset();return el
 };
@@ -189,9 +197,10 @@ F.views.game=()=>{
      if((F.params.get('person')===d.id||F.params.has('night'))&&String(d.night)!==F.params.get('night'))F.query({mode:'reader',person:d.id,night:d.night})
    }
    card={id:d.id,name:String(d.name).slice(0,20),night:choices.get(d.id)||0};
-   show()
+   show();el.dispatchEvent(new CustomEvent('reader-person',{detail:d.id}))
  });
  document.addEventListener('motion-changed',()=>{for(const f of cache.values())post(f,{type:'sanfu-motion57',quiet:F.quiet()})});
+ el.readCard=()=>({...card,mode,composing});
  F.routes.game=()=>{
   const target=F.params.get('mode')||mode,id=F.params.get('person');
   const night=Number(F.params.get('night'));
@@ -246,16 +255,18 @@ F.views.class=()=>{
   if(i===0)reply.innerHTML=doBtn('做兔子',1)+doBtn('做小松鼠',1);
   if(i===1)reply.innerHTML='<blockquote>'+(animal==='兔子'?'“我是活泼开朗的兔子。”':'“我是活泼开朗的兔子后面的、喜欢画画的小松鼠。”')+'</blockquote>'+doBtn('下一步，友谊黄牌',2);
   if(i===2)reply.innerHTML='<button class="line-link" data-answer>试试怎么回应'+icon('more')+'</button>';
-  $$('[data-choice-step]',reply).forEach(b=>b.onclick=()=>{if(i===0)animal=b.textContent.slice(1);show(+b.dataset.choiceStep)});
+  $$('[data-choice-step]',reply).forEach(b=>b.onclick=()=>{if(i===0)animal=b.textContent.slice(1);show(+b.dataset.choiceStep);F.query({part:at})});
   if(i===2)$('[data-answer]',reply).onclick=()=>{
     reply.innerHTML='<blockquote>“我不喜欢这个外号。你可以直接叫我的名字。”</blockquote>'+doBtn('重新选角色',0);
-    $('button',reply).onclick=()=>show(0)
+    $('button',reply).onclick=()=>{show(0);F.query({part:0})}
   };
   animate(media,[{opacity:.4,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:510});
   animate(reply,[{opacity:.1,translate:'0 9px'},{opacity:1,translate:'0 0'}])
  }
  $$('[data-lesson]',el).forEach((b,i)=>b.onclick=()=>{show(i);F.query({part:i})});
  $('.slide-media',el).onclick=()=>F.zoom(images,at);
+ el.lessonPage=()=>at;el.lessonAnimal=()=>animal;
+ el.tryLesson=i=>{if(i!==at)show(i)};
  F.routes.class=()=>{const n=+F.params.get('part');if(F.params.has('part')&&[0,1,2].includes(n))show(n)};show(at);return el
 };
 const clippings=[
@@ -296,6 +307,8 @@ F.views.activities=()=>{
    };
    b.onpointerleave=()=>b.style.removeProperty('--read-to');
  });
+ el.issuePage=()=>k;
+ el.openNews=i=>render(i,false);
  F.routes.activities=()=>{const i=Number(F.params.get('issue'))-1;render([0,1,2].includes(i)?i:Math.max(0,k),false)};
  render(0,false);return el
 };
@@ -305,7 +318,7 @@ F.notes.emotion=['情绪模型训练与人工评测',
  '腾讯云雀　/　2026.05 — 2026.08'];
 F.views.emotion=()=>{
  const el=section('emotion','<div class="review-copy"><div><span class="label">腾讯云雀　/　情绪模型评测</span><h1>情绪语料与模型评测</h1></div><p>我独立撰写并标注 <strong>600 余条</strong>情绪文案，逐条评测模型回复，记录情绪误读和刻板印象。</p>'+note('评测工作')+'</div>'+
- '<div class="proofreading"><span class="eyebrow">评测方法演示　/　另拟例句</span><blockquote>“他们<em>终于同意</em>我去外地了。<br>可一看见我妈在帮我收行李，<wbr><span class="keep">我<em>又不想走了</em>。”</span></blockquote>'+
+ '<div class="proofreading"><span class="eyebrow">评测方法演示　/　另拟例句</span><blockquote><span class="move-away">“他们<em>终于同意</em>我去外地了。</span><br><span class="coming-home">可一看见我妈在帮我收行李，<wbr><span class="keep">我<em>又不想走了</em>。”</span></span></blockquote>'+
  '<div class="response-select">'+tabs(['回复一','回复二'],'data-response',0,'比较两种回复')+
  '<div class="exchange" aria-live="polite"><p class="reply-words"></p><p class="reply-mark"></p></div></div></div>'); const replies=[
  ['“既然家人已经同意，接下来就好好准备吧！”','只读到了家人“同意”，漏掉了看到母亲收行李时的犹豫。直接给出发建议，答偏了。'],
@@ -324,6 +337,7 @@ F.views.emotion=()=>{
    b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','看看回复怎样处理「'+b.textContent+'」');
    b.onclick=()=>choose(i);b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click()}}
  });
+ el.readReply=i=>{if(+$('.proofreading',el).dataset.response!==i)show(i)};
  F.routes.emotion=()=>{if(F.params.has('response'))show(F.params.get('response')==='2'?1:0)};
  show(0);return el
 };

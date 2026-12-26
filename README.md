@@ -6,14 +6,16 @@
 
 ## 浏览
 
-从封面开始，滚动鼠标或触控板即可翻开图鉴。继续滚动，原稿、镜头和信件会沿着浏览方向展开。停下可细看当前作品，反向滚动可回看。手机支持上下滑动和左右拖动。内嵌的编辑器和信件优先在自己的内容里滚动，到边缘后再滑一次就能离开。
+滚动鼠标或触控板可以翻开图鉴。继续滚动，在原稿上看改动，在片子里找镜头，也可以停下阅读和倒回去看。手机支持上下滑动和左右拖动。点进笔搭子或三符契后，先在原界面里操作和滚动，到边缘再滑一次即可离开。
 
-- 选中[图鉴第四章的跳槽动机](https://ren-haotian-portfolio.vercel.app/#project/report?view=move&reason=1)，继续往前，推送里的数字会沿用这项选择。点数字可看原图。
-- 在[节日海报](https://ren-haotian-portfolio.vercel.app/#project/posters)依次浏览五张设计稿。往前可读六格漫画，也能在[企业文化](https://ren-haotian-portfolio.vercel.app/#project/culture?voice=2)拖动分界线，比较初稿和修改稿。
-- [路演镜头](https://ren-haotian-portfolio.vercel.app/#project/book?spread=book&at=540)按时间码排列。点画面打开成片并定位，点“从此播放”直接从该处观看。也可以[打开第 23 秒](https://ren-haotian-portfolio.vercel.app/#project/video?t=23)。
-- [笔搭子](https://ren-haotian-portfolio.vercel.app/#project/product?mode=authors)之后能直接选读[七封信](https://ren-haotian-portfolio.vercel.app/#project/product?spread=product&at=685)。再往前是[音乐页](https://ren-haotian-portfolio.vercel.app/#project/music)，收录四首全曲。
+- 在[第四章的跳槽动机](https://ren-haotian-portfolio.vercel.app/#project/report?view=move&reason=1)选薪资，往前看这项数据怎样进入推送。点数字可看原图，点推送可在站内读全文。
+- [节日海报](https://ren-haotian-portfolio.vercel.app/#project/posters)从两版中秋稿开始，沿着画面里的握手读到企业文化漫画。在[改稿对照](https://ren-haotian-portfolio.vercel.app/#project/culture?voice=2)拖动中线即可比较初稿和修改稿。
+- 在[路演镜头](https://ren-haotian-portfolio.vercel.app/#project/video?spread=book&at=540)上停留，可看到短暂的静音画面。点画面或“从此播放”会从第 23 秒开始放原片。[B 站投稿](https://ren-haotian-portfolio.vercel.app/#project/bili)可按六个指标比较六支代表作。再往前是[粉笔画与跑道](https://ren-haotian-portfolio.vercel.app/#project/mv?spread=mv&at=481)。
+- 从[心理短片](https://ren-haotian-portfolio.vercel.app/#project/film?spread=film&at=393)里的丑小鸭进入同伴交往课。选一种动物，试一次自我介绍，再看校园活动与情绪评测。
+- [笔搭子](https://ren-haotian-portfolio.vercel.app/#project/product?mode=authors)用《春》演示批注和相似作者匹配。到了[三符契的人物关系](https://ren-haotian-portfolio.vercel.app/#project/game?mode=cards&person=0000018&spread=product&at=640)，点圆周上的刻度、前因或后果都能查看人物卡。键盘聚焦圆盘后，上下方向键预览人物，回车打开人物卡。选中的人物会出现在接下来的七夜来信里。也可以[直接读第六夜](https://ren-haotian-portfolio.vercel.app/#project/game?mode=reader&person=0000018&night=6)。
+- 接下来是[音乐页](https://ren-haotian-portfolio.vercel.app/#project/music)，收录四首全曲。声音由访客主动开启。
 
-点底部两侧的作品名可直接去相邻项目。打开单个项目后，点桌面顶部或手机底部的小叠页也能翻回相关原件。桌面端可以在底部刻度上拖动定位。左右方向键经过沿途材料，Page Up 和 Page Down 直接切换项目，I 打开索引，Esc 退出预览。停留位置可通过地址栏分享。在[经历页](https://ren-haotian-portfolio.vercel.app/#about)可以打印简历。
+底部两端可直达相邻作品。点桌面顶部或手机底部的小叠页可回看相关材料。桌面端可以在底部刻度上拖动定位。左右方向键经过沿途材料，Page Up 和 Page Down 直接切换项目，I 打开索引，Esc 退出预览。停留位置可通过地址栏分享。进入[经历页](https://ren-haotian-portfolio.vercel.app/#about)可以打印简历。
 
 ## 本地预览
 
@@ -22,7 +24,7 @@
 ## 维护
 
 - 静态入口为 `index.html`。内容顺序在 `folio/works.js`，路由、手势、键盘、预览与弹窗在 `folio/router.js`。全站色板为 `palette-fixed.css`。
-- 翻书和图表的衔接在 `folio/flow.js`。连续滚动、原件展开和镜头定位在 `folio/coast.js` 与 `folio/river.css`。转场使用的缩略图在 `assets/leaf` 和 `assets/cuts`，放大时读取对应原件。
+- 翻书和图表的衔接在 `folio/flow.js`。`folio/coast.js` 处理滚动、拖动和停留位置。各项目中对原稿、影像、原站示例和信件的操作集中在 `folio/score.js`，样式在 `folio/score.css`。导航和预览缩图位于 `assets/leaf` 和 `assets/cuts`。
 - 图鉴与推文在 `folio/press.js`，海报在 `folio/atelier.js`。企业视觉按设计稿展示。完整稿件与配图在 `assets/articles38`，海报和演讲末页在 `assets/atelier`。
 - 浏览时的分镜图来自三部本地视频，补充帧位于 `folio/*-scan.webp`。三部视频和四首歌曲从 `assets/` 加载，分别使用 `folio/media.js` 与 `folio/deck.js`。路演视频可在两个已配置站点之间切换来源。B 站数据在 `folio/stats.js`，核对日期为 2026 年 12 月 26 日。
 - 两个交互示例从 `originals/` 读取本地构建。笔搭子以《春》展示解读结果，三符契在本地读信。示例不连接生产数据库，不发送邮件。

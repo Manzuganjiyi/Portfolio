@@ -160,7 +160,7 @@ F.rememberCurrent=anchor=>{
  if(anchor){p.set('spread',anchor.from);p.set('at',Math.round(anchor.p*1000))}
  const path=pathOf(F.id,p);
  if(path===location.hash)return;
- history[anchor&&!saved?'pushState':'replaceState']({folio:F.id},'',path);
+ history[anchor&&!saved&&!history.state?.drift?'pushState':'replaceState']({folio:F.id},'',path);
 };
 function sync(){
  closeHint();const id=F.id,pos=order(id),item=find(id);
@@ -182,7 +182,29 @@ function step(dir){
  if(el.dataset.dest)go(el.dataset.dest)
 }
 $$('.step').forEach(el=>{
- el.onclick=()=>{understood();step(+el.dataset.step)}
+ // A quick tap after panning does not always dispatch a compatibility click.
+ // Commit at touchend, keep keyboard and mouse activation native.
+ let point=null,tapTime=-1000;
+ el.addEventListener('touchstart',e=>{
+   const p=e.touches[0];
+   point=e.touches.length===1?{x:p.clientX,y:p.clientY,to:el.dataset.dest,id:p.identifier}:null
+ },{passive:true});
+ const release=()=>{point=null};
+ el.addEventListener('touchcancel',release,{passive:true});
+ el.addEventListener('touchmove',e=>{
+   const p=e.touches[0];
+   if(point&&(e.touches.length!==1||Math.hypot(p.clientX-point.x,p.clientY-point.y)>11))release()
+ },{passive:true});
+ el.addEventListener('touchend',e=>{
+   const p=e.changedTouches[0],at=point;release();
+   if(e.defaultPrevented||!at||!p||e.touches.length||at.id!==p.identifier||!at.to||Math.hypot(p.clientX-at.x,p.clientY-at.y)>11)return;
+   if(e.cancelable)e.preventDefault();
+   tapTime=performance.now();understood();go(at.to)
+ },{passive:false});
+ el.onclick=e=>{
+   if(e.detail&&performance.now()-tapTime<425)return;
+   understood();step(+el.dataset.step)
+ }
 });
 document.addEventListener('motion-changed',()=>{if(current)sync()});
 F.step=step;
@@ -441,6 +463,10 @@ function showNotes(){
  if(n){overlay({notes:1});detail(n[0],n[1],n[2]||pageName(F.id),'notes')}
 }
 function readRoute(id){
+ // Choosing someone on the dial sets the cast for the next seven letters.
+ // Only touching the open card itself opts into its long reference text.
+ if(id==='game'&&F.params.get('mode')==='cards')delete current.dataset.engaged;
+ else if(['product','game'].includes(id)&&F.params.has('mode')&&!restoring)current.dataset.engaged='yes';
  F.routes[id]?.();
  if(F.params.get('notes')==='1')showNotes();
  else if(F.params.get('archive')==='1'&&id==='bili')F.actions.archive();
@@ -464,12 +490,16 @@ function drift(id){
  const state=new URLSearchParams(F.params);sections.forEach(k=>state.delete(k));saved.set(prev,state);
  depart();select(id,next);
  F.params=new URLSearchParams(saved.get(id)||'');
+ // Arrive in the material that continued across the binding. A prior reader's choice always wins.
+ if(id==='game'&&prev==='product'&&!next.dataset.visited&&!F.params.has('mode'))F.params=new URLSearchParams({mode:'cards',person:'0000018'});
+ if(id==='activities'&&prev==='class'&&!next.dataset.visited&&!F.params.has('issue'))F.params.set('issue','2');
+ if(next.dataset.engaged)delete next.dataset.engaged;
  if((prev==='report'&&id==='editorial')||(prev==='editorial'&&id==='report')){
    if(prev==='report')F.params.delete('reason');
    if(prev==='editorial'&&state.has('reason'))F.params=new URLSearchParams();
    F.params=followIssue(id,F.params,prev,state);
  }
- history[rememberGesture?'pushState':'replaceState']({folio:id},'',pathOf(id,F.params));rememberGesture=false;
+ history[rememberGesture?'pushState':'replaceState']({folio:id,drift:true},'',pathOf(id,F.params));rememberGesture=false;
  if(from.contains(document.activeElement))stage.focus({preventScroll:true});
  if(!next.dataset.visited||(prev==='report'&&id==='editorial')||(prev==='editorial'&&id==='report'&&state.has('reason'))){
     next.dataset.visited='true';F.routes[id]?.()
@@ -572,22 +602,36 @@ F.insideFrame=(node)=>{
  let previous=0,local=false,sign=0;
  const doc=node.contentDocument;
  if(!doc)return;
+ // Scrolling past an embedded demo is the default. Tapping into it or
+ // picking an inner tab hands reading to that demo, through its next edge.
+ const activity=node.closest('.scene');
+ const engaged=()=>!parked&&activity?.dataset.engaged==='yes';
+ function canRead(start,horizontal,direction){
+   if(!engaged())return false;
+   for(let box=start;box&&box.nodeType===1;box=box.parentElement){
+     const style=doc.defaultView.getComputedStyle(box);
+     const overflow=horizontal?style.overflowX:style.overflowY;
+     const distance=horizontal?box.scrollWidth-box.clientWidth:box.scrollHeight-box.clientHeight;
+     if(distance>4&&(/auto|scroll/.test(overflow)||box===doc.scrollingElement&&!/hidden|clip/.test(overflow))){
+       const pos=horizontal?box.scrollLeft:box.scrollTop;
+       if(direction<0?pos>2:pos<distance-3)return true
+     }
+     // A detail sheet covers the (much longer) list underneath.
+     if(style.position==='fixed'||distance>4&&(horizontal?style.overscrollBehaviorX:style.overscrollBehaviorY)==='contain')break
+   }
+   return false
+ }
+ doc.addEventListener('click',e=>{if(e.isTrusted&&activity)activity.dataset.engaged='yes'},{capture:true});
  doc.addEventListener('wheel',e=>{
    if(!coast.enabled()||document.fullscreenElement||current?.classList.contains('expanded')||e.defaultPrevented||e.ctrlKey||e.metaKey||!e.cancelable)return;
    const sideways=Math.abs(e.deltaX)>Math.abs(e.deltaY),delta=sideways?e.deltaX:e.deltaY;
-   if(!delta||e.target.closest('select,input,textarea,[contenteditable="true"]'))return;
+   if(!delta||e.target.closest('select,input[type=range]')||e.target.closest('input,textarea,[contenteditable="true"]')?.contains(doc.activeElement))return;
    const now=performance.now(),turn=now-previous>208||Math.sign(delta)!==sign;
    if(turn){local=false;rememberGesture=true}previous=now;sign=Math.sign(delta);
-   if(local)return;
-   for(let box=e.target;box&&box.nodeType===1;box=box.parentElement){
-     const style=getComputedStyle(box),scrollable=sideways?box.scrollWidth-box.clientWidth:box.scrollHeight-box.clientHeight;
-     if(scrollable<=4)continue;
-     if(!/(auto|scroll)/.test(sideways?style.overflowX:style.overflowY)&&box!==doc.scrollingElement)continue;
-     const pos=sideways?box.scrollLeft:box.scrollTop;
-     if(sign<0?pos>2:pos<scrollable-3){local=true;return}
-   }
+   if(local&&engaged())return;
+   if(canRead(e.target,sideways,sign)){local=true;return}
    e.preventDefault();
-   if(quiet()){if(turn)coast.stepStop(sign,true)}else coast.delta(delta*(e.deltaMode===1?16:1),sideways)
+   if(quiet()){if(turn)coast.stepStop(sign,true)}else coast.delta(delta*(e.deltaMode===1?16:1),sideways,e.timeStamp+doc.defaultView.performance.timeOrigin)
  },{passive:false});
  // A page embedded in the work keeps its own scrolling and input.
  // After it reaches an edge, the *next* swipe can leave the page.
@@ -609,14 +653,7 @@ F.insideFrame=(node)=>{
      if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
      m.xAxis=Math.abs(dx)>Math.abs(dy)*1.18;
      const dir=Math.sign(m.xAxis?dx:dy);
-     for(let box=m.box;box&&box.nodeType===1;box=box.parentElement){
-        const scroll=m.xAxis?box.scrollWidth-box.clientWidth:box.scrollHeight-box.clientHeight;
-        if(scroll<=4)continue;
-        const style=doc.defaultView.getComputedStyle(box);
-        if(!/(auto|scroll)/.test(m.xAxis?style.overflowX:style.overflowY)&&box!==doc.scrollingElement)continue;
-        const pos=m.xAxis?box.scrollLeft:box.scrollTop;
-        if(dir<0?pos>2:pos<scroll-3){touch=null;return}
-     }
+     if(canRead(m.box,m.xAxis,dir)){touch=null;return}
      m.active=true;rememberGesture=true;understood()
    }
    e.preventDefault();
@@ -625,7 +662,7 @@ F.insideFrame=(node)=>{
      if(Math.abs(shift)>62){touch=null;coast.stepStop(Math.sign(shift),true)}
      return
    }
-   const stride=m.xAxis?Math.max(330,innerWidth):Math.min(680,Math.max(345,innerHeight*.633));
+   const stride=m.xAxis?Math.max(330,innerWidth):Math.min(900,Math.max(406,innerHeight*.826));
    if(shift)coast.delta(shift*350/stride,false);
    m.x=a.screenX;m.y=a.screenY
  },{passive:false});
@@ -635,7 +672,7 @@ F.insideFrame=(node)=>{
  })
 };
 function wheel(e){
- if(e.ctrlKey||e.metaKey||e.defaultPrevented||index.open||panel.open||zoom.open||document.fullscreenElement||e.target.closest('input:not([type=range]),textarea,select,iframe,[data-keep-wheel]'))return;
+ if(e.ctrlKey||e.metaKey||e.defaultPrevented||index.open||panel.open||zoom.open||document.fullscreenElement||e.target.closest('input:not([type=range]),textarea,select,iframe,[data-keep-wheel]:not(.real-app)'))return;
  const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY);
  const dy=(horizontal?e.deltaX:e.deltaY)*(e.deltaMode===1?17:e.deltaMode===2?innerHeight:1);
  if(!dy||horizontal&&e.target.closest('.tabs,.horizontal'))return;
@@ -643,7 +680,7 @@ function wheel(e){
  if(fresh){owner=null;wheelIntent=0;rememberGesture=true}
  wheelTime=t;wheelIntent+=dy;
  const onRail=dock.contains(e.target);
- if(!onRail&&!horizontal&&stage.contains(e.target)){
+ if(!onRail&&!horizontal&&stage.contains(e.target)&&!parked){
    if(owner==='inner')return;
    if(owner!=='paper'){
     for(let el=e.target;el&&el!==stage;el=el.parentElement){
@@ -664,7 +701,7 @@ function wheel(e){
    if(quiet()){
      if(Math.abs(wheelIntent)>49){owner='book';coast.stepStop(Math.sign(wheelIntent),true)}return
    }
-   owner='paper';understood();coast.delta(dy,horizontal);return
+   owner='paper';understood();coast.delta(dy,horizontal,e.timeStamp+performance.timeOrigin);return
  }
  if(Math.abs(wheelIntent)<26||F.id==='about'&&!onRail)return;
  owner='book';if(F.id==='home'&&dy<0&&!onRail)return;
@@ -723,7 +760,7 @@ stage.addEventListener('lostpointercapture',e=>{if(e.target===stage&&pan?.moved)
 /* A vertical swipe follows the same coordinate as a horizontal drag.
    Native scrollers, live input, film controls and the two embedded apps
    keep their own gestures. Decide the owner once, at gesture start. */
-let finger=null;
+let finger=null,ownGesture;
 function innerScroll(el,dir){
  for(let b=el;b&&b!==stage&&b!==root;b=b.parentElement){
    if(b.scrollHeight>b.clientHeight+11&&/(scroll|auto)/.test(getComputedStyle(b).overflowY)&&
@@ -731,30 +768,41 @@ function innerScroll(el,dir){
  }
  return false
 }
+// Register a non-passive owner in advance on WebViews which decide at
+// pointer-down whether a later move can be cancelled.
+root.addEventListener('touchmove',e=>{if(finger?.active&&e.cancelable)e.preventDefault()},{passive:false});
 root.addEventListener('touchstart',e=>{
- finger=null;
+ if(finger?.active&&finger.from!=null)coast.release(0,true);
+ ownGesture?.abort();finger=null;
  if(e.touches.length!==1||e.defaultPrevented||index.open||zoom.open||panel.open||!current||transition||
    document.fullscreenElement||current.classList.contains('expanded')||!coast.enabled()&&F.id!=='home'||
-   e.target.closest('input:not(.rewrite input),textarea,video[controls],audio,[contenteditable],iframe,[data-keep-wheel],select,[role=slider],.topbar,.studio51 input,.range'))return;
- const a=e.touches[0];finger={x:a.clientX,y:a.clientY,last:a.clientY,t:performance.now(),v:0,el:e.target,active:false}
+   e.target.closest('input:not(.rewrite input),textarea,video[controls],audio,[contenteditable],iframe,[data-keep-wheel]:not(.real-app),select,[role=slider],.topbar,.studio51 input,.range'))return;
+ const a=e.touches[0];finger={x:a.clientX,y:a.clientY,last:a.clientY,t:performance.now(),v:0,el:e.target,active:false};
+ // The selected plot or paragraph can be replaced before the finger lifts.
+ // Touch events keep going to the original target, even off the document.
+ ownGesture=new AbortController();
+ const signal=ownGesture.signal;
+ e.target.addEventListener('touchmove',moveTouch,{signal,passive:false});
+ for(const typ of ['touchend','touchcancel'])e.target.addEventListener(typ,dropTouch,{signal,passive:true})
 },{passive:true});
-root.addEventListener('touchmove',e=>{
+function moveTouch(e){
  const f=finger;if(!f)return;
  if(e.touches.length!==1||!e.cancelable||e.defaultPrevented){if(f.active&&f.from!=null)coast.release(0,true);finger=null;return}
  const a=e.touches[0],dx=f.x-a.clientX,dy=f.y-a.clientY;
  if(!f.active){
     if(Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*.88){finger=null;return}
     if(Math.abs(dy)<7)return;
-    if(pan?.moved||innerScroll(f.el,Math.sign(dy))){finger=null;return}
+    if(pan?.moved||!parked&&innerScroll(f.el,Math.sign(dy))){finger=null;return}
     f.active=true;pan=null;understood();rememberGesture=true;
-    f.base=Math.min(680,Math.max(345,innerHeight*.633));
+    f.base=Math.min(900,Math.max(406,innerHeight*.826));
     if(coast.enabled()&&!quiet())f.from=coast.begin();
  }
  e.preventDefault();
  const now=performance.now();f.v=.52*f.v+.48*((f.last-a.clientY)*1000/f.base/Math.max(now-f.t,9));f.t=now;f.last=a.clientY;
  if(f.from!=null)coast.dragTo(f.from,dy/f.base)
-},{passive:false});
+}
 function dropTouch(e){
+ ownGesture?.abort();
  const f=finger;finger=null;if(!f?.active)return;
  const delta=f.y-f.last,done=e.type==='touchend',speed=performance.now()-f.t<95?f.v:0;
  skipTap=performance.now()+200;
@@ -767,6 +815,6 @@ function dropTouch(e){
    else if(!coast.stepStop(Math.sign(delta),true))step(Math.sign(delta))
  }
 }
-for(const typ of ['touchend','touchcancel'])root.addEventListener(typ,dropTouch,{passive:true});
+
 render()
 })();

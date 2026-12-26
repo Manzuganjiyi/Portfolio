@@ -176,6 +176,19 @@ F.views.report=()=>{
  }
  $$('[data-figure]',el).forEach((b,i)=>b.onclick=()=>show(i,true));
  el.readyPlot=()=>{if(mode<0)show(0)};
+ // Bring the real, selectable Figure 4.2 into the reading. Returning
+ // against the direction of travel restores the reader's previous chart.
+ let chapterFrom=-1;
+ el.followChapter=flag=>{
+   if(flag&&chapterFrom<0){
+     chapterFrom=mode;
+     if(Number.isInteger(F.moveReason))keep[3]=F.moveReason;
+     show(3);
+   }else if(!flag&&chapterFrom>=0){
+     const old=chapterFrom;chapterFrom=-1;
+     if(mode===3&&old!==3&&old>=0&&(!F.reasonLocked||F.id!=='report'))show(old)
+   }
+ };
  F.routes.report=()=>{
   const view=Math.max(lens.indexOf(F.params.get('view')),0);
   const s=Number(F.params.get('sector')||0);
@@ -237,6 +250,7 @@ function read(id){
   img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
  });
 }
+F.readFeature=id=>read(id);
 F.actions.readArticle=el=>{
  const source=$('.newsroom .paper-clip[data-id="'+el.dataset.id+'"]');
  const first=$('#detail').open?null:source?.getBoundingClientRect();
@@ -256,9 +270,9 @@ F.views.editorial=()=>{
  const el=section('editorial',
   '<div class="newsroom"><div class="paper-run">'+
   '<article class="news-launch">'+clip(issue,'assets/articles38/image-03.jpg')+
-  '<div><time>11.10　/　白皮书发布</time><h2>《AI 人才市场图鉴》</h2><p>发布稿从行业、岗位、学历和收入四个角度，介绍 AI 人才市场。</p><div class="news-parts">'+['行业','职能','学历','收入'].map((t,i)=>'<button data-clipping="'+i+'">'+t+'</button>').join('')+'</div><nav>'+readButton(issue,'读发布稿')+original(issue)+'</nav></div></article>'+
+  '<div><time>11.10　/　白皮书发布</time><h2>《AI 人才市场图鉴》</h2><p>发布稿从四个角度介绍 AI 人才市场。</p><div class="news-parts">'+['行业','职能','学历','收入'].map((t,i)=>'<button data-clipping="'+i+'">'+t+'</button>').join('')+'</div><nav>'+readButton(issue,'读发布稿')+original(issue)+'</nav></div></article>'+
   '<article class="news-feature">'+
-  '<div class="news-head"><span class="label">TTC　/　白皮书第四章 · 人才流动</span><h1>AI 人才跳槽，<wbr><span>看重的都是什么？</span></h1><p>图鉴发布三天后，我们把第四章写成一篇推送。开头先问什么样的工作让人心动，再问为什么到了换工作时又会犹豫。</p><nav>'+readButton(feature,'读跳槽专题')+original(feature)+'</nav></div>'+
+  '<div class="news-head"><span class="label">TTC　/　白皮书第四章 · 人才流动</span><h1>AI 人才跳槽，<wbr><span>看重的都是什么？</span></h1><p>图鉴发布三天后，我们把第四章写成推送。先问什么样的工作让人心动，再问换工作时为什么会犹豫。</p><nav>'+readButton(feature,'读跳槽专题')+original(feature)+'</nav></div>'+
   '<div class="news-object"><time>11.13</time>'+clip(feature,feature.src,'<img src="assets/articles38/image-01.jpg" alt="">')+'<button class="pull-proof" aria-label="翻到专题中的原图"><b></b><span></span>'+icon('zoom')+'</button></div></article></div>'+
   '<aside class="news-side"><article class="news-tech">'+clip(solo,solo.src)+'<div><span class="eyebrow">09.22　/　独立选题 · GPT-6 Astra</span><h2>你醒啦，现在是 2009 年的一个午后</h2><nav>'+readButton(solo,'读技术稿')+original(solo)+'</nav></div></article>'+
   '<div class="news-extra"><button class="line-link" data-action="jev">写作样稿 · Jev'+icon('arrow')+'</button>'+note('选题工具与改稿笔记')+'</div></aside></div>');
@@ -303,7 +317,7 @@ const sheets=[['assets/ttc-book-a4.png','A4 宣传页'],['assets/ttc-book-banner
 const projection=['assets/atelier/talk.webp','谭亮 · 1 号位的 AI 转型　/　演讲末页'];
 const zones=[
  ['整版','单页拿在手里读，易拉宝在几步外看。到了演讲末页，我把预订入口放大，留在投影右侧。'],
- ['书名与卖点','易拉宝把书名放大到接近半幅宽，让“九向定方向，90 天打胜仗”紧接在书名下面。',[.039,.075,.915,.39],[.043,.076,.908,.386]],
+ ['书名与卖点','易拉宝把书名放大到接近半幅宽，让“九问定方向，90 天打胜仗”紧接在书名下面。',[.039,.075,.915,.39],[.043,.076,.908,.386]],
  ['作者介绍','手持单页先读作者、后下单。换到易拉宝，把长段介绍移到底部，给预订入口腾出更高的位置。',[.04,.55,.91,.27],[.035,.712,.925,.266]],
  ['预订入口','单页上，两个入口并排收在页尾。易拉宝里，二维码移到作者介绍上方，现场扫码不用弯腰。',[.04,.847,.918,.13],[.04,.596,.92,.113]]
 ];
@@ -324,6 +338,7 @@ F.views.book=()=>{
  ending.onclick=()=>F.zoom([...sheets,projection],2);
  function set(i){
   mark($$('[data-loupe]',el),i);
+  el.loupe=i;
   const current=zones[i];
   magnifier.hidden=i===0;ending.hidden=!!i;
   $('.print-detail h2',el).textContent=i?current[0]:'从手里到会场';
@@ -344,6 +359,7 @@ F.views.book=()=>{
   });
   animate($('.print-detail',el),[{opacity:.35,translate:'8px 0'},{opacity:1,translate:'0 0'}]);
  }
+ el.inspect=(i)=>{if(el.loupe!==i)set(i)};
  $$('[data-sheet]',el).forEach((b,j)=>b.onclick=()=>F.zoom([...sheets,projection],j));
  $$('[data-loupe]',el).forEach((b,i)=>{b.onclick=()=>set(i);b.onfocus=()=>{if(b.matches(':focus-visible'))set(i)}});
  F.enter.book=({drift})=>!drift&&$$('.sheet-piece',el).forEach((b,j)=>animate(b,[{opacity:.05,translate:'0 20%',rotate:(j?-7:11)+'deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:730,delay:110+j*120,fill:'backwards'}));
