@@ -343,7 +343,7 @@ const display=v=>v==null?'—':typeof v==='number'?v.toLocaleString('en-US'):v;
 const outside=(u,s,cls='plain')=>'<a class="'+cls+'" target="_blank" href="'+esc(u)+'" rel="noopener noreferrer">'+s+icon('out')+'</a>';
 const indexOf=id=>picks.findIndex(p=>p.id===id);
 const card=(v)=>'<button class="watch-bili" aria-label="播放 '+esc(v.name||v.title)+'"><span class="art-name">'+esc(v.name||v.title)+'</span><img referrerpolicy="no-referrer" src="'+esc(v.image)+'" alt=""><span class="play-symbol">'+icon('play')+'</span><time>'+v.duration+'</time></button>';
-function watchable(well,v){
+function watchable(well,v,whenReady){
  well.innerHTML=card(v);
  const pic=$('img',well);
  pic.onerror=()=>pic.hidden=true;
@@ -356,7 +356,7 @@ function watchable(well,v){
    frame.src='https://player.bilibili.com/player.html?bvid='+encodeURIComponent(v.id)+'&page=1&high_quality=1&autoplay=1&danmaku=0';
    frame.referrerPolicy='strict-origin-when-cross-origin';
    well.append(frame);start.inert=true;
-   frame.focus({preventScroll:true})
+   if(whenReady)whenReady();else frame.focus({preventScroll:true})
  }
 }
 F.channel={posts,picks,fields,count,display,watchable,address,extra,mv};

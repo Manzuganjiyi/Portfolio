@@ -503,7 +503,8 @@ F.views.bili=()=>{
     if(!p.name)p={...p,name:title(p),theme:p.kind,decision:extra[p.id]?.[1]||''};
     peer=null;chosen=p;el.dataset.clip=p.id;
     const position=twist&&was&&stage.offsetWidth?stage.getBoundingClientRect():null;
-    watchable(well,p);
+    if(was)stop();
+    watchable(well,p,showPlayer);
     const h=$('.title-credit h2',el);
     update($('.title-credit span',el),p.theme||p.kind);update($('.title-credit time',el),p.date.replaceAll('-','.'));
     update(h,p.name);h.classList.toggle('wide-title',p.name.length>8);
@@ -560,15 +561,29 @@ F.views.bili=()=>{
       choose(k);opts[k].focus({preventScroll:true})
     }
  });
- const markPlaying=()=>{el.classList.toggle('connected',!!$('iframe',well))};
- new MutationObserver(markPlaying).observe(well,{childList:true});
+ const help=$('.broadcast [data-notes]',el);
+ const closer=dom('button','why line-link stop-stream','收起视频'+icon('close'));
+ closer.type='button';closer.hidden=true;help.after(closer);
+ const markPlaying=playing=>{
+   el.classList.toggle('connected',playing);
+   help.hidden=playing;closer.hidden=!playing
+ };
+ const showPlayer=()=>{
+   markPlaying(true);
+   closer.focus({preventScroll:true})
+ };
  el.comparison=()=>({post:chosen,metric});el.measureBy=i=>choose(i);
  el.loadFilm=()=>{if(!chosen)set(picks[0].id)};
  F.routes.bili=()=>{metric=byKey(F.params);set(F.params.get('clip')||picks[0].id);setMark()};
  const stop=()=>{
    $('iframe',well)?.remove();const b=$('.watch-bili',well);if(b)b.inert=false;
-   el.classList.remove('connected')
+   markPlaying(false)
  };
+ el.closeStream=()=>{
+   if(!$('iframe',well))return false;
+   stop();$('.watch-bili',well)?.focus({preventScroll:true});return true
+ };
+ closer.onclick=el.closeStream;
  F.leave.bili=stop;
  el.onShelve=stop;
  el.flowAt=(u,o)=>{

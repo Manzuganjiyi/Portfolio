@@ -609,6 +609,7 @@ document.addEventListener('keydown',e=>{
  }
  if(panel.open||index.open)return;
  if(e.target.closest('input,textarea,select,[contenteditable],video,audio,iframe,[role=slider]'))return;
+ if(e.key==='Escape'&&F.id==='bili'&&current?.closeStream?.()){e.preventDefault();return}
  if(e.key==='Escape'&&F.dismiss?.()){e.preventDefault();return}
   if(e.key==='Escape'&&current.classList.contains('expanded')){e.preventDefault();$('.enlarge',current)?.click();return}
  if(e.key==='Escape'&&parked){e.preventDefault();go(F.id);return}

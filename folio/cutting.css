@@ -575,3 +575,10 @@
  #bili .account-menu span,#bili .account-menu .portable-total,#stage #bili .account-menu button.desk-link{font-size:12px}
 }
 /* Peer at a glance */
+
+/* The poster is underneath the stream only while it is being requested. */
+#stage #bili .player-host iframe{z-index:4}
+#stage #bili .player-host .watch-bili[inert]{visibility:hidden;pointer-events:none}
+#stage #bili .broadcast>.stop-stream{color:var(--rust);display:inline-flex;align-items:center;gap:.7em}
+#stage #bili .broadcast>button[hidden]{display:none}
+#stage #bili .broadcast>.stop-stream:focus-visible{outline-offset:3px}
