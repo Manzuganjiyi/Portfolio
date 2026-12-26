@@ -514,9 +514,22 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
     }
  },true);
 
- // Warm only the adjoining bindings, after first paint. Never start a
- // video, app or third-party request on behalf of a passing frame.
+ // Warm the small prints one interval before the reader reaches them.
+ // Leave the full files, external links and actual players out of this pass.
+ const leadPrints={
+   report:['image-00','meet','moon'],
+   editorial:['comic','draft-2','voice-2','join'],
+   posters:['voice-4','ttc-book-a4','ttc-book-banner','talk'],
+   mv:['image27','image26','image25'],
+   film:['image33','image34'],
+   product:['tide']
+ };
  const buffer=new Map();
+ function queueImage(src){
+   if(!src?.startsWith('assets/')||buffer.has(src))return;
+   const im=new Image();im.fetchPriority='low';im.decoding='async';im.src=src;buffer.set(src,im);
+   if(buffer.size>32)buffer.delete(buffer.keys().next().value)
+ }
  let plan=0;
  function prime(id){
    const token=++plan;
@@ -525,13 +538,11 @@ F.makeCoast=({mount,activate,position,onSpread})=>{
    if(!s)return;
    const warm=()=>{
      if(token!==plan||document.hidden)return;
+     for(const key of leadPrints[s.id]||[])queueImage('assets/leaf/'+key+'.webp');
      const ps=[s,track[s.i-1]].filter(Boolean);
      for(const p of ps)for(const d of joins[p.id]?.()||[]){
        if(d.file)reel.warm(d.file);
-       const src=F.leaf(d.img);
-       if(!src?.startsWith('assets/')||buffer.has(src))continue;
-       const im=new Image();im.fetchPriority='low';im.decoding='async';im.src=src;buffer.set(src,im);
-       if(buffer.size>28)buffer.delete(buffer.keys().next().value)
+       queueImage(F.leaf(d.img))
      }
    };
    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:1850});else setTimeout(warm,560)

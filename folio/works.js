@@ -96,9 +96,33 @@ function leaf(src){
  const key=src.slice(src.lastIndexOf('/')+1).split('.')[0];
  return compact.has(key)?'assets/leaf/'+key+'.webp':src
 }
+// Keep the cached sheet in place until the original is fully decoded.
+// This matters on fast swipes, especially for tall non-progressive files.
+function printImage(source,alt=''){
+ const preview=leaf(source);
+ return '<img draggable="false" decoding="async" src="'+esc(preview)+'" alt="'+esc(alt)+'"'+
+   (preview===source?'':' data-original-print="'+esc(source)+'"')+'>'
+}
+function focusPrint(img,source){
+ const preview=leaf(source);
+ if(img.getAttribute('src')!==preview)img.src=preview;
+ if(source===preview||navigator.connection?.saveData)return;
+ const full=new Image();full.decoding='async';full.fetchPriority='low';full.src=source;
+ const complete=()=>{
+    // A caption, a record or the current proof might have changed in the meantime.
+    if(full.naturalWidth&&img.getAttribute('src')===preview)img.src=source
+ };
+ if(full.decode)full.decode().then(complete,()=>{});
+ else full.onload=complete
+}
+function focusPrints(parent){
+ for(const img of $$('img[data-original-print]',parent)){
+   focusPrint(img,img.dataset.originalPrint);delete img.dataset.originalPrint
+ }
+}
 function art(w){
  if(w.id==='emotion')return '<em class="type-asset">600<sup>+</sup></em>';
  return '<img alt="" referrerpolicy="no-referrer" draggable="false" decoding="async" src="'+leaf(w.img)+'">'
 }
-window.Folio={$, $$, dom, pad, icon, esc, url, root, stage, items, groups, quiet, animate, section, head, link, note, tabs, mark, email, announce, bufferState, art, leaf, views:{}, notes:{}, enter:{}, leave:{}, actions:{}, routes:{}, id:'home', at:-1, params:new URLSearchParams()};
+window.Folio={$, $$, dom, pad, icon, esc, url, root, stage, items, groups, quiet, animate, section, head, link, note, tabs, mark, email, announce, bufferState, art, leaf, printImage, focusPrint, focusPrints, views:{}, notes:{}, enter:{}, leave:{}, actions:{}, routes:{}, id:'home', at:-1, params:new URLSearchParams()};
 })();

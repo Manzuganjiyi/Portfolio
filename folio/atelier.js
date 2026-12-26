@@ -91,7 +91,8 @@ F.views.posters=()=>{
    dot.setAttribute('cx',mark[0]);dot.setAttribute('cy',mark[1])
  }
  function domLens(){
-   const focus=F.dom('div','lens-print','<div class="lens-art">'+prints.map(([k])=>'<img src="'+src(k)+'" alt="" draggable="false" decoding="async">').join('')+'</div><i></i>');
+   const focus=F.dom('div','lens-print','<div class="lens-art">'+prints.map(([k])=>F.printImage(src(k))).join('')+'</div><i></i>');
+   F.focusPrints(focus);
    focus.setAttribute('aria-hidden','true');
    focus.insertAdjacentHTML('beforeend','<svg class="press-outline" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="var(--stroke)" stroke-width="1" vector-effect="non-scaling-stroke"/><circle r=".68" fill="var(--rust)"/></svg>');
    wrap.append(focus);return focus
@@ -171,7 +172,8 @@ F.views.culture=()=>{
    const [topic,question,body]=checks[i];
    const old=picked;picked=i;adjusted=false;
    const before=$('.earlier img',el),after=$('.later',el);
-   before.src=src('draft-'+(i+1));before.alt=topic+'初稿';after.src=voice[i][0];after.alt=question;
+   F.focusPrint(before,src('draft-'+(i+1)));before.alt=topic+'初稿';
+   F.focusPrint(after,voice[i][0]);after.alt=question;
    $('.proof-word span',el).textContent=pad(i+1)+'　'+topic;
    $('.proof-word h2',el).innerHTML=question.split('，').map((q,j,all)=>'<span>'+esc(q)+(j<all.length-1?'，':'')+'</span>').join('');$('.proof-word p',el).textContent=body;
    choices.forEach((b,n)=>{b.setAttribute('aria-pressed',n===i)});

@@ -32,7 +32,7 @@ const warm=name=>{
  const im=new Image();im.fetchPriority='low';im.decoding='async';im.src='folio/'+name+'-scan.webp';
  warmFiles.set(name,im);if(warmFiles.size>3)warmFiles.delete(warmFiles.keys().next().value)
 };
-const picture=(src,alt='')=>'<img alt="'+esc(alt)+'" src="'+src+'" draggable="false" decoding="async">';
+const picture=F.printImage;
 function presentCover(node,post){
  const pic=$('img',node);
  pic.onerror=()=>{node.classList.add('no-print')};
@@ -112,7 +112,7 @@ F.score=({stage,seam,focus})=>{
      const el=dom(callback?'button':'div','piece '+name,html);
      if(callback){el.type='button';el.onclick=callback}
      if(label)el.setAttribute('aria-label',label);
-     seam.append(el);return el
+     seam.append(el);F.focusPrints(el);return el
    };
    const wiped=(el,f,slant=0,reverse=false)=>{
      const cut=mix(1+Math.abs(slant),-Math.abs(slant),clamp(f));
@@ -248,7 +248,7 @@ scripts.editorial=({a,b,add,show,fade,adjust,focal,putStyle})=>{
 // original comic tell what happens when the candidate declines instead.
 scripts.posters=({a,b,stage,add,show,adjust,putStyle,fade,leave,focal})=>{
  const page=add('sketch-pair contained',picture(asset('comic'))+'<i></i>',F.actions.comic,'展开六格漫画原稿');
- const revision=add('revision','<span class="imprint-label">企业文化　/　《公开可接受》</span><h2>拒绝一次机会，<br>就成了“没诚意”？</h2><p>海报画的是双方握手。给同事看的这则漫画，画的是没谈成以后，招聘群里怎么说起这位候选人。</p><span class="cue-link">'+action('读六格漫画','zoom')+'</span>',F.actions.comic);
+ const revision=add('revision','<span class="imprint-label">企业文化　/　《公开可接受》</span><h2>拒绝一次机会，<br>就是没诚意？</h2><p>海报上，双方握了手。我给同事画的六格漫画从一次婉拒讲起。话传到招聘群里，意思变了。</p><span class="cue-link">'+action('读六格漫画','zoom')+'</span>',F.actions.comic);
  const exchange=add('from-comic','<p>“这个机会暂时不推进了。”</p><strong>“根本没诚意。”<i></i></strong>');
  const word=add('corrected','<span>这是事实，还是你的</span><b>判断<i></i></b><em>揣测</em><span>？</span>');
  const area=$('.rewrite',b);
@@ -714,7 +714,7 @@ scripts.mv=S=>{
    put(mask,r,closed);
    trace(r,t);
    right.glass.style.clipPath=a.dataset.film==='self'?'inset(0 0 '+pct(1-ease(t,.476,.647))+' 0)':shape;
-   const sentence=t<.298?'一场雨，冲掉了她们画的街道。':t<.41?'手机里还留着她们一起画的城。':'两条粉笔线，从她们脚下蜿蜒到城里。';
+   const sentence=t<.298?'一场雨，冲掉了她们画的街道。':t<.41?'手机里还留着她们一起画的城。':'两条粉笔线从脚下蜿蜒到城里。';
    write($('small',echo),'Best to You　/　'+(t<.298?'下雨':t<.41?'镜头里':'重画'));
    write($('h2',echo),sentence);
 
@@ -729,7 +729,7 @@ scripts.film=S=>{
  const blackboard=$('.slide-media',b);
  const opening=add('blackboard-clip contained',picture('assets/image27.webp'),()=>F.go('class',{part:0}),'进入同伴交往课');
  const chalk=add('transition-copy','<span class="imprint-label">心理短片　/　成人初显期</span><h2>二十岁，夹在两个阶段之间。</h2><p></p>');
- const ask=add('chalk-question','<small>同伴交往课　/　开场</small><h2>在这座农场里，你想做哪种动物？</h2>');
+ const ask=add('chalk-question','<small>同伴交往课　/　开场</small><h2><span class="keep">在这座农场里，</span><wbr><span class="keep">你想做哪种动物？</span></h2>');
 
  return ({t,w,h,mobile:m,rest})=>{
    const src=screen.anchor(w,h),dest=focal(blackboard)||src;
@@ -951,6 +951,8 @@ function storyBook(){
  return job
 }
 const primary='0000018',nights='一二三四五六七';
+F.castName=id=>cast?.card(id)?.arche;
+if(location.hash.startsWith('#project/game'))storyBook();
 const person=(id,mode='cards',day)=>F.go('game',{mode,person:id,...(day?{night:day}:{})});
 const twoPi=2*Math.PI;
 const polar=(x,y,r,angle)=>[num(x+Math.cos(angle)*r,2),num(y+Math.sin(angle)*r,2)];
@@ -1017,6 +1019,7 @@ function signature(add){
 scripts.product=S=>{
  const {a,b,add,show,fade,adjust,putStyle,focal,leave}=S;
  const original=a.demoView(),app=$('.real-app',a);
+ b.prepareCards();
  const explain=add('author-marks','<span class="imprint-label">笔搭子　/　相似作者</span><h2>写得像谁？</h2><p>输入《春》，先认出朱自清，再看老舍和汪曾祺。每个名字旁边都有代表作和写法上的依据。</p>',()=>F.go('product',{mode:'authors'}),'在笔搭子里看匹配结果');
  const opposite=add('two-uses','<p>我让笔搭子从一篇文章的用词、意象和节奏出发，找到笔法相近的作者。</p><h2>换成一个愿望，<br>会遇见谁？</h2>');
  const sketch=signature(add);

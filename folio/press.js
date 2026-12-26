@@ -330,11 +330,12 @@ F.notes.book=['新书预订的三种场景',
 F.views.book=()=>{
  const el=section('book',head('book','我负责新书宣传页、易拉宝和印刷文件，参与营销方案讨论，也把物料改成了演讲结束时投放的页面。',note('营销与交付'))+
  '<div class="print-table">'+sheets.map(([src,k],i)=>
- '<button class="sheet-piece sheet-'+i+'" data-sheet="'+i+'" aria-label="放大'+k+'"><div class="original-print"><img src="'+src+'" alt="《1 号位的 AI 转型》'+k+'"><span class="focus-box" hidden></span></div><span class="print-name">'+k+icon('zoom')+'</span></button>').join('')+
+ '<button class="sheet-piece sheet-'+i+'" data-sheet="'+i+'" aria-label="放大'+k+'"><div class="original-print">'+F.printImage(src,'《1 号位的 AI 转型》'+k)+'<span class="focus-box" hidden></span></div><span class="print-name">'+k+icon('zoom')+'</span></button>').join('')+
  '<div class="print-detail"><span class="eyebrow">从纸张到投影</span><button class="lecture-slide" aria-label="放大演讲末页"><img src="assets/leaf/talk.webp" alt="演讲结束时的预订页"><span>演讲末页'+icon('zoom')+'</span></button><div class="magnified" hidden><div></div><div></div></div>'+
  '<h2>从手里到会场</h2><p></p></div></div>'+
  '<div class="print-tabs">'+tabs(zones.map(z=>z[0]),'data-loupe',0,'对比两种物料的信息位置')+'</div>');
  const targets=$$('.original-print',el),magnifier=$('.magnified',el),ending=$('.lecture-slide',el);
+ F.focusPrints(el);
  ending.onclick=()=>F.zoom([...sheets,projection],2);
  function set(i){
   mark($$('[data-loupe]',el),i);
@@ -351,7 +352,7 @@ F.views.book=()=>{
    const [x,y,w,h]=current[2+j];
    Object.assign(frame.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});
    const part=magnifier.children[j];
-   part.style.backgroundImage='url("'+sheets[j][0]+'")';
+   part.style.backgroundImage='url("'+sheets[j][0]+'"),url("'+F.leaf(sheets[j][0])+'")';
    part.style.backgroundSize=(100/w)+'% '+(100/h)+'%';
    part.style.backgroundPosition=(100*x/(1-w))+'% '+(100*y/(1-h))+'%';
    part.style.aspectRatio=(j?884/2200:1500/2104)*w/h;

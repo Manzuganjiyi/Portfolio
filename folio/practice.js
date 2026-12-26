@@ -149,13 +149,34 @@ F.views.game=()=>{
    if(payload)post(f,{...payload,type:k==='cards'?'portfolio-card42':'portfolio-read43'});
    post(f,{type:'sanfu-motion57',quiet:F.quiet()})
  }
+ function frameFor(k){
+   if(cache.has(k))return cache.get(k);
+   const frame=demoFrame('三符契 · '+steps[modes.indexOf(k)],'originals/sanfu/'+k+'.html?v=58',body,f=>{
+     if(cache.get(k)!==f)return;
+     ready.add(f);run(k)
+   });
+   frame.hidden=k!==mode;frame.inert=frame.hidden;
+   cache.set(k,frame);return frame
+ }
+ // The dial and the card reader share a catalogue. Prepare the local
+ // card view while the dial is forming without changing the chosen person.
+ el.prepareCards=()=>{
+   if(F.quiet()||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
+   frameFor('cards')
+ };
  function open(k,request=null,fromURL=false){
    if(!modes.includes(k))return;
    if(k==='reader'&&!request&&(!cache.has(k)||selected!==card.id&&!composing))request={id:card.id};
    if(request&&k==='reader'){composing=!!request.compose;selected=request.id||null}
    if(k==='cards'&&!request&&mode==='reader'&&!composing)request={id:card.id};
    const day=request?.night;
-   if(day)card={id:request.id,name:request.id==='0000018'?'逐利贾':request.id===card.id?card.name:'七夜来信',night:day};
+   // A shared link selects the person immediately, even while the reader
+   // frame is still starting. Its first paint must match the dial.
+   if(request?.id&&/^\d{7}$/.test(request.id)&&+request.id>0&&+request.id<=208){
+     const id=request.id;
+     const name=F.castName?.(id)||(id===card.id?card.name:id==='0000018'?'逐利贾':'第 '+Number(id)+' 号');
+     card={id,name,night:day||choices.get(id)||0}
+   }
    mode=k;mark(buttons,modes.indexOf(k));show();
    if(!ready.has(cache.get(k)))incoming(body,day?'第'+'一二三四五六七'[day-1]+'夜':steps[modes.indexOf(k)],day);
    if(!fromURL){
@@ -163,16 +184,8 @@ F.views.game=()=>{
    }
    if(request)pending.set(k,request);
    for(const [key,f] of cache){f.hidden=key!==mode;f.inert=f.hidden}
-   if(!cache.has(k)){
-    const frame=demoFrame('三符契 · '+steps[modes.indexOf(k)],'originals/sanfu/'+k+'.html?v=58',body,f=>{
-     if(cache.get(k)!==f)return;
-     ready.add(f);run(k)
-    });
-    cache.set(k,frame)
-   }else{
-    const f=cache.get(k);
-    if(ready.has(f)){received(body);run(k);animate(f,[{opacity:.1,translate:'0 8px'},{opacity:1,translate:'0 0'}])}
-   }
+   const f=frameFor(k);
+   if(ready.has(f)){received(body);run(k);animate(f,[{opacity:.1,translate:'0 8px'},{opacity:1,translate:'0 0'}])}
  }
  $('.demo-reset',el).onclick=()=>{
   const old=cache.get(mode);ready.delete(old);old?.remove();cache.delete(mode);pending.delete(mode);
