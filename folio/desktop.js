@@ -628,7 +628,7 @@ F.bindings.music=el=>{
  pocket.prepend(stack);
  const ridge=dom('span','chamfer');sleeve.append(ridge);
  const covers=tracks.map((t,i)=>{
-   const b=dom('button','other-side','<img alt="" loading="lazy" draggable="false" src="assets/'+esc(t.cover)+'"><b>'+pad(i+1)+'</b>');
+   const b=dom('button','other-side','<img alt="" loading="lazy" draggable="false" src="'+esc(F.leaf('assets/'+t.cover))+'"><b>'+pad(i+1)+'</b>');
    b.setAttribute('aria-label','选择《'+t.title+'》');
    b.addEventListener('click',()=>el.chooseSide(i,!audio.paused));
    b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!F.stage.classList.contains('moving'))hover(i)});
@@ -868,7 +868,8 @@ function render(a,entry){
  if(a.getAttribute('href')===entry.href)return;
  a.href=entry.href;a.dataset.label=entry.label.length>22?entry.label.slice(0,21)+'…':entry.label;
  a.dataset.enclosed=entry.id;a.setAttribute('aria-label','回到 '+entry.label);
- const graphic=entry.src?'<img draggable="false" alt="" referrerpolicy="no-referrer" src="'+esc(leaf(entry.src))+'">':'<em>600<sup>+</sup></em>';
+ const sleeve=entry.id==='music'?'<b class="record-title">'+esc(entry.label.split(' · ')[0])+'</b>':'';
+ const graphic=entry.src?sleeve+'<img draggable="false" alt="" referrerpolicy="no-referrer" src="'+esc(leaf(entry.src))+'">':'<em>600<sup>+</sup></em>';
  a.innerHTML='<span>'+graphic+'</span>';
  if(entry.id==='game'&&entry.params.get('person')){
     F.collection().then(lib=>{
@@ -883,7 +884,13 @@ function render(a,entry){
     })
  }
  const img=$('img',a);
- if(img)img.onerror=()=>{img.replaceWith(dom('b','',esc(a.dataset.label)))}
+ if(img){
+   const title=$('.record-title',a);
+   const reveal=()=>{if(img.naturalWidth)title?.remove()};
+   img.addEventListener('load',reveal,{once:true});
+   img.onerror=()=>{if(title)img.remove();else img.replaceWith(dom('b','',esc(a.dataset.label)))};
+   if(img.complete)reveal()
+ }
 }
 F.bindings.contact=el=>{
  const mail=$('.fold-mail',el),holder=dom('div','mail-packet');

@@ -150,10 +150,13 @@
 
   function renderTrack() {
     const track = tracks[active];
-    cover.src = 'assets/' + track.cover;
+    const master='assets/'+track.cover, jacket=window.Folio.leaf(master);
+    // The small sleeves, vinyl label and the insert in the last envelope
+    // all reuse one cover. Leave the full resolution on the larger jacket.
+    cover.src = window.matchMedia('(max-width: 720px)').matches||navigator.connection?.saveData ? jacket : master;
     cover.alt = track.title + ' 封面';
     sleeve.setAttribute('aria-label','播放《'+track.title+'》');
-    platter.style.setProperty('--sleeve','url("'+new URL('assets/'+track.cover,document.baseURI).href+'")');
+    platter.style.setProperty('--sleeve','url("'+new URL(jacket,document.baseURI).href+'")');
     pocket.dataset.active=active;
     const heading = deck.querySelector('h2');
     const [mainTitle, subtitle] = track.title.split(' · ');
