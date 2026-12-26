@@ -967,3 +967,9 @@
  #stage #report .open-edition .pay-point[data-point="3"] span{translate:-.46em 0}
  #stage #report .open-edition .pay-point[data-point="4"] span{translate:.39em 0}
 }
+
+#stage #music.listen .time51{position:relative}
+#stage #music .reconnect{display:flex;justify-content:center;align-items:center;gap:.8em;font:450 clamp(13px,1.06vw,18px)/1.45 var(--cut);position:absolute;inset:0 3.1em;pointer-events:none}
+#stage #music .reconnect button{color:var(--rust);font:inherit;pointer-events:auto;min-height:30px;border-bottom:1px solid currentColor}
+#stage #music .reconnect button:hover{color:var(--ink)}
+#stage #music .reconnect output:empty{display:none}

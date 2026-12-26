@@ -354,8 +354,8 @@ F.bindings.product=el=>{
 };
 })();
 /* Product */
-/* The 208-person fan and the seven sample letters use the same engine and
-   ids as the original reader and the card backend. No new wish is generated. */
+/* Preview excerpts, character identities and neighbours come from the same
+   original engine as the full reader. They are available on the first click. */
 (()=>{
 'use strict';
 const F=window.Folio,{$,$$,dom,pad,esc,icon,animate,quiet}=F;
@@ -385,15 +385,6 @@ function seal(i){
  return '<svg viewBox="0 0 72 72" class="seal-ink" fill="none" stroke="currentColor" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><circle cx="36" cy="36" r="34" stroke-dasharray="1 4" opacity=".83"/><path transform="translate(4 4)" stroke-width="1.75" d="'+sigils[i%13]+'"/></svg>'
 }
 const code=c=>[c.domainName,c.targetName,c.sentimentName,c.actionName].filter(Boolean).map(esc).join('<i></i>')+(c.price?'<i></i><span class="debt">代价</span>'+esc(c.price):'');
-const sentence=(d,i)=>{
- const ps=d.text.trim().split('\n').filter(Boolean),p=ps[0].startsWith('人群里，有个人和你缠在一处')?ps[1]||ps[0]:ps[0];
- let lines=p.split(/(?<=[。！？])/);
- if(i===0&&lines.length>1&&lines[0].startsWith('你那夜写下的话'))lines=lines.slice(1);
- let s=lines[0]||p;
- if(s.length<30&&lines[1]&&s.length+lines[1].length<=60)s+=lines[1];
- if(s.length>63){const k=Math.max(s.lastIndexOf('，',57),s.lastIndexOf('。',57));if(k>=25)s=s.slice(0,k)+'…'}
- return s
-};
 F.bindings.game=el=>{
  const {app,strip,nav,prompt,quick,buttons,tools,hint}=F.studio(el);
  const mapButton=dom('button','map-tab','命簿');mapButton.setAttribute('aria-label','打开人物命簿与七夜来信');nav.prepend(mapButton);
@@ -497,7 +488,7 @@ F.bindings.game=el=>{
     const same=currentKey===person;
     if(!same){
        currentKey=person;
-       stories=library.days(c).map(sentence);
+       stories=library.lines(c);
        update(meta,String(+person).padStart(3,'0')+' / '+count());
        update($('span',previous),prev.arche);previous.setAttribute('aria-label','前因 '+prev.arche);
        update($('span',following),neighbor.arche);following.setAttribute('aria-label','后果 '+neighbor.arche);

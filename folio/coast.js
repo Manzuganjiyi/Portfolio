@@ -281,7 +281,6 @@ F.makeCoast=({mount,activate,position})=>{
        focus(following.id)
      }
      for(const s of track.slice(next.i,next.i+2))if(cuts[s.id])F.preflight(cuts[s.id][0]);
-     if(['product','game'].includes(id))F.collection();
    };
    if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1350});else setTimeout(run,430)
  }

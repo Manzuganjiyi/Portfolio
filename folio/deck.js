@@ -24,7 +24,7 @@
       <div class="wave-position51" aria-hidden="true"></div>
       <input type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
     </div>
-    <div class="time51"><span>0:00</span><span>${formatTime(Math.round(tracks[0].duration))}</span></div>
+    <div class="time51"><span>0:00</span><div class="reconnect" role="status"><output></output><button type="button" hidden>重新加载</button></div><span>${formatTime(Math.round(tracks[0].duration))}</span></div>
     <div class="transport51">
       <div class="transport-main51">
         <button type="button" data-control="previous" aria-label="上一首"><i></i></button>
@@ -67,6 +67,31 @@
   const reduced = window.Folio.quiet;
   let active = 0;
   let frame = 0;
+  const feedback=deck.querySelector('.reconnect output'),retry=deck.querySelector('.reconnect button');
+  let delayed=0,stalled=0;
+  function clearDelay() {
+    clearTimeout(delayed);clearTimeout(stalled);delayed=stalled=0;
+    feedback.textContent='';retry.hidden=true;
+  }
+  function checkDelay() {
+    if(delayed||audio.paused||audio.ended||audio.error)return;
+    delayed=setTimeout(()=>{
+      if(audio.paused||audio.readyState>=3||audio.error)return clearDelay();
+      feedback.textContent='正在缓冲';
+      stalled=setTimeout(()=>{
+        if(audio.paused||audio.readyState>=3||audio.error)return clearDelay();
+        retry.hidden=false
+      },4300)
+    },1150)
+  }
+  for(const event of ['waiting','stalled','play','seeking','loadstart'])audio.addEventListener(event,checkDelay);
+  for(const event of ['playing','pause','canplay','ended','emptied'])audio.addEventListener(event,clearDelay);
+  retry.onclick=()=>{
+    const at=Number.isFinite(audio.currentTime)?audio.currentTime:0;
+    clearDelay();audio.load();
+    if(at>0)audio.currentTime=at;
+    startPlayback()
+  };
 
   const pocket=music.querySelector('.record-pocket'),platter=music.querySelector('.platter');
   const sleeve=music.querySelector('.music-cover');
@@ -111,6 +136,7 @@
   }
 
   function showError() {
+    clearDelay();retry.hidden=false;
     error.querySelector('a').href = audio.src;
     error.hidden = false;
   }
@@ -152,6 +178,7 @@
   function selectTrack(index, autoplay) {
     if (index < 0 || index >= tracks.length) return;
     if (active !== index) {
+      clearDelay();
       active = index;
       audio.src = 'assets/' + tracks[active].audio;
       error.hidden = true;
