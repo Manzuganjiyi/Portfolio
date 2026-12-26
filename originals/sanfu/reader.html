@@ -73,7 +73,25 @@
     *{animation:none!important;transition:none!important;}
   }
 </style>
-<link rel="stylesheet" href="readability43.css?v=57a"></head>
+<link rel="stylesheet" href="readability43.css?v=57a">
+<style>
+  #nights .night[aria-current=true]{background:var(--panel);border-color:var(--cinnabar);box-shadow:inset 0 -2px var(--cinnabar)}
+  #nights .night[aria-current=true] .seal{color:var(--ink)}
+  #nights .night[aria-disabled=false]:hover{border-color:var(--muted)}
+  .night.locked:hover{border-color:var(--line)}
+  /* A short split view never leaves the selected night below the fold. */
+  @media(min-width:651px) and (max-height:570px), (min-width:651px) and (max-width:815px){
+    .wrap{padding:12px 22px 32px;max-width:865px}
+    #stage-read[style*="block"]{display:block!important}
+    #nights{padding:10px 0 8px;margin:4px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;top:0;z-index:3;background:var(--bg)}
+    #nights .night{min-height:43px;display:block;padding:7px 0;text-align:center;line-height:1.8}
+    #nights .night::before{content:"第" attr(data-night43) "夜";font-size:15px}
+    #nights .night .t,#nights .night .s{display:none}
+    #letter-host{scroll-margin-top:60px}
+    #stage-read .letter{margin-top:5px;padding:18px 23px;line-height:1.88}
+  }
+</style>
+</head>
 <body>
 <div class="wrap">
   <p style="border:1px solid var(--cinnabar);color:var(--cinnabar);padding:10px 12px;font-size:13px;letter-spacing:1px;line-height:1.8">
@@ -91,8 +109,8 @@
 
   <div id="stage-read" style="display:none;">
     <div class="name-line">你得到一个名姓：<b id="code">未显</b></div>
-    <div class="name-line" style="margin-top:6px;font-size:13px;">读完这一夜，下一封信就会显形。</div>
-    <div class="nights" id="nights"></div>
+    <div id="night-hint" class="name-line" style="margin-top:6px;font-size:13px;">读完这一夜，下一封信就会显形。</div>
+    <div class="nights" id="nights" role="group" aria-label="七夜来信"></div>
     <div id="letter-host"></div>
     <div id="guide-host"></div>
   </div>
@@ -113,6 +131,9 @@ const lib = __story.buildLibrary();
 let marks57=0;const paths57=new Map();let selected43=null;let activeNight43=0;
 let days = null;          // 渲染后缓存，保证重读稳定
 let readSet = new Set();
+// An excerpt opens the complete correspondence. A new wish still follows
+// the original unlock rules. Browsing never marks skipped letters as read.
+let browsing = false;
 let revealedHidden = false;
 
 const $ = (id) => document.getElementById(id);
@@ -142,7 +163,7 @@ $('cast').addEventListener('click', async () => {
     $('nights').innerHTML = '<div class="letter">' + nameNote + '</div>';
     return;
   }
-  selected43=card;readSet.clear();revealedHidden=false;$('guide-host').replaceChildren();
+  selected43=card;browsing=false;readSet.clear();revealedHidden=false;$('guide-host').replaceChildren();
   days = __story.renderStory(card, lib);   // 7 天
   $('code').textContent = card.arche+' · '+code + (nameNote ? '　' + nameNote : '');
   $('stage-wish').style.display = 'none';
@@ -154,32 +175,40 @@ const NIGHT_LABELS = ['第一夜','第二夜','第三夜','第四夜','第五夜
 
 function buildNights(){
   const host = $('nights');
+  const focused=host.contains(document.activeElement);
+  $('night-hint').textContent=browsing?'七封来信均可选读。':'读完这一夜，下一封信就会显形。';
   host.innerHTML = '';
   days.forEach((d, i) => {
     const row = document.createElement('div');
     row.dataset.night43=['一','二','三','四','五','六','七'][i];
-    const unlocked = i === 0 || readSet.has(i - 1);
-    row.setAttribute('aria-label',NIGHT_LABELS[i]+' · '+d.label+' '+(readSet.has(i)?'已读':unlocked?'点开':'未显形'));
+    const unlocked = browsing || i === 0 || readSet.has(i) || readSet.has(i - 1);
+    const status=i===activeNight43?'在读':readSet.has(i)?'已读':unlocked?'点开':'未显形';
+    row.setAttribute('aria-label',NIGHT_LABELS[i]+' · '+d.label+' '+status);
     row.setAttribute('role','button');row.tabIndex=unlocked?0:-1;row.setAttribute('aria-disabled',String(!unlocked));row.setAttribute('aria-current',String(i===activeNight43));if(unlocked)row.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();openNight(i);}});
     row.className = 'night' + (unlocked ? '' : ' locked') + (readSet.has(i) ? ' read' : '');
     row.innerHTML = '<span class="t">' + NIGHT_LABELS[i] + ' · ' + d.label + '</span>'
-      + '<span class="s">' + (readSet.has(i) ? '<span class="seal">已读</span>' : (unlocked ? '点开' : '未显形')) + '</span>';
+      + '<span class="s">' + (readSet.has(i) ? '<span class="seal">'+status+'</span>' : status) + '</span>';
     if (unlocked) row.addEventListener('click', () => openNight(i));
     host.appendChild(row);
   });
+  if(focused)host.children[activeNight43]?.focus({preventScroll:true});
 }
 
 function openNight(i){
-  activeNight43=i;if(selected43)paths57.set(selected43.id,{night:i,read:[...readSet,i]});
+  activeNight43=i;if(selected43)paths57.set(selected43.id,{night:i,read:[...readSet,i],browsing});
   const d = days[i];
   readSet.add(i);
   $('letter-host').innerHTML = '<div class="letter">' + escapeHtml(d.text) + '</div>';
   if(i<days.length-1){const next=document.createElement('button');next.className='btn ghost';next.textContent='读下一夜 →';next.onclick=()=>openNight(i+1);$('letter-host').append(next);}
+  $('guide-host').hidden=i!==days.length-1;
   if (i === days.length - 1) maybeShowGuide();
   buildNights();
   if(selected43)parent.postMessage({type:'portfolio-story43',id:selected43.id,name:selected43.arche,night:i+1},location.origin);
-  if(!matchMedia('(max-width:650px)').matches)window.scrollTo(0,0);
-  if(matchMedia('(max-width:650px)').matches)$('letter-host').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  if(matchMedia('(max-width:815px), (max-height:570px)').matches){
+    const anchor=$('letter-host');
+    const offset=anchor.getBoundingClientRect().top+scrollY-$('nights').offsetHeight;
+    window.scrollTo({top:Math.max(0,offset),behavior:'instant'});
+  }else window.scrollTo(0,0);
 }
 
 function maybeShowGuide(){
@@ -223,9 +252,13 @@ window.addEventListener('message',e=>{
  const card=lib.find(c=>c.id===String(e.data.id));if(!card)return;
  const requestedNight=Number(e.data.night)-1;
  const chosenNight=Number.isInteger(requestedNight)&&requestedNight>=0&&requestedNight<7?requestedNight:null;
- if(selected43?.id===card.id){openNight(chosenNight??activeNight43);return;}
+ if(selected43?.id===card.id){if(chosenNight!==null)browsing=true;openNight(chosenNight??activeNight43);return;}
  selected43=card;readSet.clear();revealedHidden=false;days=__story.renderStory(card,lib);
- $('code').textContent=card.arche+' · '+__cards.ledgerCode(card);$('stage-wish').style.display='none';$('stage-read').style.display='block';$('guide-host').replaceChildren();const past=paths57.get(card.id);if(past)readSet=new Set(past.read);openNight(chosenNight??past?.night??0);
+ $('code').textContent=card.arche+' · '+__cards.ledgerCode(card);$('stage-wish').style.display='none';$('stage-read').style.display='block';$('guide-host').replaceChildren();
+ const past=paths57.get(card.id);
+ browsing=chosenNight!==null || !!past?.browsing;
+ if(past)readSet=new Set(past.read);
+ openNight(chosenNight??past?.night??0);
 });
 </script>
 </body>

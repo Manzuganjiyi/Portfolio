@@ -151,7 +151,7 @@ F.views.game=()=>{
  }
  function frameFor(k){
    if(cache.has(k))return cache.get(k);
-   const frame=demoFrame('三符契 · '+steps[modes.indexOf(k)],'originals/sanfu/'+k+'.html?v=58',body,f=>{
+   const frame=demoFrame('三符契 · '+steps[modes.indexOf(k)],'originals/sanfu/'+k+'.html?v='+(k==='reader'?'60.6':'58'),body,f=>{
      if(cache.get(k)!==f)return;
      ready.add(f);run(k)
    });
@@ -185,6 +185,9 @@ F.views.game=()=>{
    if(request)pending.set(k,request);
    for(const [key,f] of cache){f.hidden=key!==mode;f.inert=f.hidden}
    const f=frameFor(k);
+   // The paper already contains a line from the selected character. Keep
+   // the reader ready, without starting a story or marking any night read.
+   if(k==='cards'&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||''))frameFor('reader');
    if(ready.has(f)){received(body);run(k);animate(f,[{opacity:.1,translate:'0 8px'},{opacity:1,translate:'0 0'}])}
  }
  $('.demo-reset',el).onclick=()=>{
