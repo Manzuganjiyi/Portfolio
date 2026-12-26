@@ -41,7 +41,7 @@ function presentCover(node,post){
  node.dataset.length=post.duration;
  pic.src=post.image
 }
-const plate=(w,h)=>w<630||w<740&&innerHeight>=560||h>1.12*w;
+const plate=(w,h)=>w<630||innerHeight>1.28*w;
 function put(el,rect,alpha=1,tail=''){
  if(!el)return;
  const {w,h,x,y}=rect;
@@ -176,17 +176,18 @@ scripts.report=({a,b,add,show,adjust,putStyle,fade,focal,leave})=>{
    const src=source||centroid(w*.68,h*.35,60,33),dest=goal||centroid(w*.83,h*.66,64,28);
    const out=ease(t,.29,.425),land=ease(t,.345,.484);
    const push=ease(t,.281,.467),dock=ease(t,.526,.689);
+   const leadRight=w>=630&&innerHeight>=560&&(w<=819||(w<=929&&innerHeight<=930));
    const power=pulse(t,.343,.414,.507,.557);
-   const column=blend(blend(src,centroid(w*(m?.50:.269),h*(m?.259:.36),w*(m?.82:.416),h*.30),push),dest,dock);
-   column.y+=Math.sin(Math.PI*dock)*h*(m?-.042:.335);
+   const column=blend(blend(src,centroid(w*(leadRight?.788:m?.50:.269),h*(leadRight?.342:m?.259:.36),w*(m?.82:.416),h*.30),push),dest,dock);
+   column.y+=Math.sin(Math.PI*dock)*h*(leadRight?.026:m?-.042:.335);
    if(h<442)column.y=clamp(column.y,39,h-48);
-   const peak=Math.min(m?.199*w:w*.092,h*.159);
+   const peak=Math.min(leadRight?.092*w:m?.199*w:w*.092,h*.159);
    number.style.setProperty('--digits',px(mix(mix(clamp(src.h*.85,17,44),peak,push),Math.min(39,dest.h*.95),dock)));
    number.style.setProperty('--annotation',power);
    $('span',number).hidden=$('em',number).hidden=power<.01;
-   const bw=Math.min(w*(m?.88:.39),Math.max(88,Math.min(column.x,w-column.x)*1.98));
+   const bw=leadRight?w*.344:Math.min(w*(m?.88:.39),Math.max(88,Math.min(column.x,w-column.x)*1.98));
    words(number,clamp(column.x,bw*.5,w-bw*.5),column.y,bw,pulse(t,.269,.333,m?.539:.582,m?.581:.632));
-   line(trace,w*(m?.201:.139),h*(m?.407:.573),w*(m?.598:.24),pulse(t,.35,.46,.51,.572));
+   line(trace,w*(leadRight?.669:m?.201:.139),h*(leadRight?.532:m?.407:.573),w*(m&&!leadRight?.598:.24),pulse(t,.35,.46,.51,.572));
    const incoming=ease(t,.631,.77);
    show(1-out,land);
    adjust(a,'.plot-field',1-out,-h*.03*out,1-.12*out,-out*.12*w);
@@ -196,7 +197,7 @@ scripts.report=({a,b,add,show,adjust,putStyle,fade,focal,leave})=>{
    fade(proof,ease(t,.605,.677));
    adjust(b,'.news-side,.news-launch',incoming,h*.068*(1-incoming));
    const step=1-ease(t,.516,.681);
-   adjust(b,'.news-head',land,step*h*(m?.164:-.032),1,step*w*(m?.153:.166));
+   adjust(b,'.news-head',land,step*h*(leadRight?.03:m?.164:-.032),1,step*w*(leadRight?-.01:m?.153:.166));
    adjust(b,'.news-object',ease(t,.593,.682),0,1+.20*step,step*w*.14)
  }
 };
@@ -518,7 +519,7 @@ scripts.video=S=>{
    const pre=pulse(t,.134,.198,.337,.386),after=pulse(t,.418,.527,.648,.739);
    words(copy,w*(m?.5:.822),h*(m&&h<1.48*w?.778:m?.755:.49),w*(m?.864:.254),pre,xy(0,-(1-pre)*20));
    words(actor,w*(m?.5:.267),h*(m?.746:.558),w*(m?.864:.384),after,xy(0,19*(1-after)));
-   words(channel,screen.x-screen.w*.5+.18*screen.w,screen.y+screen.h*.358,.291*screen.w,m?0:pulse(t,.296,.373,.399,.46));
+   words(channel,Math.max(108,screen.x-screen.w*.5+.18*screen.w),screen.y+screen.h*.358,Math.max(210,.291*screen.w),m?0:pulse(t,.296,.373,.399,.46));
    show(1-ease(t,.041,.179),ease(t,.736,.894));
    adjust(a,'.caption,.reel-title,.editor-note,.transport',1-take,-take*h*.065);
    fade($('.player-host',b),ease(t,.797,.899));
@@ -601,8 +602,8 @@ scripts.bili=S=>{
    cover.inert=wipe>.41;
    $('b',cover).style.opacity=num(1-ease(t,.361,.429));
    const content=pulse(t,.153,.23,.36,.433);
-   words(focus,w*(m?.50:.75),h*(m?.653:h<440?.324:.367),w*(m?.87:.384),content);
-   words(meter,w*(m?.50:.75),h*(m?.875:h<440?.8:.67),w*(m?.87:.385),Math.max(.003,content));
+   words(focus,w*(m?.50:.75),h*(m?.653:h<440?.324:h<571?.331:.367),w*(m?.87:.384),content);
+   words(meter,w*(m?.50:.75),h*(m?.875:h<440?.8:h<571?.738:.67),w*(m?.87:.385),Math.max(.003,content));
    if(content<.003)meter.style.visibility='hidden';
    meter.style.setProperty('--grown',num(ease(t,.18,.378)));
    meter.style.setProperty('--bar-ink',num(1-ease(t,.373,.392)));
@@ -791,13 +792,13 @@ scripts.class=S=>{
    const animal=a.lessonAnimal();
    write($('h2',turn),animal==='兔子'?'“我是活泼开朗的兔子。”':'“我是活泼开朗的兔子后面的、喜欢画画的小松鼠。”');
    write($('p',turn),animal==='兔子'?'下一位同学得先说出兔子的名字和特点，才能接上自己的介绍。轮到讨论外号时，叫对方什么就有了另一层意思。':'记住前一位同学想让别人怎么称呼自己。再换个情境，讨论一个不受欢迎的外号。');
-   const panel=focal(board),idHome=centroid(panel.x+panel.w*.316,panel.y,panel.w*.319,panel.h*.836);
+   const panel=focal(board)||frame(.82*w,h*.54,16/9,w*.5,h*.418),idHome=centroid(panel.x+panel.w*.316,panel.y,panel.w*.319,panel.h*.836);
    const r=frame(w*(m?.438:.26),h*(m?.43:.693),.665,w*(m?.5:.298),h*(m?.276:.496));
    const badge=blend(idHome,r,step);
    const school=blend(badge,centroid(w*(m?.5:.32),h*(m?.239:.46),r.w*.74,r.h*.74),swivel);
    const stretch=frame(w*(m?.77:.347),h*(m?.371:.647),.95,w*(m?.50:.247),h*(m?.25:.51));
    const toPaper=centroid(.5*w,.42*h,stretch.w*.27,stretch.w*.27);
-   const open=frame(.90*w,h*(m?.535:.88),.631,w*(m?.5:.315),h*(m?.31:.488));
+   const open=frame(w*(m?.90:.431),h*(m?.535:.88),.631,w*(m?.5:clamp(.498-.275*h/w,.270,.315)),h*(m?.31:.488));
    const end=focal(face)||open;
    show(1-ease(t,.093,.167),ease(t,.726,.916));
    adjust(a,'.class-band,.teaching',1-ease(t,.022,.11),-h*.041*step);
@@ -835,7 +836,7 @@ scripts.activities=S=>{
    if(issue!==slot){issue=slot;a.openNews(issue)}
    if(t<.883)b.readReply(0);
    const org=focal(face)||centroid(w*.5,h*.5,w*.29,w*.38);
-   const focused=frame(.94*w,h*(m?.439:.82),m?1.19:1.07,w*(m?.5:.277),h*(m?.275:.488));
+   const focused=frame(w*(m?.94:.488),h*(m?.439:.82),m?1.19:1.07,w*(m?.5:.277),h*(m?.275:.488));
    const up=ease(t,.067,.235),pan=ease(t,.087,.31),over=ease(t,.32,.455);
    const paper=blend(blend(org,focused,up),centroid(focused.x-(m?0:w*.23),focused.y-(m?h*.3:0),focused.w,focused.h),over);
    const plain=pulse(t,.066,.145,.322,.414);
@@ -1088,7 +1089,7 @@ scripts.product=S=>{
    show(1-ease(t,.288,.367),ease(t,.744,.845));
    adjust(a,'.caption,.walk,.next-try',1-ease(t,.01,.132),-h*.056*mark);
    putStyle(app,'transform-origin',m?'center 15%':'right center');
-   putStyle(app,'scale',num(1-mark*(m?.105:.136)));
+   putStyle(app,'scale',num(1-mark*(m?.105:Math.max(.136,1-w*.635/Math.max(1,app.offsetWidth)))));
    putStyle(app,'translate',m?'0 '+px(h*(-.165*mark-.024*close)):px(w*close*.20)+' 0');
    putStyle(app,'clip-path',close<.002?'none':'circle('+pct(1.29*(1-close))+(m?' at 50% 41%)':' at 12% 63%)'));
    words(explain,w*(m?.50:.16),h*(m?.819:.50),w*(m?.87:.23),side);
@@ -1110,7 +1111,7 @@ scripts.product=S=>{
    seal.style.setProperty('--inscription',num(pulse(t,.493,.557,.724,.784)));
    const holder=pulse(t,.554,.607,.705,.753);
    const ly=m?.665:.432;
-   const lx=m?.238:.182;
+   const lx=m?.238:w<1030?.15:.182;
    words(old,w*lx,h*ly,w*(m?.326:.19),holder);
    words(next,w*(1-lx),h*ly,w*(m?.326:.19),holder);
    put(orbit,centroid(w*.5,h*ly,w*(m?.464:.616),h*(m?.089:.367)),holder);
@@ -1247,8 +1248,8 @@ scripts.game=S=>{
    const start=focal(app),dest=focal(sleeve)||square(.35*w,.277*w,.5*h);
    const close=centroid(w*.5,h*.5,w*(m?.907:.758),h*(m?.862:.894));
    const paperFrom=blend(start,close,take);
-   const size=Math.min(w*(m?.84:.557),h*(m?.497:.898));
-   const first=square(size,w*(m?.5:.331),h*(m?.302:.498));
+   const size=Math.min(w*(m?.84:.49),h*(m?.497:.898));
+   const first=square(size,w*(m?.5:Math.min(.331,.552-size*.5/w)),h*(m?.302:.498));
    const stage=blend(first,dest,land);
    const scene=blend(square(size*1.42,w*.5,h*.523),stage,ease(t,.535,.727));
    const slip=deck?.index?centroid(scene.x,scene.y,.22*scene.w,.20*scene.h):tideSlip(scene);
@@ -1265,7 +1266,7 @@ scripts.game=S=>{
    wave.y+=Math.sin(fold*Math.PI)*h*.121;
    wave.x-=Math.sin(fold*Math.PI)*w*.067;
    paper(wave,pulse(t,.465,.558,.618,.687),ease(t,.482,.653),Math.sin(fold*Math.PI)*-27);
-   const appear=pulse(t,.611,.693,.753,.84);
+   const appear=pulse(t,m?.611:.66,m?.693:.724,.753,.84);
    words(caption,w*(m?.50:.763),h*(m?.766:.509),w*(m?.87:.345),appear,xy(0,(1-appear)*20));
    show(1-ease(t,.043,.16),ease(t,.772,.919));
    adjust(a,'.caption,.walk,.next-try',1-ease(t,.01,.092),-take*16);
