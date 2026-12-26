@@ -50,10 +50,11 @@ new ResizeObserver(placeMarker).observe(rail);
 document.fonts.ready.then(placeMarker);
 $$('.part-name').forEach((p,i)=>{
  const id=groups[i][1][0][0];
- p.onpointerenter=e=>{if(e.pointerType==='mouse'&&!grab&&F.id==='home')F.previewCover(id)};
+ p.onpointerenter=e=>{if(e.pointerType==='mouse'&&!grab&&F.id==='home')F.previewCover(id,false,155)};
+ p.onpointerleave=()=>{if(!grab)F.cancelPreview()};
  p.onfocus=()=>{if(p.matches(':focus-visible')&&F.id==='home')F.previewCover(id,true)}
 });
-function closeHint(){hint.hidden=true;ticks.forEach(t=>t.classList.remove('seeking'))}
+function closeHint(){F.cancelPreview();hint.hidden=true;ticks.forEach(t=>t.classList.remove('seeking'))}
 function preview(i){
  let w=items[i];if(!w)return;
  if(F.id==='home'&&F.previewCover){F.previewCover(w.id,Boolean(grab));return}
@@ -277,6 +278,8 @@ function turnBook(from,to){
  if(!threads){edge.remove();return false}
  const book=$('.volume'),front=$('.leaf-front'),inner=$('.leaf-a'),back=$('.leaf-b');
  const moving=[book,front,inner,back];
+ const angleAtRelease=fwd?F.leafAngle||Math.max(0,Math.asin(new DOMMatrixReadOnly(getComputedStyle(front).transform).m13)*180/Math.PI)||0:0;
+ F.leafAngle=0;
  const keep=moving.map(el=>el.style.cssText);
  moving.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transition='none'});
  const start=performance.now(),duration=fwd?915:700;
@@ -296,7 +299,7 @@ function turnBook(from,to){
   const t=Math.min(1,(now-start)/duration),p=fwd?t:1-t;
   const angle=ease(p/.57);
   const slide=ease(p/.76);
-  front.style.transform='rotateY('+(-153*angle)+'deg) translateZ(3px)';
+  front.style.transform='rotateY('+(-angleAtRelease-(153-angleAtRelease)*angle)+'deg) translateZ(3px)';
   front.style.backfaceVisibility='hidden';
   inner.style.transform='translate3d(1%,0,-4px) rotate('+(8*(1-slide))+'deg)';
   back.style.transform='translate3d(2%,0,-8px) rotate('+(17*(1-slide))+'deg)';
@@ -450,7 +453,7 @@ document.addEventListener('keydown',e=>{
  if(panel.open||index.open)return;
  if(e.target.closest('input,textarea,select,[contenteditable],video,audio,iframe,[role=slider]'))return;
  if(e.key==='Escape'&&current.classList.contains('expanded')){e.preventDefault();$('.enlarge',current)?.click();return}
- if(e.key==='Escape'&&F.id!=='home'){e.preventDefault();go('home');return}
+ if(e.key==='Escape'){e.preventDefault();if(F.id==='home')F.previewCover('report',true);else go('home');return}
  if(e.key==='i'||e.key==='I'){e.preventDefault();openIndex();return}
  if(['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault();if(!e.repeat)step(e.key==='ArrowRight'?1:-1)

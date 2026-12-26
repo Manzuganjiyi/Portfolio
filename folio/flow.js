@@ -84,7 +84,7 @@
  document.addEventListener('motion-changed',schedule);
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',schedule);
  F.enter.home=({initial})=>{
-  feature('report',false);shown=initial?0:1;start=0;resize();schedule();
+  F.leafAngle=0;feature('report',false);shown=initial?0:1;start=0;resize();schedule();
   if(!initial)return;
   animate(cover,[{opacity:0,transform:'translate3d(0,28%, -600px) rotateX(47deg) rotateZ(18deg)'},{opacity:1,offset:.32},{transform:'translate3d(0,0,0) rotateX(0) rotateZ(0)'}],{duration:1280,easing:'cubic-bezier(.16,.76,.18,1)'});
   $$('.leaf').forEach((el,i)=>animate(el,[{transform:'rotate(0) translateZ('+(-12+i*5)+'px)'},{}],{duration:1110,delay:170+i*55,fill:'backwards'}));
@@ -132,15 +132,14 @@
    animate($('.edge-note'),[{opacity:.15,translate:'-6px 0'},{opacity:1,translate:'0 0'}],{duration:320});
   }
  }
- F.previewCover=(id,now=false)=>{
-   clearTimeout(pending);if(F.id!=='home')return;
-   if(now)feature(id);else pending=setTimeout(()=>{if(F.id==='home')feature(id)},85)
+ // Only the binding previews. Passing over a text link must not replace
+ // the object that the pointer is travelling towards.
+ F.cancelPreview=()=>clearTimeout(pending);
+ F.previewCover=(id,now=false,delay=100)=>{
+   F.cancelPreview();if(F.id!=='home'||drag)return;
+   if(now)feature(id);else pending=setTimeout(()=>{if(F.id==='home'&&!drag)feature(id)},delay)
  };
- $$('[data-peek]').forEach(a=>{
-  a.onpointerenter=e=>{if(e.pointerType!=='touch')F.previewCover(a.dataset.peek)};
-  a.onfocus=()=>{if(a.matches(':focus-visible'))F.previewCover(a.dataset.peek,true)};
-  a.onpointerleave=()=>clearTimeout(pending)
- });
+ F.routes.home=()=>F.previewCover('report',true);
  F.leave.home=()=>{clearTimeout(pending);cancelAnimationFrame(frame);frame=0;$$('.showing').forEach(t=>t.classList.remove('showing'))};
  /* The same five curves untie into the five labelled bands on page seven.
     Both halves come from actual screen geometry, including after a resize. */
@@ -184,29 +183,47 @@
    }
   },restore(){canvas.style.visibility='';plot.forEach(s=>s.style.visibility='');layer.remove()}}
  };
- let drag=null,suppress=0;
- cover.addEventListener('pointerdown',e=>{
-   if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};cover.setPointerCapture(e.pointerId)
- });
- cover.addEventListener('dragstart',e=>e.preventDefault());
- cover.addEventListener('pointermove',e=>{
-   if(!drag||drag.id!==e.pointerId)return;
-   const span=cover.clientWidth;
-   drag.dx=drag.x-e.clientX;
-   if(Math.abs(drag.dx)<8)return;
-   if(!quiet()){
-     const f=$('.leaf-front');f.style.transition='none';
-     f.style.transform='rotateY('+(-Math.min(111,Math.max(-8,drag.dx/span*108)))+'deg)';
+ let drag=null;
+ const front=$('.leaf-front');
+ const angle=()=>Math.max(0,Math.asin(new DOMMatrixReadOnly(getComputedStyle(front).transform).m13)*180/Math.PI)||0;
+ for(const node of [cover,proof]){
+  const isBook=node===cover;
+  let suppress=false;
+  node.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||drag)return;
+   F.cancelPreview();suppress=false;
+   drag={node,x:e.clientX,y:e.clientY,dx:0,id:e.pointerId,work:intro.dataset.focus,angle:isBook?angle():0};
+   node.setPointerCapture(e.pointerId)
+  });
+  node.addEventListener('dragstart',e=>e.preventDefault());
+  node.addEventListener('pointermove',e=>{
+   if(drag?.node!==node||drag.id!==e.pointerId)return;
+   const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+   if(!drag.moved&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.25))return;
+   drag.dx=dx;drag.moved=true;
+   if(quiet())return;
+   if(isBook){
+    drag.open=Math.min(111,Math.max(-8,drag.angle+dx/node.clientWidth*108));
+    front.style.transition='none';front.style.transform='rotateY('+(-drag.open)+'deg)';
+   }else{
+    node.getAnimations().forEach(a=>a.cancel());
+    node.style.translate=-Math.sign(dx)*Math.min(90,Math.sqrt(Math.abs(dx))*4.5)+'px 0'
    }
- });
- function settle(e){
-  if(!drag||e.pointerId!==drag.id)return;
-  const f=$('.leaf-front');f.style.transition='';f.style.transform='';
-  if(Math.abs(drag.dx)>8)suppress=performance.now()+400;
-  if(e.type==='pointerup'&&drag.dx>Math.min(55,cover.clientWidth*.2))F.go('report');
-  drag=null
+  });
+  function settle(e){
+   if(drag?.node!==node||drag.id!==e.pointerId)return;
+   const {work,dx,open,moved}=drag;drag=null;suppress=!!moved;
+   const commit=moved&&e.type==='pointerup'&&dx>Math.min(55,node.clientWidth*.2)&&F.id==='home'&&work===intro.dataset.focus;
+   if(isBook){
+    if(commit)F.leafAngle=open||0;
+    front.style.transition='';front.style.transform=''
+   }
+   const offset=node.style.translate;
+   if(commit)F.go(work);
+   node.style.translate='';
+   if(offset&&!commit)animate(node,[{translate:offset},{translate:'0 0'}],{duration:285})
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])node.addEventListener(event,settle);
+  node.addEventListener('click',e=>{if(suppress&&e.detail)e.preventDefault();suppress=false})
  }
- cover.addEventListener('pointerup',settle);
- cover.addEventListener('pointercancel',settle);
- cover.addEventListener('click',e=>{if(performance.now()<suppress)e.preventDefault()});
 })();
