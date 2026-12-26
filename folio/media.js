@@ -69,6 +69,8 @@ const time=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n%60));
 const sound=(v,mute)=>{v.muted=mute};
 function make(id){
  const f=films[id],cuts=f.cuts;
+ const frameIndices={video:[0,5,15,26,34,49],mv:[2,14,25,37,46],film:[4,22,32,55]}[id];
+ const sprite=(index)=>'background-image:url("folio/'+f.file+'-timeline.jpg");background-position:'+((index%8)*100/7)+'% '+(Math.floor(index/8)*100/8)+'%';
  const el=section(id,head(id,f.intro,note(id==='mv'?'Self Control 分镜':id==='film'?'脚本设计':'剪辑手记'))+
  '<div class="cinema" data-interactive><div class="reel-title"><span class="eyebrow">'+(id==='mv'?'粉笔城市　/　Best to You':id==='film'?'心理科普　/　05:22':'现场剪辑　/　00:52')+'</span><nav class="chapters horizontal" aria-label="片段定位">'+cuts.map(([n,k],i)=>'<button data-cut="'+i+'" aria-pressed="false"><time>'+time(n)+'</time><span>'+k+'</span></button>').join('')+'</nav></div>'+
  '<div class="screen-box"><div class="moving-picture">'+
@@ -82,6 +84,68 @@ function make(id){
  '</div><aside class="editor-note"><span class="label"></span><h2></h2><p></p></aside></div>');
  const $m=s=>$(s,el),v=$m('video'),range=$m('input'),preview=$m('.cue-preview'),box=$m('.screen-box'),movie=$m('.moving-picture'),aside=$m('.editor-note'),buttons=$$('[data-cut]',el),soundBtn=$m('.sound-switch'),expand=$m('.full-screen');
  const hero=$m('.screen-hit'),toggle=$m('.switch-play');
+ el.classList.add('projection');
+ if(id==='video'){
+   $m('h1').innerHTML='<em>PICK ME</em> 最终路演';
+   $m('.title-set .label').textContent='TTC　/　现场剪辑　　00:52';
+ }else if(id==='film'){
+   $m('h1').innerHTML='二十而已，<wbr><span>我正要长大</span>';
+   $m('.title-set .label').textContent='心理科普　/　05:22';
+ }
+ const loupe=F.dom('div','cut-preview');loupe.hidden=true;loupe.setAttribute('aria-hidden','true');movie.insertBefore(loupe,hero);
+ let previousShot=-1,peek=-1,flexCard=false;
+ const chapters=$m('.chapters');
+ function previewShot(i,t){
+   if(!v.paused||F.id!==id||F.quiet()||innerWidth<840||el.scrollHeight>el.clientHeight+15)return;
+   const index=t===undefined?frameIndices[i]:Math.min(Math.floor(t/f.gap),Math.floor((f.length-.3)/f.gap));
+   if(peek===i&&index===previousShot)return;
+   const changed=peek!==i;
+   previousShot=index;peek=i;
+   loupe.hidden=false;loupe.style.cssText=sprite(index);
+   loupe.innerHTML='<span>'+time(t===undefined?cuts[i][0]:t)+'　'+cuts[i][1]+'</span>';
+   if(changed)animate(loupe,[{opacity:0,scale:1.03},{opacity:1,scale:1}],{duration:230});
+   movie.classList.add('looking')
+ }
+ function dismiss(){
+  if(peek<0)return;
+  peek=previousShot=-1;loupe.hidden=true;movie.classList.remove('looking')
+ }
+ for(const [i,b] of buttons.entries()){
+  const thumb=F.dom('i','spool');thumb.setAttribute('aria-hidden','true');
+  thumb.style.cssText=sprite(frameIndices[i]);b.prepend(thumb);
+  b.dataset.cue=pad(i+1);
+  b.setAttribute('aria-label',time(cuts[i][0])+' '+cuts[i][1]);
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')previewShot(i)};
+  b.onpointerleave=b.onblur=dismiss;b.onfocus=()=>{if(b.matches(':focus-visible'))previewShot(i)};
+  b.addEventListener('pointerdown',dismiss);
+ }
+ if(id==='mv'){
+  const trace=F.dom('div','cut-cells');
+  const wrap=F.dom('div','scrub-frames');
+  const film=F.dom('input','frame-cursor');
+  film.type='range';film.min=0;film.max=f.length;film.value=0;film.step='.1';film.setAttribute('aria-label','在分镜上拖动定位');
+  let cols=26;
+  for(let j=0;j<cols;j++){
+     const part=F.dom('i','spool');part.style.cssText=sprite(Math.floor(j*(f.length/f.gap)/cols));trace.append(part)
+  }
+  wrap.append(trace,film);box.after(wrap);
+  film.addEventListener('input',()=>{dismiss();jump(+film.value)});
+  film.addEventListener('change',()=>F.query({t:+film.value,film:'best'}));
+  film.onpointermove=e=>{
+   if(e.buttons||e.pointerType!=='mouse')return;
+   const rect=film.getBoundingClientRect(),t=Math.max(0,Math.min((e.clientX-rect.left)/rect.width,1))*f.length;
+   let idx=0;cuts.forEach(([start],j)=>{if(t>=start)idx=j});previewShot(idx,t)
+  };
+  film.onpointerleave=film.onpointerdown=dismiss;
+  flexCard=film
+ }
+ v.addEventListener('play',dismiss);
+ el.pose=(d,depth)=>{
+    if(depth>.05)dismiss();
+    const bend=Math.min(1,Math.abs(d)*4.5);
+    el.style.setProperty('--bend',bend.toFixed(3))
+ };
+
  v.controls=false;
  let last=-1,hover=-1,askedToPlay=false,stalled=0;
  F.bufferState(v,movie);
@@ -116,6 +180,10 @@ function make(id){
    range.value=t;range.setAttribute('aria-valuetext',time(t)+' / '+time(Math.round(f.length)));
    box.style.setProperty('--p',(t/(v.duration||f.length))*100+'%');
    let c=0;cuts.forEach(([at],i)=>{if(at<=t+.01)c=i});
+   if(flexCard){
+    flexCard.value=t;flexCard.setAttribute('aria-valuetext',time(t));
+    flexCard.parentElement.style.setProperty('--read',100*t/f.length+'%')
+   }
    if(c===last)return;
    last=c;mark(buttons,c);
    const [s,k,desc]=cuts[c];
@@ -150,7 +218,10 @@ function make(id){
   movie.insertAdjacentHTML('beforeend','<div class="movie-problem"><button type="button">重新加载</button><a target="_blank" rel="noopener" href="assets/'+f.file+'.mp4">打开视频文件 '+icon('out')+'</a></div>');
   $('.movie-problem button',box).onclick=()=>changeSource(primary,v.currentTime,true)
  }
- buttons.forEach((b,i)=>b.onclick=()=>{jump(cuts[i][0]);F.query({t:cuts[i][0]})});
+ buttons.forEach((b,i)=>b.onclick=()=>{
+   dismiss();jump(cuts[i][0]);F.query({t:cuts[i][0]});
+   if(v.paused)animate(v,[{opacity:.56,scale:1.034},{opacity:1,scale:1}],{duration:350})
+ });
  v.addEventListener('error',recover);
  for(const name of ['loadstart','seeking','waiting'])v.addEventListener(name,waitForVideo);
  for(const name of ['seeked','canplay','playing','ended'])v.addEventListener(name,()=>{
@@ -193,8 +264,8 @@ function make(id){
   if(e.code==='Space'&&e.target===box){e.preventDefault();watch()}
  });
  F.routes[id]=()=>{if(F.params.has('t')){let n=Number(F.params.get('t'));if(Number.isFinite(n))jump(n)}};
- F.enter[id]=()=>{if(v.error)recover();else if(!v.readyState)waitForVideo();animate(box,[{clipPath:'inset(42% 0)'},{clipPath:'inset(0)'}],{duration:650,delay:100,fill:'backwards'})};
- F.leave[id]=()=>{askedToPlay=false;stopTimer();preview.hidden=true;if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})};
+ F.enter[id]=()=>{if(v.error)recover();else if(!v.readyState)waitForVideo();dismiss()};
+ F.leave[id]=()=>{askedToPlay=false;stopTimer();dismiss();preview.hidden=true;if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})};
  present(0);state();return el
 }
 for(const id of Object.keys(films))F.views[id]=()=>make(id);
@@ -232,7 +303,7 @@ const editorial={
  BV1Vx4y1a7SE:['三号位阵线联盟','Azure Ray · 战队改编','同样写 Azure Ray，这次从“三号位”这个队内分工找切口。和《聊聊 fy》播放量接近，得到的投币数却多了 651 枚。'],
  BV1dr421T7vF:['森贝儿洗澡','短篇剪辑 · 13 秒','用 13 秒讲完一个梗。和长篇改编相比，观众用转发回应得更多，这支有 300 次分享、22 枚投币。']
 };
-const picks=window.sixPosts.map(stats=>{
+const picks=F.featuredFilms=window.sixPosts.map(stats=>{
  const o=posts.find(p=>p.id===stats.id),[name,theme,decision]=editorial[o.id];return {...stats,...o,name,theme,decision}
 });
 const fields=[['views','播放'],['coins','投币'],['likes','点赞'],['comments','评论'],['favorites','收藏'],['shares','分享']];
@@ -286,7 +357,7 @@ F.actions.archive=()=>{
  list()
 };
 F.views.bili=()=>{
- const el=section('bili',head('bili','个人账号「拟态型满足感极意」累计播放 <strong>45.7 万</strong>。六支代表作由我独立完成选题、填词或文案、声音制作、剪辑和发布。',note('创作过程'))+
+ const el=section('bili',head('bili','从选题、填词或文案，到声音制作、素材整理、剪辑、封面和发布，六支代表作都由我独立完成。',note('创作过程'))+
  '<div class="bili-body"><div class="current-film"><div class="player-host"></div><div class="video-ident"></div>'+
  '<p class="decision"></p></div>'+
  '<section class="ranking"><div class="rank-title"><h2>六支代表作</h2><button class="plain" data-action="archive">19 支投稿 '+icon('list')+'</button></div>'+
@@ -294,6 +365,26 @@ F.views.bili=()=>{
  '<div class="rank-bars" aria-label="作品对比">'+picks.map((p,i)=>'<button data-feature="'+p.id+'"><span>'+p.name+'</span><i></i><b></b></button>').join('')+'</div>'+
  '<div class="rank-source"><span>B 站作品页　2026.12.26</span>'+outside(address,'账号主页')+'</div></section></div>');
  const well=$('.player-host',el),opts=$$('[data-rank]',el),bars=$$('[data-feature]',el);
+ $('.title-set',el).innerHTML='<span class="label">B 站　/　拟态型满足感极意</span><h1>视频创作</h1>';
+ $('.caption p',el).insertAdjacentHTML('beforebegin','<div class="total-views"><span>累计播放</span><b>45.7<small> 万</small></b></div>');
+ const focus=F.dom('div','audition');
+ focus.hidden=true;
+ focus.setAttribute('aria-hidden','true');
+ well.after(focus);
+ const hover=(i)=>{
+  if(well.querySelector('iframe')||innerWidth<931||F.quiet()||chosen?.id===picks[i].id){focus.hidden=true;return}
+  const entry=picks[i];focus.hidden=false;
+  focus.innerHTML='<img referrerpolicy="no-referrer" src="'+entry.image+'" alt=""><div>'+esc(entry.name)+'　·　'+entry.duration+'</div>';
+  const img=$('img',focus);img.onerror=()=>focus.hidden=true;
+  animate(focus,[{opacity:.1,clipPath:'inset(0 0 82% 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:330})
+ };
+ let previewTimer;
+ const clear=()=>{clearTimeout(previewTimer);focus.hidden=true};
+ bars.forEach((b,i)=>{
+   b.onpointerenter=e=>{if(e.pointerType==='mouse'){clear();previewTimer=setTimeout(()=>hover(i),140)}};
+   b.onblur=b.onpointerleave=clear;b.onfocus=()=>{if(b.matches(':focus-visible'))hover(i)}
+ });
+ el.pose=d=>{if(Math.abs(d)>.05)clear()};
  let chosen=null,sort=-1;
  function draw(i){
   if(i===sort)return;
@@ -314,12 +405,15 @@ F.views.bili=()=>{
  }
  function pick(id){
   let post=posts.find(t=>t.id===id)||picks[0];
-  if(chosen?.id===post.id)return;
+  clear();if(chosen?.id===post.id)return;
   const n=indexOf(post.id),extraData=extra[post.id]||[];
   const p=picks[n]||{...post,name:extraData[0]||post.title,theme:post.kind,decision:extraData[1]||''};chosen=p;
   if(mv.some(t=>t.id===p.id)){queueMicrotask(()=>F.go('mv',{film:p.id===mv[1].id?'self':'best'},true));return}
   watchable(well,p);
   $('.video-ident',el).innerHTML='<div><span class="eyebrow">'+esc(p.theme)+'　·　'+p.date.replaceAll('-','.')+'</span><h2>'+esc(p.name)+'</h2></div>'+outside(p.url,'B 站观看','line-link');
+  const title=$('.title-set h1',el);
+  title.textContent=p.name;title.classList.toggle('long-name',p.name.length>7);
+  animate(title,[{opacity:.25,translate:'0 13px'},{}],{duration:350});
   $('.decision',el).textContent=p.decision||'个人投稿 · '+p.kind+'　/　'+p.duration;
   $('.rank-title h2',el).textContent=n<0?'与六支代表作对照':'六支代表作';
   bars.forEach(b=>b.setAttribute('aria-pressed',b.dataset.feature===p.id));
@@ -330,11 +424,12 @@ F.views.bili=()=>{
  function replace(){F.query({clip:chosen.id,sort:fields[sort][0]})}
  opts.forEach((b,i)=>b.onclick=()=>{draw(i);replace()});
  bars.forEach(b=>b.onclick=()=>{pick(b.dataset.feature);replace();if(el.scrollTop>14)el.scrollTo({top:0,behavior:F.quiet()?'instant':'smooth'})});
+ el.loadFilm=()=>{if(!chosen)pick(picks[0].id);if(sort===-1)draw(0)};
  F.routes.bili=()=>{
   pick(F.params.get('clip')||chosen?.id);const sortKey=F.params.get('sort');
   draw(sortKey?Math.max(0,fields.findIndex(f=>f[0]===sortKey)):Math.max(0,sort))
  };
- F.leave.bili=()=>{$('iframe',well)?.remove();$('.watch-bili',well).inert=false};
+ F.leave.bili=()=>{clear();$('iframe',well)?.remove();$('.watch-bili',well).inert=false};
  F.enter.bili=()=>bars.forEach((b,i)=>animate($('i',b),[{scale:'0 1'},{scale:'1 1'}],{duration:530,delay:i*42+170,fill:'backwards'}));
  return el
 };
@@ -343,6 +438,9 @@ F.views.mv=()=>{
  const el=makeMovie();
  const cap=$('.caption',el),main=$('.cinema',el),more=$('.caption p',el);
  const initial=more.innerHTML;
+ const title=$('.title-set',el);
+ title.querySelector('.label').textContent='独立影像　/　非官方 MV';
+ title.querySelector('h1').textContent='音乐影像';
  const fresh=mv[1];
  cap.insertAdjacentHTML('afterend','<div class="mv-pick">'+tabs(['Best to You','Self Control'],'data-mv',0,'两支非官方 MV')+'<div class="mv-original"></div></div>');
  el.insertAdjacentHTML('beforeend','<div class="self-screen" hidden><a href="'+fresh.url+'" target="_blank" rel="noopener" class="self-poster" aria-label="在 B 站观看 Self Control 全片"><img src="'+fresh.image+'" referrerpolicy="no-referrer" alt=""><span class="play-symbol">'+icon('play')+'</span><span class="watch-caption">B 站观看全片　04:12 '+icon('out')+'</span></a>'+
@@ -358,12 +456,13 @@ F.views.mv=()=>{
   other.hidden=!self;main.hidden=self;mark($$('[data-mv]',el),i);
   more.innerHTML=self?'我为 Frank Ocean 的《Self Control》做了非官方 MV。故事从歌里的 UFO 意象展开，两个人醒着的时间总是错开。':initial;
   $('.mv-original',el).innerHTML=outside(mv[i].url,'原投稿');
+  el.dataset.film=self?'self':'best';
   F.notes.mv=self?F.notes.self:F.notes.best;
   $('.case-actions [data-notes]',el).innerHTML=(self?'分镜构思':'创作手记')+icon('more');
   animate(self?other:main,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}])
  }
  $$('[data-mv]',el).forEach((b,i)=>b.onclick=()=>{switchFilm(i);F.query({film:i?'self':'best'})});
- F.routes.mv=()=>{const film=F.params.get('film');switchFilm(film?Number(film==='self'):Math.max(0,active));oldRoute()};
+ F.routes.mv=()=>{const film=F.params.get('film');switchFilm(film?Number(film==='self'):F.params.has('t')?0:Math.max(0,active));oldRoute()};
  return el
 };
 })();

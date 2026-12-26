@@ -4,13 +4,11 @@
 const groups=[
  ['TTC 工作',[
   ['report','AI 人才市场图鉴','行业图鉴','ttc-cover.webp','求职数据、图鉴与九城 AI 产业地图'],
-  ['editorial','公众号选题与稿件','选题与稿件','articles38/image-00.jpg','行业专题、技术报道与 AI 辅助选题'],
-  ['video','PICK ME 最终路演','路演视频','ttc-final-roadshow.jpg','从四支团队的现场发言剪出 52 秒成片'],
-  ['book','1 号位的 AI 转型','新书宣传','ttc-book-a4.png','从 A4 宣传页到易拉宝与演讲末页']
- ]],
- ['产品与叙事',[
-  ['product','笔搭子','笔搭子','folio/pen.jpg','写作陪伴、原句批注与相似作者匹配'],
-  ['game','三符契','三符契','folio/wish.jpg','一次许愿，七夜来信，208 张人物卡']
+  ['editorial','从图鉴到公众号','公众号','articles38/image-00.jpg','白皮书发布、跳槽专题，另有技术选题与稿件'],
+  ['posters','中秋与国庆','节日海报','atelier/moon.webp','TTC 节日海报的概念、文案与视觉设计'],
+  ['culture','公开可接受','企业文化','atelier/voice-2.webp','把四个工作场景写成四张企业文化海报'],
+  ['book','1 号位的 AI 转型','新书宣传','ttc-book-a4.png','从 A4 宣传页到易拉宝与演讲末页'],
+  ['video','PICK ME 最终路演','路演视频','ttc-final-roadshow.jpg','从四支团队的现场发言剪出 52 秒成片']
  ]],
  ['独立影像',[
   ['bili','B 站视频创作','B 站投稿',window.publicBili21.find(v=>v.id==='BV1CK421h7iW').image,'六支投稿的创作过程与观众反馈'],
@@ -21,6 +19,10 @@ const groups=[
   ['class','友谊动物农场','学校课程','image27.webp','两所学校的心理教学与团体辅导'],
   ['activities','校园活动与培训','活动组织','image34.webp','从校园策划到青少年成长中心'],
   ['emotion','情绪语料与模型评测','语料评测','','腾讯云雀 · 情绪文案、标注与人工评测']
+ ]],
+ ['产品与叙事',[
+  ['product','笔搭子','笔搭子','folio/pen.jpg','写作陪伴、原句批注与相似作者匹配'],
+  ['game','三符契','三符契','folio/wish.jpg','一次许愿，七夜来信，208 张人物卡']
  ]],
  ['AI 音乐',[
   ['music','止焰息流','AI 音乐','tide.webp','潮信、鱼泪、Be Mum 与诅咒 · 四首全曲']
@@ -86,9 +88,17 @@ function announce(text){
  const s=$('.status');s.textContent=text;s.classList.add('shown');clearTimeout(announce.timer);
  announce.timer=setTimeout(()=>s.classList.remove('shown'),2000)
 }
+// Previews and transitions use compact derivatives. Zoom and publication
+// readers always point to the original, full-sized files.
+const compact=new Set('ttc-cover ttc-contents ttc-data ttc-numbers ttc-book-a4 ttc-book-banner ttc-final-roadshow best-to-you image17 image25 image26 image27 image32 image33 image34 image-00 image-02 image-03 tide be-mum-cover fish-tears-cover comic voice-1 voice-2 voice-3 voice-4 draft-2 meet join moon axis way talk pen wish'.split(' '));
+function leaf(src){
+ if(!src||!src.startsWith('assets/')&&!src.startsWith('folio/'))return src;
+ const key=src.slice(src.lastIndexOf('/')+1).split('.')[0];
+ return compact.has(key)?'assets/leaf/'+key+'.webp':src
+}
 function art(w){
  if(w.id==='emotion')return '<em class="type-asset">600<sup>+</sup></em>';
- return '<img alt="" referrerpolicy="no-referrer" draggable="false" src="'+w.img+'">'
+ return '<img alt="" referrerpolicy="no-referrer" draggable="false" decoding="async" src="'+leaf(w.img)+'">'
 }
-window.Folio={$, $$, dom, pad, icon, esc, url, root, stage, items, groups, quiet, animate, section, head, link, note, tabs, mark, email, announce, bufferState, art, views:{}, notes:{}, enter:{}, leave:{}, actions:{}, routes:{}, id:'home', at:-1, params:new URLSearchParams()};
+window.Folio={$, $$, dom, pad, icon, esc, url, root, stage, items, groups, quiet, animate, section, head, link, note, tabs, mark, email, announce, bufferState, art, leaf, views:{}, notes:{}, enter:{}, leave:{}, actions:{}, routes:{}, id:'home', at:-1, params:new URLSearchParams()};
 })();

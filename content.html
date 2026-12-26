@@ -6,8 +6,8 @@
 <style>body{background:#062944;color:#e2e9e9;display:grid;place-items:center;height:94vh;font-family:sans-serif}a{color:inherit}</style>
 <script>
 const active=location.hash.slice(1),params=new URLSearchParams(location.search);
-const cases=['report','editorial','video','book','product','game','bili','mv','film','class','activities','emotion','music'];
-const keys={top:'home',experience:'about','experience17':'about',directory:'index','selected-work52':'index',practice:'project/class',ttc:'project/report',film:'project/film','best-to-you':'project/mv?film=best','self-control':'project/mv?film=self','self':'project/mv?film=self', 'ttc-editorial':'project/editorial','ttc-video':'project/video','ttc-book':'project/book','ttc-report':'project/report'};
+const cases=['report','editorial','posters','culture','book','video','bili','mv','film','class','activities','emotion','product','game','music'];
+const keys={top:'home',experience:'about','experience17':'about',directory:'index','selected-work52':'index',practice:'project/class',ttc:'project/report',film:'project/film','best-to-you':'project/mv?film=best','self-control':'project/mv?film=self','self':'project/mv?film=self', 'ttc-editorial':'project/editorial','ttc-poster':'project/posters','ttc-culture':'project/culture','poster':'project/posters','brand':'project/culture','ttc-video':'project/video','ttc-book':'project/book','ttc-report':'project/report'};
 const fromQuery=params.get('work')||params.get('project')||params.get('case');
 let hash='#project/bili';
 if(cases.includes(fromQuery))hash='#project/'+fromQuery;

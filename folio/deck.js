@@ -71,7 +71,17 @@
   sleeve.tabIndex=0;sleeve.setAttribute('role','button');
   sleeve.addEventListener('click',()=>play.click());
   sleeve.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play.click()}};
+  window.Folio.vinyl=()=>({
+    index:active, t:audio.currentTime||0, playing:!audio.paused&&!audio.ended,
+    progress:(audio.currentTime||0)/(audio.duration||tracks[active].duration)
+  });
+  let lastPulse=0;
   function paintProgress() {
+    const now=performance.now();
+    if(window.Folio.id==='music'&&(now-lastPulse>42||audio.paused)){
+      lastPulse=now;
+      document.dispatchEvent(new Event('sleeve-progress'));
+    }
     const duration = Number.isFinite(audio.duration) ? audio.duration : tracks[active].duration;
     const fraction = Math.min(1, Math.max(0, audio.currentTime / duration));
     seek.value = String(Math.round(fraction * 1000));

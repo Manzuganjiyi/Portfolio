@@ -221,9 +221,11 @@ window.addEventListener('message',e=>{
  if($('wish').value)$('cast').click();else $('wish').focus({preventScroll:true});return
  }
  const card=lib.find(c=>c.id===String(e.data.id));if(!card)return;
- if(selected43?.id===card.id){openNight(activeNight43);return;}
+ const requestedNight=Number(e.data.night)-1;
+ const chosenNight=Number.isInteger(requestedNight)&&requestedNight>=0&&requestedNight<7?requestedNight:null;
+ if(selected43?.id===card.id){openNight(chosenNight??activeNight43);return;}
  selected43=card;readSet.clear();revealedHidden=false;days=__story.renderStory(card,lib);
- $('code').textContent=card.arche+' · '+__cards.ledgerCode(card);$('stage-wish').style.display='none';$('stage-read').style.display='block';$('guide-host').replaceChildren();const past=paths57.get(card.id);if(past)readSet=new Set(past.read);openNight(past?.night||0);
+ $('code').textContent=card.arche+' · '+__cards.ledgerCode(card);$('stage-wish').style.display='none';$('stage-read').style.display='block';$('guide-host').replaceChildren();const past=paths57.get(card.id);if(past)readSet=new Set(past.read);openNight(chosenNight??past?.night??0);
 });
 </script>
 </body>

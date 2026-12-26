@@ -108,6 +108,8 @@
  const proofDetails={
    report:['翻开图鉴','整理数据、制作图表','行业图鉴　/　TTC'],
    editorial:['读公众号','选题、写作与排版','公众号　/　TTC','page'],
+   posters:['看节日海报','中秋与国庆的视觉方案','节日海报　/　TTC','poster'],
+   culture:['看企业文化','从六格漫画到四句提问','企业文化　/　TTC','poster'],
    video:['看路演短片','剪辑与字幕包装','路演视频　/　TTC','film'],
    book:['看宣传物料','从 A4 单页到易拉宝','新书宣传　/　TTC','print'],
    product:['打开笔搭子','试读、批注与作者匹配','独立产品　/　网站','demo'],

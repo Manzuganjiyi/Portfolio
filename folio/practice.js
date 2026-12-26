@@ -18,6 +18,16 @@ function playSpace(id,explain,title,labels,index,help){
  '<div class="walk">'+tabs(labels,'data-demo',index,'体验'+(id==='game'?'三符契':'笔搭子'))+tools(id)+'</div>'+
  '<div class="real-app" data-interactive data-keep-wheel></div><div class="next-try"><p aria-live="polite">'+help+'</p><nav></nav></div>');
  const focus=$('.enlarge',el),normal=focus.innerHTML;
+ const walk=$('.walk',el);$('.title-set .label',el).textContent=id==='product'?'写作陪伴　/　独立开发':'互动叙事　/　独立开发';
+ if(id==='game')$('.title-set .label',el).textContent='互动叙事　/　人物与剧本';
+ const dock=dom('div','demo-progress');
+ dock.setAttribute('aria-hidden','true');
+ dock.innerHTML=labels.map((_,i)=>'<i></i>').join('');
+ walk.append(dock);
+ for(const [i,b]of $$('[data-demo]',el).entries()){
+  const update=()=>{if(b.getAttribute('aria-pressed')==='true')el.style.setProperty('--step-index',i)};
+  new MutationObserver(update).observe(b,{attributes:true,attributeFilter:['aria-pressed']});update()
+ }
  function enlarge(active){
    el.classList.toggle('expanded',active);
    focus.setAttribute('aria-label',active?'退出专注':'专注体验');focus.title=active?'退出专注':'专注体验';
@@ -33,7 +43,7 @@ const demoFrame=(label,src,body,onReady)=>{
  f.title=label;f.src=src;f.className='demo-frame';
  f.addEventListener('load',()=>{
    if(!f.hidden)delete body.dataset.busy;
-   onReady(f);
+   F.insideFrame?.(f);onReady(f);
    if(!f.hidden)animate(f,[{opacity:.15},{opacity:1}],{duration:290})
  });
  body.dataset.busy='true';body.append(f);return f
@@ -64,7 +74,7 @@ F.views.product=()=>{
  };
  function reset(){
    ready=false;requested=false;body.replaceChildren();show('read');
-   frame=demoFrame('笔搭子 · 编辑器和解读', 'originals/bidazi/index.html?v=57',body,()=>{
+   frame=demoFrame('笔搭子 · 编辑器和解读', 'originals/bidazi/index.html?v=58',body,()=>{
      ready=true;emit('motion');if(requested||view!=='read')emit(view)
    })
  }
@@ -127,7 +137,7 @@ F.views.game=()=>{
    if(request)pending.set(k,request);
    for(const [key,f] of cache){f.hidden=key!==mode;f.inert=f.hidden}
    if(!cache.has(k)){
-    const frame=demoFrame('三符契 · '+steps[modes.indexOf(k)],'originals/sanfu/'+k+'.html?v=57',body,f=>{
+    const frame=demoFrame('三符契 · '+steps[modes.indexOf(k)],'originals/sanfu/'+k+'.html?v=58',body,f=>{
      if(cache.get(k)!==f)return;
      ready.add(f);run(k)
     });
@@ -142,7 +152,7 @@ F.views.game=()=>{
   const old=cache.get(mode);ready.delete(old);old?.remove();cache.delete(mode);pending.delete(mode);
   if(mode==='index')hint='点开邮箱，取出寄给你的信。';
   open(mode,mode==='reader'?{compose:true}:null);
-  if(mode==='arg')cache.get(mode).src='originals/sanfu/arg.html?v=57&fresh'
+  if(mode==='arg')cache.get(mode).src='originals/sanfu/arg.html?v=58&fresh'
  };
  buttons.forEach((b,i)=>b.onclick=()=>open(modes[i]));
  window.addEventListener('message',e=>{
@@ -157,13 +167,17 @@ F.views.game=()=>{
    }
    if(!['portfolio-story43','portfolio-character43'].includes(d?.type)||!/^\d{7}$/.test(d.id))return;
    const reading=d.type==='portfolio-story43';
-   if(reading){choices.set(d.id,Number(d.night)||1);selected=d.id;composing=false}
+   if(reading){choices.set(d.id,Number(d.night)||1);selected=d.id;composing=false;
+     if(F.params.has('night')&&String(d.night)!==F.params.get('night'))F.query({mode:'reader',person:d.id,night:d.night})
+   }
    card={id:d.id,name:String(d.name).slice(0,20),night:choices.get(d.id)||0};
    show()
  });
  document.addEventListener('motion-changed',()=>{for(const f of cache.values())post(f,{type:'sanfu-motion57',quiet:F.quiet()})});
  F.routes.game=()=>{
   const target=F.params.get('mode')||mode,id=F.params.get('person');
+  const night=Number(F.params.get('night'));
+  if(target==='reader'&&Number.isInteger(night)&&night>=1&&night<=7)return open('reader',{id:'0000018',night},true);
   if(!modes.includes(target))return open('index',null,true);
   if(target===mode&&cache.has(target)&&!id)return;
   open(target,/^\d{7}$/.test(id||'')&&['reader','cards'].includes(target)?{id}:null,true)
@@ -189,16 +203,27 @@ F.notes.class=['一堂同伴交往课',
  '学校心理　/　课程设计与教学'];
 F.actions.lessonPages=()=>F.zoom(images,0);
 F.views.class=()=>{
- const el=section('class',head('class','我把同伴交往课设计成一场接力。介绍自己的时候，还要准确说出前一位同学想让大家记住的事。',note('课程设计'))+
- '<div class="classroom"><div class="blackboard"><button class="slide-media" aria-label="放大课件"><img><i>'+icon('zoom')+'</i></button>'+
- '<div class="teaching">'+tabs(slide.map(s=>s[2]),'data-lesson',0,'试讲步骤')+
- '<span class="label">课堂试讲</span><h2></h2><p></p><div class="try-answer"></div></div></div></div>');
- const speak=$('.teaching',el),media=$('.slide-media img',el),reply=$('.try-answer',el);
+ const el=section('class',
+ '<header class="class-band"><div><span class="label">学校心理　/　同伴交往课</span><h1>友谊动物农场</h1></div>'+
+ '<p>介绍自己的时候，还要说出前一位同学想让大家记住的事。我把这段练习编成了一场接力。</p>'+note('课程设计')+'</header>'+
+ '<div class="classroom"><div class="blackboard"><div class="lesson-turn">'+
+ '<button class="lesson-wing earlier-lesson" data-lesson-turn="-1" aria-label="上一张课件"><img alt=""><small></small></button>'+
+ '<button class="slide-media" aria-label="放大课件"><img><i>'+icon('zoom')+'</i></button>'+
+ '<button class="lesson-wing next-lesson" data-lesson-turn="1" aria-label="下一张课件"><img alt=""><small></small></button></div>'+
+ '<div class="teaching"><div class="questioning"><span class="label">课堂试讲</span><h2></h2><p></p></div><div class="try-answer"></div>'+
+ tabs(slide.map(s=>s[2]),'data-lesson',0,'试讲步骤')+'</div></div></div>'); const speak=$('.teaching',el),media=$('.slide-media img',el),reply=$('.try-answer',el);
  let at=0,animal='兔子';
  const doBtn=(text,n)=>'<button data-choice-step="'+n+'" class="line-link">'+text+icon('arrow')+'</button>';
  function show(i){
   at=i;mark($$('[data-lesson]',el),i);
-  media.src=images[i][0];media.alt=images[i][1];
+   $$('.lesson-wing',el).forEach((b,j)=>{
+     const next=(i+(j?1:-1)+3)%3;
+     $('img',b).src=images[next][0];$('small',b).textContent=slide[next][2];b.setAttribute('aria-label','切到'+slide[next][2]);
+     b.onclick=()=>{show(next);F.query({part:next})}
+   });
+   speak.dataset.part=i;
+   $('.questioning .label',speak).textContent=slide[i][2]+'　/　0'+(i+1);
+   media.src=images[i][0];media.alt=images[i][1];
   $('h2',speak).textContent=slide[i][3];$('p',speak).textContent=slide[i][4];
   if(i===0)reply.innerHTML=doBtn('做兔子',1)+doBtn('做小松鼠',1);
   if(i===1)reply.innerHTML='<blockquote>'+(animal==='兔子'?'“我是活泼开朗的兔子。”':'“我是活泼开朗的兔子后面的、喜欢画画的小松鼠。”')+'</blockquote>'+doBtn('下一步，友谊黄牌',2);
@@ -211,9 +236,9 @@ F.views.class=()=>{
   animate(media,[{opacity:.4,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:510});
   animate(reply,[{opacity:.1,translate:'0 9px'},{opacity:1,translate:'0 0'}])
  }
- $$('[data-lesson]',el).forEach((b,i)=>b.onclick=()=>show(i));
+ $$('[data-lesson]',el).forEach((b,i)=>b.onclick=()=>{show(i);F.query({part:i})});
  $('.slide-media',el).onclick=()=>F.zoom(images,at);
- F.enter.class=()=>show(at);return el
+ F.routes.class=()=>{const n=+F.params.get('part');if(F.params.has('part')&&[0,1,2].includes(n))show(n)};show(at);return el
 };
 const clippings=[
  ['image34.webp','诗歌微电影大赛'],['image33.webp','我想听你说，我不念的'],['image32.webp','心动 Be with you']
@@ -225,24 +250,46 @@ F.notes.activities=['校园和区青少年成长中心',
  '心理实践　/　活动组织'];
 F.actions.campus=()=>F.zoom(clippings);
 F.views.activities=()=>{
- const el=section('activities',head('activities','在大学组织心理主题活动，读研后到夷陵区青少年成长中心，参与教师培训和绘本工作坊筹备。',note('工作范围'))+
- '<div class="campus-view"><div class="notices">'+clippings.map(([src,t],i)=>'<button aria-label="放大校园推送 · '+t+'"><img src="'+src+'" alt="'+t+'"></button>').join('')+'</div>'+
- '<div class="field-notes"><span class="eyebrow">南京师范大学　/　校园心理气象站</span><h2>从活动策划到校园推送</h2><p>户外拓展、心理知识密室逃脱都要先把流程排好。我参与方案设计和现场分工，结束后收集反馈、撰写通讯稿。</p><button data-action="campus" class="line-link">翻阅三篇活动推送'+icon('zoom')+'</button>'+
- '<div class="workshop"><span class="eyebrow">夷陵区青少年成长中心　/　中心助理</span><h2>教师培训与绘本工作坊</h2><p>对接学校，协助全市心理教师专项培训和“童心童绘”工作坊筹备。我也担任过中小学心理漫画大赛评委。</p></div></div></div>');
- $$('.notices button',el).forEach((b,i)=>b.onclick=()=>F.zoom(clippings,i));
- F.enter.activities=()=>$$('.notices button',el).forEach((b,i)=>animate(b,[{opacity:.1,transform:'rotate(1deg) translate(0,15%)'},{}],{duration:800,delay:95+i*116,fill:'backwards'}));
- return el
+ const el=section('activities','<header class="campus-cap"><h1>校园活动与培训</h1>'+note('工作范围')+'</header>'+
+ '<div class="campus-view"><div class="field-notes"><span class="eyebrow">南京师范大学　/　校心理气象站</span><h2>从活动策划到校园推送</h2>'+
+ '<p>户外拓展、心理知识密室逃脱，得先把活动流程排出来。我参与方案设计和现场分工，结束后收集反馈、撰写通讯稿。</p>'+
+ '<button data-action="campus" class="line-link">翻阅三篇推送'+icon('zoom')+'</button></div>'+
+ '<div class="bulletins"><div class="notices">'+clippings.map(([src,t],i)=>'<button data-issue="'+i+'" aria-label="校园推送 · '+t+'"><img src="'+src+'" draggable="false" alt="'+t+'"></button>').join('')+'</div>'+
+ '<nav class="notice-notes">'+clippings.map(([src,t],i)=>'<button class="plain" data-bulletin="'+i+'"><i>'+F.pad(i+1)+'</i>'+t+'</button>').join('')+'</nav></div>'+
+ '<div class="field-notes workshop"><span class="eyebrow">夷陵区青少年成长中心　/　中心助理</span><h2>教师培训与绘本工作坊</h2><p>对接学校，协助全市心理教师培训和“童心童绘”工作坊筹备，担任中小学心理漫画大赛评委。</p></div></div>');
+ const stack=$$('.notices button',el),issued=$$('[data-bulletin]',el);
+ let k=-1;
+ const render=(i,user)=>{
+   if(k===i){if(user)F.zoom(clippings,i);return}
+   k=i;
+   stack.forEach((b,j)=>{
+    b.dataset.face=(j-i+3)%3;
+    b.setAttribute('aria-pressed',j===i);issued[j].setAttribute('aria-pressed',j===i);
+    b.setAttribute('aria-label',(j===i?'放大':'选取')+clippings[j][1])
+   });
+   if(user)F.query({issue:i+1})
+ };
+ stack.forEach((b,j)=>{
+   b.onclick=issued[j].onclick=()=>render(j,true);
+   b.onpointermove=e=>{
+     if(j!==k||e.pointerType!=='mouse'||F.quiet())return;
+     const rect=b.getBoundingClientRect();
+     b.style.setProperty('--read-to',Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*120-10))+'%')
+   };
+   b.onpointerleave=()=>b.style.removeProperty('--read-to');
+ });
+ F.routes.activities=()=>{const i=Number(F.params.get('issue'))-1;render([0,1,2].includes(i)?i:Math.max(0,k),false)};
+ render(0,false);return el
 };
 F.notes.emotion=['情绪模型训练与人工评测',
  '<section><h3>语料撰写与标注</h3><p>我参与语料清洗、筛选和词库优化，独立撰写并标注 600 余条情绪文案。标注时要结合表达者的处境，留意一句话里同时出现的几种感受。</p></section>'+
  '<section><h3>人工评测</h3><p>逐条查看模型回复，记录误判情绪、忽略上下文、套用刻板印象等问题。我也参与过 AI 蒸馏难点题的编写。页面里的对话是为演示评测方法另写的例子。</p></section>',
  '腾讯云雀　/　2026.05 — 2026.08'];
 F.views.emotion=()=>{
- const el=section('emotion',head('emotion','在腾讯云雀，我独立撰写并标注 600 余条情绪文案，人工评测模型回复，记录情绪误读和刻板印象。',note('评测工作'))+
- '<div class="proofreading"><span class="eyebrow">评测方法演示　/　另拟例句</span><blockquote>“他们<em>终于同意</em>我去外地了。<br>可一看见我妈在帮我收行李，<br>我<em>又不想走了</em>。”</blockquote>'+
+ const el=section('emotion','<div class="review-copy"><div><span class="label">腾讯云雀　/　情绪模型评测</span><h1>情绪语料与模型评测</h1></div><p>我独立撰写并标注 <strong>600 余条</strong>情绪文案，逐条评测模型回复，记录情绪误读和刻板印象。</p>'+note('评测工作')+'</div>'+
+ '<div class="proofreading"><span class="eyebrow">评测方法演示　/　另拟例句</span><blockquote>“他们<em>终于同意</em>我去外地了。<br>可一看见我妈在帮我收行李，<wbr><span class="keep">我<em>又不想走了</em>。”</span></blockquote>'+
  '<div class="response-select">'+tabs(['回复一','回复二'],'data-response',0,'比较两种回复')+
- '<p class="reply-words"></p><p class="reply-mark"></p></div></div>');
- const replies=[
+ '<div class="exchange" aria-live="polite"><p class="reply-words"></p><p class="reply-mark"></p></div></div></div>'); const replies=[
  ['“既然家人已经同意，接下来就好好准备吧！”','只读到了家人“同意”，漏掉了看到母亲收行李时的犹豫。直接给出发建议，答偏了。'],
  ['“原本盼着能走，真要收拾行李了，却又舍不得了。”','“终于”和“又”都很重要。前面盼着离开，后面有了不舍，两种感受可以同时存在。']
  ];
@@ -250,9 +297,16 @@ F.views.emotion=()=>{
   mark($$('[data-response]',el),i);
   $('.reply-words',el).textContent=replies[i][0];$('.reply-mark',el).textContent=replies[i][1];
   $('.proofreading',el).dataset.response=i;
+  $$('.proofreading em',el).forEach((e,n)=>e.setAttribute('aria-pressed',String(n===i)));
   animate($('.reply-words',el),[{opacity:.1,translate:'0 8px'},{opacity:1,translate:'0 0'}])
  }
- $$('[data-response]',el).forEach((b,i)=>b.onclick=()=>show(i));
+ const choose=i=>{show(i);F.query({response:i+1})};
+ $$('[data-response]',el).forEach((b,i)=>b.onclick=()=>choose(i));
+ $$('.proofreading em',el).forEach((b,i)=>{
+   b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','看看回复怎样处理「'+b.textContent+'」');
+   b.onclick=()=>choose(i);b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click()}}
+ });
+ F.routes.emotion=()=>{if(F.params.has('response'))show(F.params.get('response')==='2'?1:0)};
  show(0);return el
 };
 })();
@@ -261,7 +315,7 @@ F.views.emotion=()=>{
 'use strict';
 const F=window.Folio,{$,$$,icon,section,link,animate,esc}=F;
 const cv=[
- ['2026','TTC　市场内容与项目协作','整理 AI 人才求职资料，跟进图鉴前两章图表、公众号选题和发布。剪辑路演视频，制作新书宣传物料。',[['图鉴','report'],['推送','editorial'],['路演','video'],['新书','book']]],
+ ['2026','TTC　市场内容与项目协作','参与 AI 人才图鉴的数据整理和图表制作，跟进白皮书发布与衍生选题。设计节日、企业文化和新书宣传物料，剪辑路演视频。',[['图鉴','report'],['推送','editorial'],['海报','posters'],['企业文化','culture'],['新书','book'],['路演','video']]],
  ['2026.05 — 08','腾讯云雀　情绪模型训练员','撰写和标注 600 余条情绪语料，评测模型对情绪的理解。',[['评测方法','emotion']]],
  ['2025.09 — 2026.02','夷陵区青少年成长中心　中心助理','对接学校，协助筹备心理教师专项培训和绘本工作坊。',[['活动组织','activities']]],
  ['2025.09 — 2026.02','宜昌市东湖初中','与苏州实习同属学校心理工作，承担了课程教学、个体辅导和团体活动。',[['课堂试讲','class']]],
