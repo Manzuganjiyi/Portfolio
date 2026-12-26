@@ -1,1 +1,23 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>视频与内容 · 任颢天</title><style>body{background:#062944;color:#e2e9e9;font:16px sans-serif;padding:40px}a{color:inherit}</style></head><body id="film"><p>正在打开视频作品。</p><a href="index.html#project/bili">查看完整账号作品</a><script>location.replace('index.html#project/'+(location.hash==='#film'?'film':'bili'));</script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任颢天 · 作品与经历</title>
+<meta name="theme-color" content="#062944">
+<link rel="icon" href="./folio/mark.svg" type="image/svg+xml">
+<style>body{background:#062944;color:#e2e9e9;display:grid;place-items:center;height:94vh;font-family:sans-serif}a{color:inherit}</style>
+<script>
+const active=location.hash.slice(1),params=new URLSearchParams(location.search);
+const cases=['report','editorial','video','book','product','game','bili','mv','film','class','activities','emotion','music'];
+const keys={top:'home',experience:'about','experience17':'about',directory:'index','selected-work52':'index',practice:'project/class',ttc:'project/report',film:'project/film','best-to-you':'project/mv?film=best','self-control':'project/mv?film=self','self':'project/mv?film=self', 'ttc-editorial':'project/editorial','ttc-video':'project/video','ttc-book':'project/book','ttc-report':'project/report'};
+const fromQuery=params.get('work')||params.get('project')||params.get('case');
+let hash='#project/bili';
+if(cases.includes(fromQuery))hash='#project/'+fromQuery;
+if(cases.includes(active))hash='#project/'+active;
+if(Object.hasOwn(keys,active))hash='#'+keys[active];
+if(active.startsWith('project/')&&cases.includes(active.slice(8).split('?')[0]))hash='#'+active;
+if(['home','index','contact','about'].includes(active))hash='#'+active;
+if(params.get('clip')&&/^BV[A-Za-z0-9]{10}$/.test(params.get('clip')))hash='#project/bili?clip='+params.get('clip');
+if(params.get('film')==='self')hash='#project/mv?film=self';
+location.replace('./index.html'+hash)
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=./index.html#project/bili"></noscript>
+</head><body><a href="index.html#project/bili">打开任颢天的作品集</a></body></html>

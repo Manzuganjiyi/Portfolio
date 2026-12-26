@@ -1,0 +1,35 @@
+html,body{overscroll-behavior:contain}
+.overflow-y-auto{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#978c7f60 transparent}
+.page-authors .line-clamp-2{-webkit-line-clamp:unset;display:block;font-size:14px;line-height:1.58;color:#625c54}
+.page-authors{height:auto;min-height:100%;justify-content:flex-start}
+.writers-column{width:clamp(335px,34vw,545px)}
+.writers-drawer{height:clamp(265px,58vh,505px)!important;max-height:76vh!important}
+.show-writers .writers-drawer{height:clamp(310px,70vh,565px)!important}
+.show-writers .writers-column{background:#fff4}
+.editor-scroll-area{padding-top:26px!important}
+@media(min-width:768px){.show-writers button.fixed.z-50.w-16{top:auto!important;bottom:calc(70vh + 6px)!important;width:46px;height:46px}}
+@media(max-width:767px){
+ .phone-panel{height:67vh!important;max-height:95vh!important}
+ .show-writers .phone-panel{height:89vh!important}
+ .phone-panel .page-authors{min-height:auto}
+ .editor-scroll-area{padding-block:16px!important}
+ .page-authors .line-clamp-2{font-size:14px}
+}
+@media(max-width:440px){.show-writers .phone-panel .overflow-y-auto{padding-inline:10px}.show-writers .page-authors{padding:8px 12px}}
+html.still *,html.still *:before,html.still *:after{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+/* Keep the two original sheets edge to edge when the author panel is open. */
+@media(min-width:768px){
+ body:has(.writers-drawer) [style*="max-width: 38vw"]{bottom:calc(58vh + 12px)!important;overflow:hidden}
+ body.show-writers:has(.writers-drawer) [style*="max-width: 38vw"]{bottom:calc(70vh + 12px)!important}
+ .writers-drawer{height:58vh!important}
+ .show-writers .writers-drawer{height:70vh!important}
+ .show-writers .writers-column{width:clamp(322px,35vw,495px)}
+ .show-writers .editor-scroll-area{padding-top:12px!important}
+}
+@media(min-width:768px) and (max-width:1000px){.writers-drawer .flex-shrink-0:first-child{width:185px;padding:7px}.show-writers .writers-column{width:300px;padding:8px}.page-authors{padding:9px}}
+.fixed:has(>div>img[alt="点评分享"]){padding:8px}
+div:has(>img[alt="点评分享"]){padding:10px;max-height:calc(100dvh - 20px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;width:fit-content}
+img[alt="点评分享"]{max-height:calc(100dvh - 126px);width:100%;object-fit:contain;cursor:zoom-in}
+div:has(>img[alt="点评分享"])>div:last-child{position:sticky;bottom:0;background:#fff}
+img[alt="点评分享"].share-zoom{max-height:none;cursor:zoom-out}
+@media(max-height:465px){.editor-scroll-area{padding-top:10px!important}.pt-12{padding-top:40px!important}}

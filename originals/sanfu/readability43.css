@@ -1,5 +1,5 @@
 /* Local display font and readable viewport. Original game's colors unchanged. */
-@font-face{font-family:Story43;src:url('../../assets/editorial-serif43.woff2') format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:Story43;src:url('../../folio/song.woff2') format('woff2');font-weight:200 900;font-display:swap}
 body{font-family:Story43,'Songti SC',serif;font-size:16px}
 html,.detail,#screen-ritual{scrollbar-width:thin;scrollbar-color:var(--dim,var(--muted)) transparent;color-scheme:dark}
 body:has(.detail.open){overflow:hidden}
@@ -21,3 +21,43 @@ body:has(#stage-read[style*="block"]) .wrap>:is(h1,.sub,.banner){display:none}
 @media(max-width:650px){.wrap{padding:24px 18px 36px}#stage-read[style*="block"]{display:block!important}#nights{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px 0 12px}.night{padding:10px 6px;display:block;line-height:1.45}.night .t{font-size:12px}.night .s{display:block;font-size:11px;margin-top:6px}.letter{padding:20px 18px;font-size:17px}.detail{padding:18px 18px 45px!important}.detail .sub{font-size:14px}.day .tx{font-size:16px;line-height:1.9}}
 @media(prefers-reduced-motion:reduce){.detail{transition:none}}
 @media(max-width:650px){#nights{position:sticky;top:0;z-index:3;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--bg);padding:8px 0;margin-top:15px}.night{padding:9px 4px;text-align:center}.night:before{content:attr(data-night43);font-size:16px}.night .t,.night .s{display:none}#letter-host{scroll-margin-top:62px}.letter{margin-top:8px}}
+/* Embedded display. The reader and the open character card each use one scrolling surface. */
+html{overscroll-behavior:contain}
+body{--dim:#a8a094;--faint:#958b81}
+#letterNote{width:min(660px,92vw);max-height:91vh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,38px);font-size:16px}
+#letterNote .note-continue,#letterNote .note-exit{min-height:40px}
+#mailbox svg{width:min(330px,74vw,60vh)}
+#letterEnv svg{width:min(390px,78vw,66vh)}
+.hint{font-size:clamp(14px,2.4vw,18px);letter-spacing:2px}
+#screen-ritual{padding:clamp(8px,3vh,22px) 10px 12px}
+.ritual-wrap{margin:auto}
+.wish-row{margin-bottom:9px}.wish-row label{font-size:15px;letter-spacing:1px}
+.talismans{gap:clamp(12px,3.3vw,30px);flex-wrap:nowrap;margin:5px 0 10px}
+.talisman{height:auto;width:min(25vw,23vh,148px);aspect-ratio:150/230}
+.talisman .glyphs{width:70%;height:80%}
+#finishRitual{margin-top:7px;z-index:2;font-size:16px}
+.ritual-hint{margin:0 0 6px}
+#darken{pointer-events:none}
+:focus-visible{outline:1px solid #d5b88e;outline-offset:3px}
+body:has(.detail.open) .detail{overscroll-behavior:contain}
+.detail .close{position:sticky;min-width:44px;min-height:40px}
+.detail a[onclick]{cursor:pointer}
+.layout>.side{position:sticky;align-self:flex-start;top:0;max-height:none;overflow:visible}
+.c .nm,.c .n{font-size:18px}
+.c .dm{font-size:14px}
+#stage-read .letter{margin-top:15px}
+@media(max-width:650px){
+ .layout>.side{position:static}
+ .top{position:static;padding:12px}.top h1{font-size:18px}
+ .top .stats{font-size:13px}
+ .layout .side{padding:4px 12px 9px}
+ .side h3{font-size:13px;margin:8px 0 4px}.layout .main{padding:12px 11px 38px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .c .dm{font-size:13px}
+ .detail{padding:12px 17px 35px}
+ .wrap{padding:16px 14px 28px}
+ .letter{font-size:16px;line-height:1.86;padding:15px}
+ .instructions p,.instructions li{font-size:15px;letter-spacing:.025em}
+ #letterNote{padding:21px 18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
