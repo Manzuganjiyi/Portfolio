@@ -871,3 +871,23 @@
  .news-object .pull-proof svg{grid-area:1/2/3/3}
  .news-object{margin-bottom:6vh}
 }
+
+/* A stamp continues the selected night until the local reader paints. */
+.real-app .arrival-art{
+ position:absolute;inset:0;z-index:1;background:var(--paper);pointer-events:none;
+ display:flex;flex-flow:column;justify-content:center;align-items:center;
+ gap:clamp(12px,2.1vh,22px);opacity:0;visibility:hidden;
+ transition:opacity .25s var(--smooth),visibility 0s .26s;
+ font:450 clamp(21px,2.05vw,39px)/1.7 var(--type-display);text-align:center
+}
+.real-app[data-busy] .arrival-art{opacity:1;visibility:visible;transition:none}
+.real-app[data-busy] .demo-frame{opacity:0;pointer-events:none}
+.real-app[data-busy=true]:after{z-index:2}
+.arrival-art svg{color:var(--rust);width:min(23%,19vh,155px);height:auto}
+.arrival-art svg + span{letter-spacing:.21em;padding-left:.21em}
+.arrival-art span{max-width:84%;text-wrap:balance}
+.arrival-art span:after{content:"";height:1px;display:block;background:var(--green);margin:.48em auto 0}
+.real-app[data-busy] .arrival-art span:after{animation:mark-ink 1.6s var(--smooth) both;transform-origin:left}
+@keyframes mark-ink{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.still .real-app .arrival-art,.still .real-app .arrival-art span:after{transition:none;animation:none}
+@media(prefers-reduced-motion:reduce){.real-app .arrival-art,.real-app[data-busy] .arrival-art span:after{transition:none;animation:none}}

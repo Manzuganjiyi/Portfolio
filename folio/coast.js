@@ -84,10 +84,11 @@ const joinsName={
  class:'从课堂到校园',activities:'情绪语料与模型评测',emotion:'笔搭子 · 原句批注',product:'三符契 · 逐利贾的七夜来信',game:'潮信 · Tidings',music:'联系任颢天'
 };
 const emblems=['M20 63 42 17 64 63ZM23 48h38','M30 13a24 24 0 1 0 25 39A27 27 0 0 1 30 13Z','M42 10l7 21L70 38 49 45 42 66 35 45 14 38 35 31Z','M42 7 67 37 42 68 17 37ZM42 24l10 13-10 14-10-14Z','M16 36c10-18 42-18 52 0-10 19-42 19-52 0ZM42 28a8 8 0 1 0 .1 0','M13 44c8-9 17-9 26 0s19 9 30 0M13 32c8-9 17-9 26 0s19 9 30 0','M28 52a19 19 0 1 0 28-26 19 19 0 1 0-28 26ZM42 8v60M12 37h60'];
+F.nightMark=day=>'<svg viewBox="0 0 84 76" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="'+emblems[day-1]+'"/></svg>';
 function markup(d){
  if(d.finding)return '<span class="stat-plate"><i>图 4.2　/　提及率</i><b>'+d.finding.p.toFixed(1)+'<em>%</em></b><span>'+esc(d.finding.label)+'</span></span>';
  if(d.mail)return '<span class="mailing"><i></i><b></b></span>';
- if(d.day)return '<span class="folded-leaf"><svg viewBox="0 0 84 76" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="'+emblems[d.day-1]+'"/></svg><b>'+d.cap+'</b></span>';
+ if(d.day)return '<span class="folded-leaf">'+F.nightMark(d.day)+'<b>'+d.cap+'</b></span>';
  if(d.str)return '<strong>'+d.str+'</strong>';
  if(d.file)return '<span class="negative" style="background-image:url('+d.img+');background-size:cover;background-position:center"></span>';
  return '<img draggable="false" referrerpolicy="no-referrer" decoding="async" src="'+esc(F.leaf(d.img))+'" alt="">'

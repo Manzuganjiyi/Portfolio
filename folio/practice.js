@@ -38,15 +38,30 @@ function playSpace(id,explain,title,labels,index,help){
  F.leave[id]=()=>enlarge(false);
  return el
 }
+// Keep the chosen mark while the original app starts. A hidden iframe
+// finishing a previous request must never clear the foreground sheet.
+function incoming(body,label,night){
+ let sheet=$('.arrival-art',body);
+ if(!sheet){sheet=dom('div','arrival-art');sheet.setAttribute('aria-hidden','true');body.append(sheet)}
+ sheet.innerHTML=(night?F.nightMark(night):'')+'<span>'+esc(label)+'</span>';
+ body.dataset.busy='true';body.setAttribute('aria-busy','true')
+}
+function received(body){
+ delete body.dataset.busy;body.removeAttribute('aria-busy')
+}
 const demoFrame=(label,src,body,onReady)=>{
  const f=document.createElement('iframe');
  f.title=label;f.src=src;f.className='demo-frame';
  f.addEventListener('load',()=>{
-   if(!f.hidden)delete body.dataset.busy;
+   if(!f.isConnected)return;
    F.insideFrame?.(f);onReady(f);
-   if(!f.hidden)animate(f,[{opacity:.15},{opacity:1}],{duration:290})
+   // The selected letter is posted to the app on load, before it paints.
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(f.hidden||!f.isConnected)return;
+     received(body)
+   }))
  });
- body.dataset.busy='true';body.append(f);return f
+ body.append(f);return f
 };
 const manualLink=(name,id,mode,tag='')=>'<a class="line-link" href="#project/'+id+'?mode='+mode+tag+'">'+name+icon('arrow')+'</a>';
 F.notes.product=['写完以后，读一遍自己的文章',
@@ -74,6 +89,7 @@ F.views.product=()=>{
  };
  function reset(){
    ready=false;requested=false;body.replaceChildren();show('read');
+   incoming(body,'盼望着，盼望着，东风来了，春天的脚步近了。');
    frame=demoFrame('笔搭子 · 编辑器和解读', 'originals/bidazi/index.html?v=58',body,()=>{
      ready=true;emit('motion');if(requested||view!=='read')emit(view)
    })
@@ -130,7 +146,10 @@ F.views.game=()=>{
    if(k==='reader'&&!request&&(!cache.has(k)||selected!==card.id&&!composing))request={id:card.id};
    if(request&&k==='reader'){composing=!!request.compose;selected=request.id||null}
    if(k==='cards'&&!request&&mode==='reader'&&!composing)request={id:card.id};
+   const day=request?.night;
+   if(day)card={id:request.id,name:request.id==='0000018'?'逐利贾':request.id===card.id?card.name:'七夜来信',night:day};
    mode=k;mark(buttons,modes.indexOf(k));show();
+   if(!ready.has(cache.get(k)))incoming(body,day?'第'+'一二三四五六七'[day-1]+'夜':steps[modes.indexOf(k)],day);
    if(!fromURL){
     const params={mode:k};if(request?.id)params.person=request.id;F.query(params)
    }
@@ -144,8 +163,7 @@ F.views.game=()=>{
     cache.set(k,frame)
    }else{
     const f=cache.get(k);
-    if(ready.has(f)){delete body.dataset.busy;run(k);animate(f,[{opacity:.1,translate:'0 8px'},{opacity:1,translate:'0 0'}])}
-    else body.dataset.busy='true'
+    if(ready.has(f)){received(body);run(k);animate(f,[{opacity:.1,translate:'0 8px'},{opacity:1,translate:'0 0'}])}
    }
  }
  $('.demo-reset',el).onclick=()=>{
@@ -168,7 +186,7 @@ F.views.game=()=>{
    if(!['portfolio-story43','portfolio-character43'].includes(d?.type)||!/^\d{7}$/.test(d.id))return;
    const reading=d.type==='portfolio-story43';
    if(reading){choices.set(d.id,Number(d.night)||1);selected=d.id;composing=false;
-     if(F.params.has('night')&&String(d.night)!==F.params.get('night'))F.query({mode:'reader',person:d.id,night:d.night})
+     if((F.params.get('person')===d.id||F.params.has('night'))&&String(d.night)!==F.params.get('night'))F.query({mode:'reader',person:d.id,night:d.night})
    }
    card={id:d.id,name:String(d.name).slice(0,20),night:choices.get(d.id)||0};
    show()
@@ -177,7 +195,7 @@ F.views.game=()=>{
  F.routes.game=()=>{
   const target=F.params.get('mode')||mode,id=F.params.get('person');
   const night=Number(F.params.get('night'));
-  if(target==='reader'&&Number.isInteger(night)&&night>=1&&night<=7)return open('reader',{id:'0000018',night},true);
+  if(target==='reader'&&Number.isInteger(night)&&night>=1&&night<=7)return open('reader',{id:/^\d{7}$/.test(id||'')?id:'0000018',night},true);
   if(!modes.includes(target))return open('index',null,true);
   if(target===mode&&cache.has(target)&&!id)return;
   open(target,/^\d{7}$/.test(id||'')&&['reader','cards'].includes(target)?{id}:null,true)
