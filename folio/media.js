@@ -75,7 +75,8 @@ const sound=(v,mute)=>{v.muted=mute};
 function make(id){
  const f=films[id],cuts=f.cuts;
  const frameIndices={video:[0,5,15,26,34,49],mv:[2,14,25,37,46],film:[4,22,32,55]}[id];
- const sprite=(index)=>'background-image:url("folio/'+f.file+'-timeline.jpg");background-position:'+((index%8)*100/7)+'% '+(Math.floor(index/8)*100/8)+'%';
+ const tiles='url("folio/'+f.file+'-timeline.jpg"),url("'+F.quickSheet(id)+'")';
+ const sprite=(index)=>'background-image:'+tiles+';background-position:'+((index%8)*100/7)+'% '+(Math.floor(index/8)*100/8)+'%';
  const el=section(id,head(id,f.intro,note(id==='mv'?'Self Control 分镜':id==='film'?'脚本设计':'剪辑手记'))+
  '<div class="cinema" data-interactive><div class="reel-title"><span class="eyebrow">'+(id==='mv'?'粉笔城市　/　Best to You':id==='film'?'心理科普　/　05:22':'现场剪辑　/　00:52')+'</span><nav class="chapters horizontal" aria-label="片段定位">'+cuts.map(([n,k],i)=>'<button data-cut="'+i+'" aria-pressed="false"><time>'+time(n)+'</time><span>'+k+'</span></button>').join('')+'</nav></div>'+
  '<div class="screen-box"><div class="moving-picture">'+
@@ -215,11 +216,11 @@ function make(id){
  v.addEventListener('playing',clearStill);v.addEventListener('error',clearStill);
  function jump(s){
   const n=Math.min(Math.max(0,s),v.duration||f.length);
-  const src=F.frameFor?.(id,n);
   clearStill();
-  if(src&&v.paused&&(v.readyState<2||v.seeking||Math.abs(v.currentTime-n)>.12)){
-    frozen=new Image();frozen.src=src;frozen.alt='';frozen.dataset.time=n;
-    frozen.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
+  if(F.drawStill&&v.paused&&(v.readyState<2||v.seeking||Math.abs(v.currentTime-n)>.12)){
+    frozen=F.dom('span','frame-rest');frozen.setAttribute('aria-hidden','true');frozen.dataset.time=n;
+    frozen.style.cssText='position:absolute;inset:0;pointer-events:none';
+    F.drawStill(frozen,id,n);
     v.after(frozen)
   }
   v.currentTime=n;present(n);box.classList.add('has-position');revealFrame()
@@ -273,7 +274,7 @@ function make(id){
   const i=Math.min(Math.floor((f.length-.01)/f.gap),Math.floor(t/f.gap));
   preview.style.left='clamp(0px,calc('+x*100+'% - var(--preview) / 2),100% - var(--preview))';
   if(i!==hover){
-   const px=$('span',preview);px.style.backgroundImage='url("folio/'+f.file+'-timeline.jpg")';
+   const px=$('span',preview);px.style.backgroundImage=tiles;
    px.style.backgroundPosition=(i%8)*100/7+'% '+Math.floor(i/8)*100/8+'%';hover=i
   }
   $('time',preview).textContent=time(t)
