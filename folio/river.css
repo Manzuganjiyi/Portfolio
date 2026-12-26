@@ -813,23 +813,7 @@
 
 
 
-/* A held edge pauses the binding at an interactive spread. */
-.binding .step{position:relative;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.binding .step[data-hold]:before{content:"";position:absolute;height:2px;background:var(--rust);bottom:0;left:0;width:100%;transform:scaleX(0);transform-origin:0 50%}
-.binding .next[data-hold]:before{transform-origin:100% 50%}
-.binding .step.holding:before{transform:scaleX(1);transition:transform .35s linear}
-.browse-signal.held{opacity:1}
-.binding .step[data-hold]:after{position:absolute;display:block;content:attr(data-hold);font:420 13px/1.4 var(--type-body);color:var(--muted);transition:opacity .3s,translate .42s var(--smooth);opacity:0;pointer-events:none;top:calc(50% + 10px);translate:0 4px}
-.binding .step[data-hold] span,.binding .step[data-hold] .icon{transition:translate .32s var(--smooth),transform .4s var(--smooth)}
-.binding .next[data-hold]:after{right:0}.binding .prev[data-hold]:after{left:0}
-@media(min-height:690px) and (hover:hover){
- .binding .step[data-hold]:is(:hover,:focus-visible):after{opacity:1;translate:0 -1px}
- .binding .step[data-hold]:is(:hover,:focus-visible) :is(span,.icon){translate:0 -9px}
-}
-@media (hover:none) and (min-height:745px){
- .binding .next[data-hold]:after{opacity:1;translate:0 0;font-size:12px;top:calc(50% + 3px)}
- .binding .next[data-hold] :is(span,.icon){translate:0 -8px}
-}
+/* The edges advance directly. The pieces themselves are on the main path. */
 .binding.spread-open .step .icon{color:var(--rust)}
 #stage .imprint:focus-visible{outline:2px solid var(--rust);outline-offset:7px;z-index:128!important}
 
@@ -873,6 +857,89 @@
 }
 
 /* A stamp continues the selected night until the local reader paints. */
+/* The two edges of a work share one line of text. Its type, weight, and
+   ruled margin follow the same rhythm as the chart and player subtitles. */
+.binding .step{position:relative;user-select:none;touch-action:manipulation}
+.drift-context{display:none}
+@media(min-width:985px){
+ .drift-context{position:absolute;pointer-events:none;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:clamp(12px,1.25vw,22px);opacity:0;color:var(--dim);font:435 var(--small)/1.55 var(--type-body);transition:opacity .24s var(--smooth)}
+ .open-water .drift-context{opacity:1}
+ .drift-context span:last-child{color:var(--ink)}
+ .drift-context svg{width:clamp(47px,4vw,81px);overflow:visible}
+ .drift-context path{stroke:var(--green);fill:none}.drift-context circle{fill:var(--rust)}
+}
+#stage .imprints{overflow:hidden}
+#stage .imprints .imprint small{color:var(--dim);font-size:clamp(14px,min(1.14vw,1.96vh),20px);line-height:1.5;top:calc(100% + min(11px,1.22vh));z-index:2}
+#stage .imprints .imprint:is([data-main],:focus-visible):not(.ink-word) small{color:var(--ink)}
+#stage .imprints .imprint:is(.stat-piece,.letter-shape) small,
+#stage .imprints[data-cross=report]:not([data-transfer]) .imprint small{display:none}
+#stage .imprints .imprint.ink-word small{top:calc(50% + min(4.1vw,6.75vh))}
+#stage .imprint .negative{box-shadow:var(--depth-shadow)}
+#stage .imprints[data-cross=bili] .negative{position:absolute;left:50%;top:0;min-width:100%;width:auto;height:100%;aspect-ratio:16/9;transform:translateX(-50%);background-size:cover}
+#stage .imprints[data-cross=bili] .imprint small{display:block;top:auto;bottom:0;color:var(--ink);font:500 15px/2 var(--number);letter-spacing:.035em;background:color-mix(in srgb,var(--base) 74%,transparent)}
+#stage .imprints[data-cross=bili] .imprint:not(.frame-art) small{font:450 14px/2.2 var(--type-body);letter-spacing:0}
+#stage .imprints .imprint>img,#stage .imprints .imprint>strong,#stage .imprints .imprint>span{scale:1;translate:0}
+#stage .imprints:not(.portrait) .imprint.ink-word strong{font-size:clamp(22px,min(3.88vw,7.6vh),82px)}
+#stage .imprints .imprint.ink-word strong{display:block;min-width:0;white-space:nowrap}
+#stage .imprints[data-cross=report] .imprint:not(.stat-piece) img{object-fit:contain;object-position:50% 50%}
+#stage .imprints[data-cross=report] .imprint:nth-child(4) img,#stage .imprints[data-cross=report][data-transfer] .imprint:first-child img{object-fit:cover;object-position:top}
+#stage .imprints .imprint.letter-shape{overflow:visible}
+#stage .imprints .imprint.letter-shape[data-main] .folded-leaf{box-shadow:0 22px 31px -16px var(--shadow)}
+#stage .imprints .imprint.letter-shape[data-main] .folded-leaf:before{border:1.5px solid var(--base)}
+#stage .imprints .imprint.letter-shape[data-main] svg{stroke-width:1.65}
+#stage .imprints .imprint:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+#stage .imprints .margin-note{
+ position:absolute;bottom:0;left:var(--inset);right:var(--inset);
+ min-height:clamp(91px,calc(19% - 1px),171px);display:grid;
+ grid-template-columns:minmax(0,.92fr) minmax(0,1.02fr) max-content;
+ column-gap:clamp(22px,3.7vw,84px);align-items:center;
+ border-top:1px solid var(--line);user-select:text;z-index:150;pointer-events:none;
+}
+.margin-note:before{
+ content:'';width:clamp(20px,2.66vw,76px);height:1px;background:var(--rust);position:absolute;
+ top:-1px;left:calc((100% - 2.66vw)*var(--ink-pin,.5));
+}
+.margin-note .piece-caption{display:flex;align-items:center;gap:clamp(15px,1.5vw,35px)}
+.margin-note .stamp{font:italic 410 clamp(18px,min(2.08vw,3.68vh),48px)/1.23 var(--number);color:var(--rust);white-space:nowrap;letter-spacing:-.033em}
+.margin-note strong{min-width:0;font:482 clamp(21px,min(2.54vw,4.31vh),59px)/1.36 var(--type-display);letter-spacing:-.032em;text-wrap:balance}
+.margin-note p{font:410 clamp(15px,min(1.18vw,2.36vh),22px)/1.82 var(--type-body);color:var(--dim);margin:0;text-wrap:pretty}
+#stage .imprints .margin-note .join-label{
+ display:flex;align-items:center;justify-content:end;gap:1.1em;white-space:nowrap;
+ font:465 clamp(16px,1.2vw,24px)/1.55 var(--type-body);color:var(--ink);letter-spacing:.008em;
+ padding:11px 0;position:static;min-height:44px;translate:0;transform:none;
+}
+.margin-note .join-label .icon{width:1.3em;height:1.3em}
+#stage .imprints .margin-note .join-label:hover{color:var(--rust)}
+#stage .splice[inert] *{pointer-events:none!important}
+#stage .imprints.portrait .margin-note{min-height:clamp(124px,22.6%,188px);
+ grid-template-columns:minmax(0,1fr) max-content;grid-auto-rows:max-content;
+ align-content:center;row-gap:4px;column-gap:10px}
+#stage .imprints.portrait .margin-note .piece-caption{grid-area:1/1;gap:clamp(6px,2.65vw,18px)}
+#stage .imprints.portrait .margin-note .stamp{font-size:clamp(16px,4.6vw,26px)}
+#stage .imprints.portrait .margin-note strong{font-size:clamp(20px,5.55vw,37px);line-height:1.3}
+#stage .imprints.portrait .margin-note .join-label{grid-area:1/2;font-size:clamp(14px,3.7vw,20px);gap:.4em;padding:4px 0}
+#stage .imprints.portrait .margin-note p{grid-area:2/1/3/3;font-size:clamp(14px,3.81vw,19px);line-height:1.7}
+#stage .imprints.portrait .imprint small{display:block;top:calc(100% + .58vh);font-size:clamp(12px,3.4vw,18px);line-height:1.3}
+#stage .imprints.portrait[data-cross=bili] .imprint small{font-size:clamp(11px,3.15vw,15px);top:auto;bottom:0}
+#stage .imprints.portrait .imprint.ink-word small{top:calc(50% + 5.27vw)}
+#stage .imprints.portrait .imprint.letter-shape small,#stage .imprints.portrait .imprint.stat-piece small{display:none}
+#stage .imprints.portrait .imprint.ink-word strong{font-size:clamp(20px,6.65vw,43px)}
+@media(max-width:360px),(max-height:711px){
+ #stage .imprints.portrait .margin-note strong{font-size:clamp(17px,4.96vw,24px)}
+ #stage .imprints.portrait .margin-note p{font-size:14px;line-height:1.58}
+ #stage .imprints.portrait .margin-note .join-label{font-size:14px}
+ #stage .imprints.portrait .margin-note .stamp{font-size:15px}
+ #stage .imprints.portrait .imprint small{font-size:12px}
+}
+@media(max-height:545px) and (min-aspect-ratio:1.1/1){
+ .margin-note .piece-caption{gap:7px}
+ #stage .imprints .margin-note{min-height:74px;column-gap:14px}
+ .margin-note strong{font-size:clamp(17px,2.32vw,22px)}
+ .margin-note p{font-size:14px;line-height:1.47}
+ #stage .imprints .margin-note .join-label{font-size:14px;gap:.5em}
+ #stage .imprints .imprint small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.drift-context{transition:none}}
 .real-app .arrival-art{
  position:absolute;inset:0;z-index:1;background:var(--paper);pointer-events:none;
  display:flex;flex-flow:column;justify-content:center;align-items:center;
@@ -891,3 +958,50 @@
 @keyframes mark-ink{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .still .real-app .arrival-art,.still .real-app .arrival-art span:after{transition:none;animation:none}
 @media(prefers-reduced-motion:reduce){.real-app .arrival-art,.real-app[data-busy] .arrival-art span:after{transition:none;animation:none}}
+
+#stage .imprints .imprint.ink-word>strong{scale:var(--word-weight,1)}
+#stage .imprints.portrait .imprint.ink-word small{top:calc(50% + min(8vw,6vh))}
+#stage .imprints .margin-note>.piece-caption,#stage .imprints .margin-note>p{pointer-events:auto}
+#stage .imprints.portrait .imprint:not([data-main]):not(.ink-word) small{display:none}
+#stage .imprints.portrait .imprint[data-main] small{color:var(--ink)}
+
+.loose-pieces{position:absolute;inset:0;pointer-events:none}
+#stage .imprints.portrait .loose-pieces{mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 68%,transparent 78%)}
+#stage .imprints.portrait:not(.leaf-table) .loose-pieces,#stage .imprints.portrait .loose-pieces[style*="clip-path: none"]{mask-image:none}
+#stage .imprints.portrait .imprint.frame-art small{top:auto;bottom:0;left:0;width:auto;padding:2px 8px;background:var(--base);font-variant-numeric:tabular-nums}
+
+/* A bound miniature identifies the work without occupying the picture. */
+.bound-sample{display:flex;justify-content:center;align-items:center;white-space:nowrap;padding:0;gap:clamp(12px,1.1vw,24px);font:440 var(--small)/1.5 var(--type-body);color:var(--ink);min-height:44px;position:relative;transition:opacity .23s var(--smooth),color .21s var(--smooth)}
+.bound-sample[hidden]{display:none}
+.bound-sample .specimen{display:block;position:relative;width:clamp(68px,5.75vw,113px);height:clamp(28px,min(3.1vw,4.02vh),50px);isolation:isolate}
+.specimen i{position:absolute;inset:0;display:block;height:100%;margin:auto;aspect-ratio:.71;transform:translateX(calc(65% * var(--side))) rotate(calc(15deg * var(--side)));transform-origin:50% 73%;box-shadow:1px 3px 6px var(--shadow);transition:transform .45s var(--smooth);overflow:hidden}
+.specimen i:is(.fold,.character){background:var(--ink);color:var(--base);display:grid;place-items:center}
+.specimen i.wide{aspect-ratio:16/9;height:74%;transform:translateX(calc(41% * var(--side))) rotate(calc(13deg * var(--side)))}
+.specimen i img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.specimen i svg{width:82%;height:auto;stroke-width:3px}
+.specimen .character b{font:540 16px/1 var(--type-display)}
+.bound-sample:is(:hover,:focus-visible){color:var(--rust)}
+.bound-sample:is(:hover,:focus-visible) .specimen i{transform:translate(calc(91% * var(--side)),-6%) rotate(calc(22deg * var(--side))) scale(1.12)}
+.bound-sample:is(:hover,:focus-visible) .specimen .wide{transform:translate(calc(61% * var(--side)),-6%) rotate(calc(15deg * var(--side))) scale(1.1)}
+.topbar:has(.bound-sample:not([hidden])) .browse-signal{visibility:hidden}
+.topbar .bound-sample{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.open-water .topbar .bound-sample,.topbar .bound-sample[inert]{opacity:0;pointer-events:none}
+.timeline:has(.bound-sample:not([hidden]):not([inert])) .mobile-index{display:none}
+.timeline .bound-sample{font-size:clamp(13px,3.65vw,17px);gap:9px;min-width:0;min-height:44px}
+.timeline .bound-sample:is([hidden],[inert]){display:none}
+.timeline .specimen{width:49px;height:24px}
+@media(max-width:380px){.timeline .specimen{width:40px;height:20px}.timeline .bound-sample{gap:5px}}
+@media(max-width:335px){.timeline .bound-sample .specimen{display:none}}
+@media(min-width:901px) and (max-width:1080px){.topbar .bound-sample{left:47%;font-size:14px;gap:9px}.topbar .specimen{height:29px;width:62px}}
+
+#stage .coastal [data-lent]{visibility:hidden!important}
+#stage .imprints.skimming .margin-note :is(p,.join-label){display:none}
+#stage .imprints.skimming .margin-note>.piece-caption{grid-column:1/-1}
+#stage .imprints.skimming .margin-note>.piece-caption strong{white-space:normal}
+#stage .imprints.skimming .margin-note>p{display:none}
+#stage .imprints.skimming .margin-note{grid-template-rows:auto}
+#stage .imprints.turning .margin-note p{opacity:.28}
+#stage .margin-note p{transition:opacity .32s}
+.open-water .topbar .bound-sample,.topbar .bound-sample[inert]{visibility:hidden}
+:not(.open-water)>.topbar .drift-context{visibility:hidden}
+@media(max-width:760px){.stat-plate i,.stat-plate span{line-height:1.28}.stat-plate{gap:clamp(6px,1.06vh,12px)}}

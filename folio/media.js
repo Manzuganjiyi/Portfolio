@@ -37,6 +37,11 @@ const films={
   ]
  }
 };
+F.cueAt=route=>{
+ const [id,query]=route.split('?');
+ const t=Number(new URLSearchParams(query).get('t'));
+ return films[id]?.cuts.filter(c=>c[0]<=t).at(-1)
+};
 F.notes.video=['现场发言怎么剪成短片',
  '<section><h3>挑出一句完整的话</h3><p>四支团队的现场素材里有大量演示和解释。我用 ChatCut 辅助粗剪，在带时间码的转写稿里找句子，再回原片听上下文，检查剪掉停顿以后有没有改变原意。</p></section>'+
  '<section><h3>谁在说，重点在哪</h3><p>进剪映后，团队名、发言人和活动标识各有固定的位置。只有需要观众特别注意的词才用黄色，其他字幕统一用白色，尽量避开人物和演示画面。</p></section>'+
@@ -253,6 +258,7 @@ function make(id){
  v.addEventListener('volumechange',()=>{soundBtn.innerHTML=markSVG(v.muted?'mute':'sound');soundBtn.setAttribute('aria-label',v.muted?'解除静音':'静音')});
  soundBtn.onclick=()=>sound(v,!v.muted);
  hero.onclick=toggle.onclick=watch;
+ el.playCut=()=>{if(v.paused)watch()};
  range.oninput=()=>jump(+range.value);
  range.onchange=()=>F.query({t:Math.round(v.currentTime*10)/10});
  range.addEventListener('keydown',e=>{
