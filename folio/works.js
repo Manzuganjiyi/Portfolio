@@ -64,6 +64,24 @@ function mark(elements,i){
  box.scrollBy({left:delta,behavior:quiet()?'instant':'smooth'});
 }
 function email(){return '<div class="email"><a href="mailto:rhtpsy@163.com">rhtpsy@163.com '+icon('out')+'</a><button data-copy aria-label="复制邮箱" title="复制邮箱">'+icon('copy')+'</button></div>'}
+// Buffer feedback is tied to the actual playhead. A short seek stays quiet.
+function bufferState(player,control){
+ let timer=0;
+ function clear(){
+  clearTimeout(timer);timer=0;control.removeAttribute('aria-busy')
+ }
+ function wait(){
+  if(timer)return;
+  timer=setTimeout(()=>{
+   timer=0;
+   if(!player.ended&&!player.error&&(player.seeking||(!player.paused&&player.readyState<3)))control.setAttribute('aria-busy','true')
+  },420)
+ }
+ for(const evt of ['waiting','seeking','play'])player.addEventListener(evt,wait);
+ for(const evt of ['playing','pause','error','canplay','ended','emptied'])player.addEventListener(evt,clear);
+ player.addEventListener('seeked',()=>{if(player.paused||player.readyState>2)clear()});
+ document.addEventListener('project-opened',clear)
+}
 function announce(text){
  const s=$('.status');s.textContent=text;s.classList.add('shown');clearTimeout(announce.timer);
  announce.timer=setTimeout(()=>s.classList.remove('shown'),2000)
@@ -72,5 +90,5 @@ function art(w){
  if(w.id==='emotion')return '<em class="type-asset">600<sup>+</sup></em>';
  return '<img alt="" referrerpolicy="no-referrer" draggable="false" src="'+w.img+'">'
 }
-window.Folio={$, $$, dom, pad, icon, esc, url, root, stage, items, groups, quiet, animate, section, head, link, note, tabs, mark, email, announce, art, views:{}, notes:{}, enter:{}, leave:{}, actions:{}, routes:{}, id:'home', at:-1, params:new URLSearchParams()};
+window.Folio={$, $$, dom, pad, icon, esc, url, root, stage, items, groups, quiet, animate, section, head, link, note, tabs, mark, email, announce, bufferState, art, views:{}, notes:{}, enter:{}, leave:{}, actions:{}, routes:{}, id:'home', at:-1, params:new URLSearchParams()};
 })();

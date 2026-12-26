@@ -83,12 +83,25 @@
  document.addEventListener('visibilitychange',schedule);
  document.addEventListener('motion-changed',schedule);
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',schedule);
+ function finishOpening(){document.documentElement.removeAttribute('data-first-open')}
+ cover.addEventListener('animationend',e=>{if(e.animationName==='open-book')finishOpening()});
+ if(quiet())finishOpening();
+ document.addEventListener('motion-changed',()=>{if(quiet())finishOpening()});
+ function exposeInserts(){
+  for(const img of $$('.volume img[data-print]')){img.src=img.dataset.print;delete img.dataset.print}
+ }
+ cover.addEventListener('pointerdown',exposeInserts,{once:true});
+ cover.addEventListener('focus',exposeInserts,{once:true});
  F.enter.home=({initial})=>{
   F.leafAngle=0;feature('report',false);shown=initial?0:1;start=0;resize();schedule();
-  if(!initial)return;
-  animate(cover,[{opacity:0,transform:'translate3d(0,28%, -600px) rotateX(47deg) rotateZ(18deg)'},{opacity:1,offset:.32},{transform:'translate3d(0,0,0) rotateX(0) rotateZ(0)'}],{duration:1280,easing:'cubic-bezier(.16,.76,.18,1)'});
-  $$('.leaf').forEach((el,i)=>animate(el,[{transform:'rotate(0) translateZ('+(-12+i*5)+'px)'},{}],{duration:1110,delay:170+i*55,fill:'backwards'}));
-  $$('.cover-caption>* , .cover-tag,.edge-note,.side-note').forEach((el,i)=>animate(el,[{opacity:0,translate:'0 22px',clipPath:'inset(0 0 100% 0)'},{opacity:1,translate:'0 0',clipPath:'inset(0)'}],{duration:800,delay:150+i*60,fill:'backwards'}));
+  // The cover has priority on the first visit. Reveal the inner pages once
+  // the front jacket has loaded, or sooner on a deliberate page turn.
+  const jacket=$('.leaf-front img');
+  if(jacket.complete)exposeInserts();
+  else{
+   jacket.addEventListener('load',exposeInserts,{once:true});
+   jacket.addEventListener('error',exposeInserts,{once:true})
+  }
  };
  /* On the cover a scrub through the binding lifts the actual object into view. */
  const proof=$('.cover-proof'),action=$('.callout'),tag=$('.side-note span'),num=$('.folio-year'),explain=$('.edge-note>span');
@@ -140,7 +153,7 @@
    if(now)feature(id);else pending=setTimeout(()=>{if(F.id==='home'&&!drag)feature(id)},delay)
  };
  F.routes.home=()=>F.previewCover('report',true);
- F.leave.home=()=>{clearTimeout(pending);cancelAnimationFrame(frame);frame=0;$$('.showing').forEach(t=>t.classList.remove('showing'))};
+ F.leave.home=()=>{finishOpening();clearTimeout(pending);cancelAnimationFrame(frame);frame=0;$$('.showing').forEach(t=>t.classList.remove('showing'))};
  /* The same five curves untie into the five labelled bands on page seven.
     Both halves come from actual screen geometry, including after a resize. */
  F.bindReport=(holder,report)=>{

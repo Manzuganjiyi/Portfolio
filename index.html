@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#062944">
 <meta name="author" content="任颢天">
-<script>if(/^#(?:project\/|about|contact|index)/.test(location.hash))document.documentElement.setAttribute('data-deep-link','');</script>
+<script>
+  try{if(localStorage.getItem('ren-motion')==='still')document.documentElement.classList.add('still')}catch{}
+  if(location.hash && location.hash!=='#home'){
+    document.documentElement.setAttribute('data-deep-link','');
+  }else{
+    document.documentElement.setAttribute('data-first-open','');
+    const coverHint=document.createElement('link');
+    coverHint.rel='preload';coverHint.as='image';coverHint.fetchPriority='high';
+    coverHint.href='assets/ttc-cover.webp';document.head.append(coverHint)
+  }
+</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="任颢天 · 市场内容与独立创作">
@@ -18,14 +28,25 @@
 <title>任颢天 · 市场内容与项目协作</title>
 <meta name="description" content="任颢天的作品与经历。TTC 行业白皮书、公众号选题与视频制作，独立产品、应用心理实践和个人影像与音乐。">
 <link rel="icon" href="folio/mark.svg" type="image/svg+xml">
-<link rel="preload" href="assets/ttc-cover.webp" as="image" fetchpriority="high">
-<link rel="preload" href="folio/song.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="folio/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="folio/entry-song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="folio/entry-text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="palette-fixed.css">
 <link rel="stylesheet" href="music51.css">
 <link rel="stylesheet" href="folio/shell.css">
 <link rel="stylesheet" href="folio/press.css">
 <link rel="stylesheet" href="folio/cases.css">
+<script defer fetchpriority="high" src="bili21-data.js"></script>
+<script defer fetchpriority="high" src="articles38-data.js"></script>
+<script defer fetchpriority="high" src="music51-tracks.js"></script>
+<script defer fetchpriority="high" src="folio/works.js"></script>
+<script defer fetchpriority="high" src="folio/deck.js"></script>
+<script defer fetchpriority="high" src="folio/flow.js"></script>
+<script defer fetchpriority="high" src="folio/manuscript.js"></script>
+<script defer fetchpriority="high" src="folio/press.js"></script>
+<script defer fetchpriority="high" src="folio/stats.js"></script>
+<script defer fetchpriority="high" src="folio/media.js"></script>
+<script defer fetchpriority="high" src="folio/practice.js"></script>
+<script defer fetchpriority="high" src="folio/router.js"></script>
 </head>
 <body>
 <a class="skip" href="#stage">跳到作品</a>
@@ -56,6 +77,7 @@
  </nav>
 </header>
 <main id="stage" tabindex="-1" aria-label="作品展示">
+ <svg class="route-wake" viewBox="0 0 440 112" fill="none" aria-hidden="true"><path pathLength="1" d="M0 44C121 -69 225 185 440 44"/><path pathLength="1" d="M0 56C121 -53 225 170 440 56"/><path pathLength="1" d="M0 68C121 -37 225 155 440 68"/></svg>
  <div class="scene intro" id="home" data-focus="report">
   <div class="cover-space">
    <canvas class="tides" aria-hidden="true"></canvas>
@@ -63,9 +85,9 @@
    <div class="floating-object">
     <a class="volume" href="#project/report" aria-label="翻开 AI 人才市场图鉴">
      <span class="book-base"></span>
-     <span class="leaf leaf-b"><img src="assets/ttc-numbers.webp" alt=""></span>
-     <span class="leaf leaf-a"><img src="assets/ttc-data.webp" alt=""></span>
-     <span class="leaf leaf-front"><img src="assets/ttc-cover.webp" alt="TTC AI 人才市场图鉴封面" fetchpriority="high"></span>
+     <span class="leaf leaf-b"><img fetchpriority="low" data-print="assets/ttc-numbers.webp" alt=""></span>
+     <span class="leaf leaf-a"><img fetchpriority="low" data-print="assets/ttc-data.webp" alt=""></span>
+     <span class="leaf leaf-front"><span class="title-page" aria-hidden="true"><small>TTC</small><b>AI 人才<br>市场图鉴</b><svg class="cover-glyph" viewBox="0 0 48 40"><path d="M2 28Q10 2 23 17T46 10M2 33Q11 10 23 23T46 16M2 38Q11 17 23 29T46 22"/></svg></span><img loading="lazy" onload="this.classList.add('printed')" src="assets/ttc-cover.webp" alt="TTC AI 人才市场图鉴封面" fetchpriority="high"></span>
     </a>
    </div>
    <a class="cover-proof" hidden></a>
@@ -81,7 +103,7 @@
   <div class="cover-caption">
    <div><a href="#about" class="label">任颢天　/　应用心理硕士在读</a><h1>市场内容与独立创作</h1></div>
    <p><span>在 TTC，我参与制作<a href="#project/report" data-peek="report">行业图鉴</a>，<a href="#project/editorial" data-peek="editorial">写推送</a>、<a href="#project/video" data-peek="video">剪短片</a>。</span><span>我还开发了写作工具<a href="#project/product" data-peek="product">「笔搭子」</a>，做了<a href="#project/mv" data-peek="mv">两支 MV</a>。</span></p>
-   <a class="now-playing" href="#project/music" data-peek="music" aria-label="去听我的音乐作品《潮信》"><img src="assets/tide.webp" alt=""><span>AI 音乐<em>潮信 · Tidings</em></span><svg class="icon"><use href="#out"/></svg></a>
+   <a class="now-playing" href="#project/music" data-peek="music" aria-label="去听我的音乐作品《潮信》"><img loading="lazy" fetchpriority="low" src="assets/tide.webp" alt=""><span>AI 音乐<em>潮信 · Tidings</em></span><svg class="icon"><use href="#out"/></svg></a>
   </div>
  </div>
  <section class="scene" id="music" aria-label="止焰息流 · 音乐作品" hidden>
@@ -105,17 +127,5 @@
 <dialog id="lightbox" aria-label="查看作品原件"></dialog>
 <div class="status" role="status"></div>
 <noscript><p>请在浏览器中开启 JavaScript 以打开案例。联系任颢天 <a href="mailto:rhtpsy@163.com">rhtpsy@163.com</a></p></noscript>
-<script src="bili21-data.js"></script>
-<script src="articles38-data.js"></script>
-<script src="music51-tracks.js"></script>
-<script src="folio/works.js"></script>
-<script src="folio/deck.js"></script>
-<script src="folio/flow.js"></script>
-<script src="folio/manuscript.js"></script>
-<script src="folio/press.js"></script>
-<script src="folio/stats.js"></script>
-<script src="folio/media.js"></script>
-<script src="folio/practice.js"></script>
-<script src="folio/router.js"></script>
 </body>
 </html>

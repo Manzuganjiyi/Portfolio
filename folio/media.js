@@ -83,7 +83,34 @@ function make(id){
  const $m=s=>$(s,el),v=$m('video'),range=$m('input'),preview=$m('.cue-preview'),box=$m('.screen-box'),movie=$m('.moving-picture'),aside=$m('.editor-note'),buttons=$$('[data-cut]',el),soundBtn=$m('.sound-switch'),expand=$m('.full-screen');
  const hero=$m('.screen-hit'),toggle=$m('.switch-play');
  v.controls=false;
- let last=-1,hover=-1,autoHide,action=0,chosen=false;
+ let last=-1,hover=-1,askedToPlay=false,stalled=0;
+ F.bufferState(v,movie);
+ const primary=v.src;
+ const backup=id==='video'?({
+  'ren-haotian-portfolio.vercel.app':'https://manzuganjiyi.github.io/Portfolio/',
+  'manzuganjiyi.github.io':'https://ren-haotian-portfolio.vercel.app/'
+ })[location.hostname]:null;
+ const mirror=backup?new URL('assets/'+f.file+'.mp4',backup).href:'';
+ function stopTimer(){clearTimeout(stalled);stalled=0}
+ function changeSource(url,at,resume){
+  stopTimer();$('.movie-problem',box)?.remove();
+  v.src=url;v.load();
+  if(at>0){v.currentTime=at;present(at)}
+  if(resume)watch()
+ }
+ function recover(){
+  stopTimer();if(F.id!==id)return;
+  if(mirror&&v.src===primary){
+   changeSource(mirror,v.currentTime,askedToPlay&&!v.ended)
+  }else issue()
+ }
+ function waitForVideo(){
+  if(!mirror||stalled||(navigator.connection?.saveData&&v.paused))return;
+  stalled=setTimeout(()=>{
+   stopTimer();
+   if(F.id===id&&!document.hidden&&(!v.readyState||v.seeking||(!v.paused&&v.readyState<3)))recover()
+  },8500)
+ }
  function present(t){
    $m('output').textContent=time(t);
    range.value=t;range.setAttribute('aria-valuetext',time(t)+' / '+time(Math.round(f.length)));
@@ -104,23 +131,36 @@ function make(id){
  }
  function jump(s){
   const n=Math.min(Math.max(0,s),v.duration||f.length);
-  v.currentTime=n;present(n);chosen=true;box.classList.add('has-position')
+  v.currentTime=n;present(n);box.classList.add('has-position')
  }
  function watch(){
-  if(!v.paused){v.pause();return}
-  let p=v.play();
-  p?.catch(err=>{if(err.name!=='AbortError'){F.announce('暂时无法播放，可打开视频文件');issue()}})
+  if(!v.paused){askedToPlay=false;v.pause();return}
+  if(v.error){changeSource(primary,v.currentTime,true);return}
+  askedToPlay=true;
+  const url=v.src;
+  v.play()?.catch(err=>{
+    if(url!==v.src||F.id!==id||err.name==='AbortError'||v.error)return;
+    askedToPlay=false;
+    if(err.name==='NotAllowedError'){box.classList.remove('has-position');state();return}
+    issue()
+  })
  }
  function issue(){
   if($('.movie-problem',box))return;
-  movie.insertAdjacentHTML('beforeend','<a class="movie-problem" target="_blank" rel="noopener" href="assets/'+f.file+'.mp4">打开视频文件 '+icon('out')+'</a>')
+  movie.insertAdjacentHTML('beforeend','<div class="movie-problem"><button type="button">重新加载</button><a target="_blank" rel="noopener" href="assets/'+f.file+'.mp4">打开视频文件 '+icon('out')+'</a></div>');
+  $('.movie-problem button',box).onclick=()=>changeSource(primary,v.currentTime,true)
  }
  buttons.forEach((b,i)=>b.onclick=()=>{jump(cuts[i][0]);F.query({t:cuts[i][0]})});
- v.addEventListener('error',issue);
+ v.addEventListener('error',recover);
+ for(const name of ['loadstart','seeking','waiting'])v.addEventListener(name,waitForVideo);
+ for(const name of ['seeked','canplay','playing','ended'])v.addEventListener(name,()=>{
+  stopTimer();$('.movie-problem',box)?.remove()
+ });
+ v.addEventListener('ended',()=>{askedToPlay=false});
  v.addEventListener('loadedmetadata',()=>{range.max=v.duration;present(v.currentTime)});
  v.addEventListener('timeupdate',()=>present(v.currentTime));
  for(const event of ['pause','playing','ended','play'])v.addEventListener(event,state);
- v.addEventListener('play',()=>{chosen=true;box.classList.add('has-position');if(F.id!==id)v.pause()});
+ v.addEventListener('play',()=>{box.classList.add('has-position');if(F.id!==id)v.pause()});
  v.addEventListener('volumechange',()=>{soundBtn.innerHTML=markSVG(v.muted?'mute':'sound');soundBtn.setAttribute('aria-label',v.muted?'解除静音':'静音')});
  soundBtn.onclick=()=>sound(v,!v.muted);
  hero.onclick=toggle.onclick=watch;
@@ -153,8 +193,8 @@ function make(id){
   if(e.code==='Space'&&e.target===box){e.preventDefault();watch()}
  });
  F.routes[id]=()=>{if(F.params.has('t')){let n=Number(F.params.get('t'));if(Number.isFinite(n))jump(n)}};
- F.enter[id]=()=>{animate(box,[{clipPath:'inset(42% 0)'},{clipPath:'inset(0)'}],{duration:650,delay:100,fill:'backwards'})};
- F.leave[id]=()=>{preview.hidden=true;if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})};
+ F.enter[id]=()=>{if(v.error)recover();else if(!v.readyState)waitForVideo();animate(box,[{clipPath:'inset(42% 0)'},{clipPath:'inset(0)'}],{duration:650,delay:100,fill:'backwards'})};
+ F.leave[id]=()=>{askedToPlay=false;stopTimer();preview.hidden=true;if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})};
  present(0);state();return el
 }
 for(const id of Object.keys(films))F.views[id]=()=>make(id);

@@ -61,6 +61,7 @@
   const previous = deck.querySelector('[data-control=previous]');
   const buttons = [...deck.querySelectorAll('.playlist51 button')];
   const error = deck.querySelector('.error51');
+  window.Folio.bufferState(audio,play);
   const reduced = window.Folio.quiet;
   let active = 0;
   let frame = 0;
@@ -90,7 +91,7 @@
   function syncPlayback() {
     const playing = !audio.paused && !audio.ended;
     deck.classList.toggle('playing51', playing);
-    pocket.classList.toggle('rotating',playing);
+    pocket.classList.toggle('rotating',playing&&audio.readyState>=3);
     sleeve.setAttribute('aria-label',(playing?'暂停':'播放')+'《'+tracks[active].title+'》');
     play.setAttribute('aria-label', playing ? '暂停' : '播放');
     cancelAnimationFrame(frame);
@@ -166,7 +167,7 @@
   deck.querySelector('.volume51 input').oninput = (event) => {
     audio.volume = Number(event.currentTarget.value) / 100;
   };
-  for (const event of ['play', 'pause']) audio.addEventListener(event, syncPlayback);
+  for (const event of ['play', 'pause', 'waiting','playing','ended','error']) audio.addEventListener(event, syncPlayback);
   for (const event of ['loadedmetadata', 'timeupdate', 'seeked']) {
     audio.addEventListener(event, () => {
       previous.disabled = active === 0 && audio.currentTime < 3;
