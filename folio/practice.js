@@ -258,12 +258,12 @@ F.views.class=()=>{
   at=i;mark($$('[data-lesson]',el),i);
    $$('.lesson-wing',el).forEach((b,j)=>{
      const next=(i+(j?1:-1)+3)%3;
-     $('img',b).src=images[next][0];$('small',b).textContent=slide[next][2];b.setAttribute('aria-label','切到'+slide[next][2]);
+     F.focusPrint($('img',b),images[next][0]);$('small',b).textContent=slide[next][2];b.setAttribute('aria-label','切到'+slide[next][2]);
      b.onclick=()=>{show(next);F.query({part:next})}
    });
    speak.dataset.part=i;
    $('.questioning .label',speak).textContent=slide[i][2]+'　/　0'+(i+1);
-   media.src=images[i][0];media.alt=images[i][1];
+   F.focusPrint(media,images[i][0]);media.alt=images[i][1];
   $('h2',speak).textContent=slide[i][3];$('p',speak).textContent=slide[i][4];
   if(i===0)reply.innerHTML=doBtn('做兔子',1)+doBtn('做小松鼠',1);
   if(i===1)reply.innerHTML='<blockquote>'+(animal==='兔子'?'“我是活泼开朗的兔子。”':'“我是活泼开朗的兔子后面的、喜欢画画的小松鼠。”')+'</blockquote>'+doBtn('下一步，友谊黄牌',2);
@@ -296,9 +296,10 @@ F.views.activities=()=>{
  '<div class="campus-view"><div class="field-notes"><span class="eyebrow">南京师范大学　/　校心理气象站</span><h2>从活动策划到校园推送</h2>'+
  '<p>户外拓展、心理知识密室逃脱，得先把活动流程排出来。我参与方案设计和现场分工，结束后收集反馈、撰写通讯稿。</p>'+
  '<button data-action="campus" class="line-link">翻阅三篇推送'+icon('zoom')+'</button></div>'+
- '<div class="bulletins"><div class="notices">'+clippings.map(([src,t],i)=>'<button data-issue="'+i+'" aria-label="校园推送 · '+t+'"><img src="'+src+'" draggable="false" alt="'+t+'"></button>').join('')+'</div>'+
+ '<div class="bulletins"><div class="notices">'+clippings.map(([src,t],i)=>'<button data-issue="'+i+'" aria-label="校园推送 · '+t+'">'+F.printImage(src,t)+'</button>').join('')+'</div>'+
  '<nav class="notice-notes">'+clippings.map(([src,t],i)=>'<button class="plain" data-bulletin="'+i+'"><i>'+F.pad(i+1)+'</i>'+t+'</button>').join('')+'</nav></div>'+
  '<div class="field-notes workshop"><span class="eyebrow">夷陵区青少年成长中心　/　中心助理</span><h2>教师培训与绘本工作坊</h2><p>对接学校，协助全市心理教师培训和“童心童绘”工作坊筹备，担任中小学心理漫画大赛评委。</p></div></div>');
+ F.focusPrints(el);
  const stack=$$('.notices button',el),issued=$$('[data-bulletin]',el);
  let k=-1;
  const render=(i,user)=>{

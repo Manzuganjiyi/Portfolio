@@ -1239,7 +1239,7 @@ scripts.game=S=>{
    const deck=F.vinyl?.(),track=nativeTrack();
    if(mark!==a.readCard().id&&cast)prepare();
    if(source!==track.cover){
-     source=track.cover;$('img',art).src='assets/'+source;
+     source=track.cover;F.focusPrint($('img',art),'assets/'+source);
      const [name,alt]=track.title.split(' · ');
      $('.imprint-label',caption).textContent='止焰息流　/　AI 音乐';
      $('h2',caption).innerHTML=esc(name)+(alt?'<i>'+esc(alt)+'</i>':'');

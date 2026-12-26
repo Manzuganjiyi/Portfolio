@@ -38,12 +38,13 @@ F.actions.comic=()=>F.zoom([comic]);
 const cap=(v,l,h)=>Math.max(l,Math.min(h,v));
 F.views.posters=()=>{
  const el=section('posters','<div class="ink-wall"><div class="print-orbit">'+
- prints.map(([k,festival,title],i)=>'<button class="hanging" data-print-no="'+i+'" aria-label="'+festival+' · '+title+'"><img draggable="false" decoding="async" src="'+src(k)+'" srcset="'+F.leaf(src(k))+' 536w, '+src(k)+' 1080w" sizes="(max-width:720px) 59vw, 26vw" alt="'+title+'"><i></i></button>').join('')+
+ prints.map(([k,festival,title],i)=>'<button class="hanging" data-print-no="'+i+'" aria-label="'+festival+' · '+title+'">'+F.printImage(src(k),title)+'<i></i></button>').join('')+
  '</div><div class="print-intro"><span class="label">'+stamp('posters')+'</span><h1>中秋与国庆</h1>'+
  '<div class="impression" aria-live="polite"><div class="print-number"><span></span><i></i><b></b></div><h2></h2><p></p></div>'+
  '<div class="proof-tools"><button class="line-link" data-action="zoomPrint">放大海报'+icon('zoom')+'</button>'+note('两版中秋')+'</div></div>'+
  '<nav class="swatch" aria-label="选择节日设计稿">'+prints.map(([k,festival,title],i)=>'<button aria-label="'+title+'" data-edition="'+i+'">'+pad(i+1)+'</button>').join('')+'</nav></div>');
  const pieces=$$('.hanging',el),labels=$$('[data-edition]',el),copy=$('.impression',el),wrap=$('.print-orbit',el);
+ F.focusPrints(wrap);
  let active=-1,lastW=0,lastH=0,lastX=null;
  const choose=i=>F.coast.selectPrint(i);
  function set(i){
@@ -117,8 +118,12 @@ F.views.posters=()=>{
   for(const [i,b]of pieces.entries()){
      const img=magnified[i],displayed=i===left||i===right;
      if(!displayed){
-       b.style.visibility=img.style.visibility='hidden';b.tabIndex=-1;continue
+       // A hidden full-size poster must not enlarge the scroll area when
+       // a visitor enters from a link to the final print.
+       if(!b.hidden)b.hidden=img.hidden=true;
+       b.tabIndex=-1;continue
      }
+     if(b.hidden)b.hidden=img.hidden=false;
      const [ox,oy,mag]=centres[i],scale=1+Math.abs(spin)*.104;
      const fx=aim&&mid===i?aim[0]:ox,fy=aim&&mid===i?aim[1]:oy;
      const ar=prints[i][0]==='meet'?2/3:9/16;
@@ -159,7 +164,8 @@ F.views.culture=()=>{
  '<div class="proof-board" data-interactive><div class="rewrite"><img class="later" alt=""><div class="earlier"><img alt=""></div><div class="knife"><i>↔</i></div>'+
  '<input type="range" min="0" max="100" value="48" step="1" aria-label="拖动对照初稿和修改稿"></div>'+
  '<div class="two-proofs"><button data-proof="0">初稿</button><button data-detail>放大对照'+icon('zoom')+'</button><button data-proof="1">修改稿</button></div></div>'+
- '<nav class="wall-strip" aria-label="切换四个工作场景">'+checks.map(([title],i)=>'<button data-voice="'+i+'" aria-label="'+title+'"><img draggable="false" src="'+F.leaf(src('voice-'+(i+1)))+'" alt=""><span>'+pad(i+1)+'　'+title+'</span></button>').join('')+'</nav></div>');
+ '<nav class="wall-strip" aria-label="切换四个工作场景">'+checks.map(([title],i)=>'<button data-voice="'+i+'" aria-label="'+title+'">'+F.printImage(F.leaf(src('voice-'+(i+1))))+'<span>'+pad(i+1)+'　'+title+'</span></button>').join('')+'</nav></div>');
+ F.focusPrints(el);
  const range=$('.rewrite input',el),wrap=$('.rewrite',el),choices=$$('[data-voice]',el);
  let picked=-1,adjusted=false;
  function expose(n,user){
