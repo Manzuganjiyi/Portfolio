@@ -186,7 +186,7 @@ F.views.story=()=>{
  };
  el.updateStats=()=>{
    const rank=1+F.channel.posts.filter(x=>x.shares>source.shares).length;
-   $('.stat-rank',el).innerHTML=count+' 支中转发第 '+rank+icon('arrow');
+   $('.stat-rank',el).innerHTML=F.channel.posts.length+' 支中转发第 '+rank+icon('arrow');
    $$('dl dd',el).forEach((n,i)=>{n.textContent=F.channel.display(source[F.channel.fields[i][0]])})
  };
  el.storyTime=()=>current;

@@ -412,9 +412,9 @@ const F=window.Folio,{$,$$,section,dom,esc,pad,animate,note,icon}=F;
 const {posts,picks,fields,count,display,watchable,address,extra,mv}=F.channel;
 const {update,clamp,pct,mark,roll}=F.desk;
 const source=window.selection62;
-const short=['像我这样的人','嘉宾','AR AR','fy 和 TI8','三号位阵线联盟','森贝儿洗澡'];
+const short={BV1G1b26FEh6:'fy 和 TI8'};
 const lookup=id=>picks.find(p=>p.id===id);
-const title=p=>short[picks.indexOf(p)]||extra[p.id]?.[0]||p.title;
+const title=p=>p.short||short[p.id]||p.name||extra[p.id]?.[0]||p.title;
 const sorted=k=>picks.slice().sort((p,q)=>count(q[k]??-1)-count(p[k]??-1));
 const byKey=p=>Math.max(0,fields.findIndex(([n])=>n===(p.get('sort')||p.get('metric'))));
 F.startView.bili=p=>Math.max(0,sorted(fields[byKey(p)][0]).findIndex(v=>v.id===(p.get('clip')||picks[0].id)))/5;
@@ -423,7 +423,7 @@ F.views.bili=()=>{
  const el=section('bili',
    '<div class="channel-studio">'+
    '<header class="broadcast"><h1><a href="'+address+'" target="_blank" rel="noopener noreferrer">拟态型满足感极意 '+icon('out')+'</a></h1>'+
-   '<button class="collection" data-action="archive" aria-label="查看 '+source.count+' 支投稿，共播放 '+display(source.total)+' 次" title="'+source.stamp+' · 共播放 '+display(source.total)+' 次"><span>'+source.count+' 支投稿</span><i></i><span><b data-bili-total>'+display(source.total)+'</b> 播放</span>'+icon('list')+'</button>'+
+   '<button class="collection" data-action="archive" aria-label="查看 '+source.count+' 支投稿，共播放 '+display(source.total)+' 次" title="'+source.stamp+' · 共播放 '+display(source.total)+' 次"><span><b data-bili-count>'+source.count+'</b> 支投稿</span><i></i><span><b data-bili-total>'+display(source.total)+'</b> 播放</span>'+icon('list')+'</button>'+
    '<span class="as-of"><span>更新于 </span><time data-bili-time>'+source.short+'</time></span>'+note('制作记录')+'</header>'+
    '<div class="on-air"><div class="season">'+picks.map(band).join('')+
    '<div class="screening"><div class="player-host"></div></div></div></div>'+
@@ -438,7 +438,12 @@ F.views.bili=()=>{
  const order=()=>fields[metric][0];
  let chosen=null,metric=0,ranking=picks.slice(),last=-1;
  const compare=$('.listen-again',el);
- const matchIndex=[1,0,4,5,2,3];
+ const pairs=[['BV1CK421h7iW','BV16t421K7ZB'],['BV1UH4y1r75b','BV1Vx4y1a7SE'],['BV1G1b26FEh6','BV1dr421T7vF']];
+ const matchIndex=picks.map((p,i)=>{
+  const q=pairs.find(ids=>ids.includes(p.id))?.find(id=>id!==p.id);
+  const n=picks.findIndex(x=>x.id===q);
+  return n<0?(i+1)%picks.length:n
+ });
  const duos=['BV1LtS7zQExQ','BV1EKSnzYEzC'].map(id=>posts.find(p=>p.id===id));
  const partner=id=>duos.find(p=>p?.id===id)?duos.find(p=>p&&p.id!==id):null;
  const duet=()=>{if(partner(chosen?.id))update($('.broadcast-info p',el),'两集企鹅短片在同一天发布，合计播放 '+display(duos[0].views+duos[1].views)+' 次。')};
@@ -451,7 +456,8 @@ F.views.bili=()=>{
    for(const b of bands)b.classList.toggle('counterpart',b.dataset.feature===contrast?.id);
    stat.classList.toggle('with-peer',!!contrast);
    if(!contrast||v==null){
-     compare.disabled=true;delete compare.dataset.peer;compare.removeAttribute('aria-label');update(compare,chosen?.date?.replaceAll('-','.')+' 投稿');return
+     compare.disabled=false;delete compare.dataset.peer;
+     compare.setAttribute('aria-label','返回视频投稿列表');update(compare,'返回全部投稿');return
    }
    compare.disabled=false;
    const diff=count(v)-count(contrast[key]),delta=display(Math.abs(diff));
@@ -500,8 +506,43 @@ F.views.bili=()=>{
    compareWith(metric);
    swap?.()
  };
+ const describe=p=>{
+    const isSingle=!!p.automatic&&!p.decision;
+    info.classList.toggle('catalog-title',isSingle);
+    const h=$('.title-credit h2',el);
+    update($('.title-credit span',el),p.theme||p.kind);update($('.title-credit time',el),p.date.replaceAll('-','.'));
+    update(h,p.name);h.title=p.name;h.classList.toggle('wide-title',p.name.length>8);
+    update($('.broadcast-info p',el),isSingle?p.date.replaceAll('-','.')+'　·　'+p.duration:p.decision||p.title);
+    duet();$('a',info).href=p.url;
+ };
+ const lookupClip=()=>F.id==='bili'&&F.params.get('clip');
+ const pending=dom('div','catalog-wait','<span>正在同步投稿…</span><button class="line-link">查看全部投稿'+icon('arrow')+'</button>');
+ pending.hidden=true;el.append(pending);
+ let requested='';
+ const waitForClip=id=>{
+   requested=id||'';pending.hidden=!requested;
+   if(requested){
+    update($('span',pending),'正在同步投稿…');
+    el.querySelector('.channel-studio').inert=true;
+    el.classList.add('catalog-loading')
+   }else{
+    el.querySelector('.channel-studio').inert=false;
+    el.classList.remove('catalog-loading')
+   }
+ };
+ const unavailable=()=>{if(requested)update($('span',pending),'暂时没能读取这支投稿。')};
+ $('button',pending).onclick=()=>{waitForClip('');F.query({clip:picks[0].id});set(picks[0].id);F.actions.archive()};
+ el.catalogReady=unavailable;
  const set=(id,twist=false)=>{
-    let p=lookup(id)||posts.find(v=>v.id===id)||picks[0];
+    let p=lookup(id)||posts.find(v=>v.id===id);
+    if(!p&&/^BV[0-9a-zA-Z]{10}$/.test(id)){
+     waitForClip(id);
+     if(location.protocol==='file:'||!navigator.onLine)unavailable();
+     else queueMicrotask(()=>document.dispatchEvent(new Event('catalog-request')));
+     return;
+    }
+    if(requested)waitForClip('');
+    if(!p)p=picks[0];
     if(mv.some(t=>t.id===p.id)){
        if(F.id==='bili')queueMicrotask(()=>F.go('mv',{film:p.id===mv[1].id?'self':'best'},true));
        return
@@ -513,11 +554,7 @@ F.views.bili=()=>{
     const position=twist&&was&&stage.offsetWidth?stage.getBoundingClientRect():null;
     if(was)stop();
     watchable(well,p,showPlayer);
-    const h=$('.title-credit h2',el);
-    update($('.title-credit span',el),p.theme||p.kind);update($('.title-credit time',el),p.date.replaceAll('-','.'));
-    update(h,p.name);h.classList.toggle('wide-title',p.name.length>8);
-    update($('.broadcast-info p',el),p.decision||p.title);duet();
-    $('a',info).href=p.url;
+    describe(p);
     setMark();
     if(position&&season.clientWidth>650&&!F.quiet()){
        const to=stage.getBoundingClientRect(),delta=position.x-to.x;
@@ -532,7 +569,7 @@ F.views.bili=()=>{
  const anchor=()=>clamp(ranking.findIndex(p=>p.id===chosen.id)/5);
  const jump=()=>{sync();F.coast.setLocal('bili',anchor())};
   compare.onclick=()=>{
-    if(!contrast)return;
+    if(!contrast){F.actions.archive(true);return}
     const was=chosen;
     set(contrast.id,true);peer=was;compareWith(metric);jump()
   };
@@ -585,9 +622,24 @@ F.views.bili=()=>{
    const button=$('.collection',el);
    button.setAttribute('aria-label','查看 '+source.count+' 支投稿，共播放 '+display(source.total)+' 次');
    button.title=source.stamp+' · 共播放 '+display(source.total)+' 次';
+   if(requested&&requested===lookupClip()&&posts.some(p=>p.id===requested)){
+     set(requested);return
+   }
    if(!chosen)return;
    const item=posts.find(p=>p.id===chosen.id);
-   if(item)for(const [k] of fields)chosen[k]=item[k];
+   if(!item){
+    if($('iframe',well))stop();
+    if(chosen.automatic){set(picks[0].id);sync();return}
+    for(const [k] of fields)chosen[k]=null;
+   }else{
+    for(const [k] of fields)chosen[k]=item[k];
+    if(chosen.automatic&&!lookup(item.id)){
+     const remake=chosen.title!==item.title||chosen.image!==item.image||chosen.seconds!==item.seconds;
+     Object.assign(chosen,item,{name:title(item),theme:item.kind});
+     describe(chosen);
+     if(remake&&!$('iframe',well))watchable(well,chosen,showPlayer);
+    }
+   }
    setMark();duet()
  };
  el.comparison=()=>({post:chosen,metric});el.measureBy=i=>choose(i);

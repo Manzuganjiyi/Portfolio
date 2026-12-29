@@ -7,7 +7,7 @@
 ## 推荐入口
 
 - [市场工作](https://manzuganjiyi.github.io/Portfolio/#project/report)里能按城市、薪资、流动意愿查看原报告图表，沿着选题读到发布的文章。
-- [B 站创作](https://manzuganjiyi.github.io/Portfolio/#project/bili)保留六支代表作，标题旁可打开 22 支视频的投稿列表。可以按播放、投币、点赞、评论、收藏、转发或时间排序。筛选后的合计只统计当前结果，评论不含弹幕。
+- [B 站创作](https://manzuganjiyi.github.io/Portfolio/#project/bili)保留六支手选代表作。点击投稿数可查看[最新发布](https://manzuganjiyi.github.io/Portfolio/#project/bili?archive=1)，打开条目可查看原片和互动数据。可以按播放、投币、点赞、评论、收藏、转发或时间排序。筛选后的合计只统计当前结果，评论不含弹幕。
 - [我死后](https://manzuganjiyi.github.io/Portfolio/#project/story)是一支 46 分 18 秒的竖屏叙事动画。通过场景名或进度条选好起点，点画面可转到 B 站原投稿。
 - [音乐影像](https://manzuganjiyi.github.io/Portfolio/#project/mv)包括《Best to You》的对照镜头与站内全片、《Self Control》的结尾和原投稿，以及《Butterfly Net》的前期分镜构图示意。
 - [友谊动物农场](https://manzuganjiyi.github.io/Portfolio/#project/class)从自我介绍和复述同伴的话，走到怎样表达自己能接受的玩笑尺度。[青少年成长中心](https://manzuganjiyi.github.io/Portfolio/#project/center)展示实习和绘本工作坊，[校心理气象站](https://manzuganjiyi.github.io/Portfolio/#project/activities)展示校园活动与通讯稿。
@@ -20,8 +20,14 @@
 
 浏览和播放使用静态文件。将入口 index.html 和同级目录保持在一起，发布到静态托管服务即可，不需要连接作者的电脑。保留 originals 目录可让两套互动演示正常加载。打开部署版时请使用 HTTP 或 HTTPS 服务，离线查看请使用单独的离线包。外部平台的视频、文章和个人主页仍需联网。
 
-## B 站数据
+## B 站投稿
 
-随站附带的 22 支投稿数据核对至 2026-12-30 02:52（北京时间）。网页在访问时尝试通过公开接口获取这 22 支视频的新计数，数据旁显示核对时间。接口按需读取，结果会缓存约 15 分钟。请求失败时保留最近一次完整记录，离线版直接使用打包时的记录。新投稿需要单独收录。
+网站打开或回到相关页面时检查公开新稿。六支代表作由 `folio/featured.js` 中的 BV 号单独指定。列表默认按发布时间从新到旧展示。新稿不会挤掉代表作，也不会自动改写制作记录。只收录 UID 398586729 的公开投稿。
 
-Vercel 部署须保留 api/bili.js、vercel.json 和 folio/bili.json。GitHub Pages 使用同一作品集的 Vercel 数据接口。无需 B 站登录或本地服务。
+服务读取[公开投稿订阅](https://rsshub.rssforever.com/bilibili/user/video/398586729)里的原片链接，再向 B 站逐支核实 BV 号、作者、公开状态、标题、封面、时长、日期与六项统计。不使用个人登录信息。站内的播放合计仅对应已收录的公开视频。图文、动态和关注列表不在收录范围。
+
+访问触发同步，正常缓存约 15 分钟。投稿列表顶部显示核对新稿的时间，作品页显示统计时间。订阅有延迟，临时不可用时保留已有列表。订阅只覆盖近期稿件，历史记录来自已核对的发布清单及缓存。若长期无人访问且新稿超出订阅范围，需同空间投稿页核对。离线版保留打包时的数据。
+
+## 维护
+
+保留 `api/bili.js`、`lib/list.js`、`folio/bili.json`、包清单和 `vercel.json` 一起部署。GitHub Pages 调用此作品集的 Vercel 接口。更新手选名单时，先把核实过的投稿数据保存到发布清单，并同步更新静态数据。然后在 `folio/featured.js` 中调整六个 BV 号与可选的标题、短标题和制作说明。配对说明按原片 BV 号计算。

@@ -320,7 +320,7 @@ const cv=[
 ];
 const links=rows=>rows.map(([title,id])=>'<a href="'+F.url(id)+'">'+title+icon('out')+'</a>').join('');
 const education='<div class="schools"><h2>教育经历</h2><p><time>2024.09 — 2027.06（预计）</time><b>江汉大学</b> 应用心理硕士在读</p><p><time>2019.09 — 2023.06</time><b>南京师范大学</b> 应用心理学学士</p></div>';
-const basics=()=>'<div class="own-practice"><h2>个人创作</h2><p>独立开发「笔搭子」和「三符契」，还做过 Dota 2 填词视频和竖屏叙事动画。B 站 '+window.selection62.count+' 支投稿共播放 <span data-bili-total>'+window.selection62.total.toLocaleString('en-US')+'</span> 次。</p><nav>'+links([['笔搭子','product'],['三符契','game'],['B 站视频','bili'],['我死后','story']])+'</nav></div>';
+const basics=()=>'<div class="own-practice"><h2>个人创作</h2><p>独立开发「笔搭子」和「三符契」，还做过 Dota 2 填词视频和竖屏叙事动画。B 站 <span data-bili-count>'+window.selection62.count+'</span> 支投稿共播放 <span data-bili-total>'+window.selection62.total.toLocaleString('en-US')+'</span> 次。</p><nav>'+links([['笔搭子','product'],['三符契','game'],['B 站视频','bili'],['我死后','story']])+'</nav></div>';
 F.views.about=()=>{
  const el=section('about','<div class="biography"><div class="summary"><span class="label">任颢天　/　经历</span><h1>市场内容与项目协作</h1><div class="contact-line">'+F.email()+'</div>'+education+basics()+
  '<div class="bio-bottom"><button class="line-link" data-print>打印经历 / 存为 PDF'+icon('out')+'</button>'+link('联系我','contact')+'</div></div>'+

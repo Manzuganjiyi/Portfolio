@@ -1,7 +1,10 @@
 {
+  "regions": [
+    "hkg1"
+  ],
   "functions": {
     "api/bili.js": {
-      "maxDuration": 50
+      "maxDuration": 105
     }
   }
 }

@@ -311,8 +311,15 @@ const mv=[
  {id:'BV1cGkizFEWf',image:'assets/best-to-you.webp',title:'Best to You · 粉笔城市',duration:'03:46',kind:'音乐影像'},
  {id:'BV1uy1BzdE2q',image:'assets/submissions/BV1uy1BzdE2q.webp',title:'Self Control',duration:'04:12',kind:'音乐影像'}
 ].map(x=>({...x,url:base+x.id+'/'}));
-const statsById=new Map(window.postSnapshot57.map(t=>[t.id,t]));
-const posts=[...mv,...window.publicBili21].map(t=>({...t,...statsById.get(t.id)}));
+const known=new Map([...mv,...window.publicBili21].map(t=>[t.id,t]));
+const duration=s=>s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60):pad(Math.floor(s/60))+':'+pad(s%60);
+function entry(row){
+ const original=known.get(row.id);
+ return {...row,rawTitle:row.title,title:original?.title||row.title,
+  image:original?.image||row.cover,kind:original?.kind||row.section||'视频投稿',
+  duration:original?.duration||duration(row.seconds),url:base+row.id+'/',automatic:!original}
+}
+const posts=window.postSnapshot57.map(entry);
 const extra={
  BV1LtS7zQExQ:['猪考子钝评雅考子',''],
  BV1EKSnzYEzC:['猪考子钝评雅考子（2）',''],
@@ -336,16 +343,18 @@ const editorial={
  BV1Vx4y1a7SE:['三号位阵线联盟','Azure Ray · 填词','写给 Azure Ray 的三号位。投稿时，我在简介里给这首歌起了个别名，叫“布雷顿阵线联盟”。'],
  BV1dr421T7vF:['森贝儿洗澡','Dota 2 · 短剪','这支只有 13 秒。我把一个梗单独剪成了短片。']
 };
-const picks=F.featuredFilms=window.sixPosts.map(stats=>{
- const o=posts.find(p=>p.id===stats.id),[name,theme,decision]=editorial[o.id];return {...stats,...o,name,theme,decision}
+const picks=F.featuredFilms=window.biliFeatured.map((slot,i)=>{
+ const id=slot.id,post=posts.find(x=>x.id===id)||entry(window.sixPosts[i]);
+ const [name,theme,decision]=editorial[id]||[extra[id]?.[0]||post.title,post.kind,extra[id]?.[1]||''];
+ return {...post,name:slot.name||name,theme:slot.theme||theme,decision:slot.decision??decision,short:slot.short};
 });
 const fields=[['views','播放'],['coins','投币'],['likes','点赞'],['comments','评论'],['favorites','收藏'],['shares','转发']];
 const count=v=>String(v).endsWith('万')?Math.round(parseFloat(v)*1e4):Number(v);
 const display=v=>v==null?'—':typeof v==='number'?v.toLocaleString('en-US'):v;
 const outside=(u,s,cls='plain')=>'<a class="'+cls+'" target="_blank" href="'+esc(u)+'" rel="noopener noreferrer">'+s+icon('out')+'</a>';
 const stats=window.selection62;
-const totalPosts=stats.count;
-const card=(v)=>'<button class="watch-bili" aria-label="播放 '+esc(v.name||v.title)+'"><span class="art-name">'+esc(v.name||v.title)+'</span><img referrerpolicy="no-referrer" src="'+esc(v.image)+'" alt=""><span class="play-symbol">'+icon('play')+'</span><time>'+v.duration+'</time></button>';
+
+const card=(v)=>'<button class="watch-bili" aria-label="播放 '+esc(v.name||v.title)+'"><span class="art-name">'+esc(v.name||v.title)+'</span><img referrerpolicy="no-referrer" '+(v.image?'src="'+esc(v.image)+'"':'hidden')+' alt=""><span class="play-symbol">'+icon('play')+'</span><time>'+v.duration+'</time></button>';
 function watchable(well,v,whenReady){
  well.innerHTML=card(v);
  const pic=$('img',well);
@@ -362,40 +371,65 @@ function watchable(well,v,whenReady){
    if(whenReady)whenReady();else frame.focus({preventScroll:true})
  }
 }
-F.channel={posts,picks,fields,count,display,watchable,address,extra,mv};
+function refresh(rows){
+ const byId=new Map(posts.map(t=>[t.id,t]));
+ const next=rows.map(r=>{
+  const t=entry(r),original=byId.get(t.id);
+  if(!original)return t;
+  if(!original.automatic)t.image=original.image;
+  return Object.assign(original,t);
+ });
+ posts.splice(0,posts.length,...next);
+ for(const p of [...picks,...mv]){
+  const row=posts.find(t=>t.id===p.id);
+  p.unlisted=!row;
+  for(const [key] of fields)p[key]=row?row[key]:null;
+ }
+}
+F.channel={posts,picks,fields,count,display,watchable,address,extra,mv,refresh};
 Object.defineProperty(F.notes,'bili',{configurable:true,get(){return ['拟态型满足感极意',
  '<section><h3>我的工作</h3><p>我独立运营这个 B 站账号。六支代表作从选题、填词或写文案，到声音制作、素材整理、剪辑、封面和发布，都由我完成。</p></section>'+
- '<section><h3>写给 Chalice 的两首歌</h3><p>《像我这样的人》是选手自己的独白。《嘉宾》写他受邀赴宴，入席后却受到质疑。我用 ACE 虚拟歌姬的雀河音色制作人声，再按新词剪画面、做字幕。</p><p>两支合计播放 <span data-bili-pair>'+display(picks[0].views+picks[1].views)+'</span> 次。</p><a class="line-link" href="#project/bili?clip=BV16t421K7ZB&sort=coins">对比两支的投币'+icon('arrow')+'</a></section>'+
+ '<section><h3>写给 Chalice 的两首歌</h3><p>《像我这样的人》是选手自己的独白。《嘉宾》写他受邀赴宴，入席后却受到质疑。我用 ACE 虚拟歌姬的雀河音色制作人声，再按新词剪画面、做字幕。</p><p>两支合计播放 <span data-bili-pair>'+display(stats.pair)+'</span> 次。</p><a class="line-link" href="#project/bili?clip=BV16t421K7ZB&sort=coins">对比两支的投币'+icon('arrow')+'</a></section>'+
  '<section><h3>给《想森的夜》换曲子</h3><p>我原本想填《故乡的云》，又怕熟悉这个圈子的观众听到原曲，会以为我在挖苦选手。最后换了曲子，保留了预选赛那一夜的场景。</p><a class="line-link" href="#project/bili?clip=BV1pJ4m1T7r3">看《想森的夜》'+icon('arrow')+'</a></section>'+
  '<section><h3>换到对手那一边</h3><p>TI10 结束时，我很好奇，赢的一方会怎么看待落败一方的难过？后来轮到另一支队伍失利，我就从 Sneyking 粉丝的角度写了《世界末日》。</p><a class="line-link" href="#project/bili?clip=BV1NC41137id">看《世界末日》'+icon('arrow')+'</a></section>'+
  '<section><h3>竖屏长片《我死后》</h3><p>我把故事放进直播间。从主播给一个已经去世的人设了房管开始，一路讲到地球和太阳交手。</p><a href="#project/story" class="line-link">看长片分段'+icon('arrow')+'</a></section>'+
- '<section><h3>投稿数据</h3><p>截至 <time data-bili-full>'+stats.stamp+'</time>（北京时间），这 '+totalPosts+' 支公开视频共播放 <span data-bili-total>'+display(stats.total)+'</span> 次。评论数不含弹幕。</p>'+outside(address,'打开 B 站主页','line-link')+'</section>',
+ '<section><h3>投稿数据</h3><p>截至 <time data-bili-full>'+stats.stamp+'</time>（北京时间），这 <span data-bili-count>'+stats.count+'</span> 支公开视频共播放 <span data-bili-total>'+display(stats.total)+'</span> 次。评论数不含弹幕。</p>'+outside(address,'打开 B 站主页','line-link')+'</section>',
  'B 站　/　创作与发布']}});
-F.actions.archive=()=>{
+const savedArchive={term:'',kind:'全部',order:'date',scroll:0};
+F.actions.archive=(restore=false)=>{
  F.overlay({archive:1});
- const types=['全部',...new Set(posts.map(x=>x.kind))];
+ const resume=restore===true&&F.id==='bili';
+ const stay=resume?savedArchive:{term:'',kind:'全部',order:F.id==='story'?'shares':'date',scroll:0};
  F.detail('视频投稿','<div class="post-tools"><input type="search" placeholder="搜索作品或选手" aria-label="搜索作品或选手">'+
- '<select aria-label="作品类型" class="kind-pick">'+types.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><select aria-label="排序依据" class="order-pick">'+fields.map(([k,label])=>'<option value="'+k+'">按'+label+'</option>').join('')+'<option value="date">按时间</option></select></div><div class="archive-totals" aria-live="polite"></div><div class="post-list"></div>'+outside(address,'拟态型满足感极意','line-link'),
- 'B 站　/　<time data-bili-full>'+stats.stamp+'</time> 更新','all-posts');
+ '<select aria-label="作品类型" class="kind-pick"></select><select aria-label="排序依据" class="order-pick"><option value="date">最新发布</option>'+fields.map(([k,label])=>'<option value="'+k+'">按'+label+'</option>').join('')+'</select></div><div class="archive-totals" aria-live="polite"></div><div class="post-list"></div>'+outside(address,'拟态型满足感极意','line-link'),
+ '投稿核对　<time data-bili-listed>'+stats.listed+'</time>','all-posts');
  const field=$('.post-tools input'),type=$('.kind-pick'),order=$('.order-pick'),menu=$('.post-list');
- if(F.id==='story')order.value='shares';
+ const body=menu.closest('.detail-body');
+ function types(value){
+  const names=['全部',...new Set(posts.map(x=>x.kind))];
+  if(names.join('|')!==Array.from(type.options).map(o=>o.value).join('|'))type.replaceChildren(...names.map(s=>new Option(s,s)));
+  type.value=names.includes(value)?value:'全部';
+ }
+ types(stay.kind);field.value=stay.term;order.value=stay.order;
  function list(){
+  types(type.value);
   const key=field.value.toLowerCase().trim();
-  const shown=posts.filter(t=>(type.value===types[0]||t.kind===type.value)&&(t.title+t.kind+t.id).toLowerCase().includes(key));
-  const sort=order.value||'views',label=fields.find(pair=>pair[0]===sort)?.[1]||'';
-  shown.sort((a,b)=>sort==='date'?b.date.localeCompare(a.date):count(b[sort]??-1)-count(a[sort]??-1));
-  const measure=sort==='date'?'views':sort;
+  const shown=posts.filter(t=>(type.value==='全部'||t.kind===type.value)&&[t.title,t.rawTitle,t.kind,t.id,t.date].join(' ').toLowerCase().includes(key));
+  const sort=order.value||'date',measure=sort==='date'?'views':sort;
   const metric=fields.find(p=>p[0]===measure)[1];
+  shown.sort((a,b)=>(sort==='date'?0:b[measure]-a[measure])||b.pub-a.pub||a.id.localeCompare(b.id));
   const sum=shown.reduce((s,t)=>s+t[measure],0);
-  $('.archive-totals').innerHTML='<span>'+shown.length+' 支'+(key||type.value!==types[0]?'符合筛选':'公开视频')+'</span><span>'+metric+'合计 <b>'+display(sum)+'</b></span>';
+  $('.archive-totals').title='互动数据更新于 '+stats.stamp+' 北京时间';
+  $('.archive-totals').innerHTML='<span>'+shown.length+' 支'+(key||type.value!=='全部'?'符合筛选':'公开视频')+'</span><span>'+metric+'合计 <b>'+display(sum)+'</b></span>';
   menu.innerHTML=shown.map(t=>{
    const go=t.id==='BV1s32HzMEy2'?'#project/story':mv.some(v=>v.id===t.id)?'#project/mv?film='+(t.id===mv[1].id?'self':'best'):'#project/bili?clip='+t.id;
-   return '<div class="post-row"><a href="'+go+'"><small>'+t.kind+'　·　'+t.duration+(sort==='date'?'':'　·　'+t.date.replaceAll('-','.'))+'</small><b>'+esc(t.title)+'</b></a><span>'+display(t[sort])+' '+label+'</span>'+outside(t.url,'原片')+'</div>'
+   return '<div class="post-row"><a href="'+go+'"><small>'+(t.kind==='视频投稿'?'':esc(t.kind)+'　·　')+t.duration+'　·　'+t.date.replaceAll('-','.')+'</small><b>'+esc(t.title)+'</b></a><span>'+display(t[measure])+' '+metric+'</span>'+outside(t.url,'原片')+'</div>'
   }).join('')||'<p>没有找到这支投稿，换个关键词试试。</p>'
  }
  menu.updateStats=list;
- field.oninput=type.onchange=order.onchange=()=>{list();$('.detail-body').scrollTop=0};
- list()
+ field.oninput=type.onchange=order.onchange=()=>{list();body.scrollTop=0};
+ menu.addEventListener('click',()=>Object.assign(savedArchive,{term:field.value,kind:type.value,order:order.value,scroll:body.scrollTop}),true);
+ list();if(resume)requestAnimationFrame(()=>{body.scrollTop=stay.scroll});
 };
 const makeMovie=F.views.mv;
 F.views.mv=()=>{
