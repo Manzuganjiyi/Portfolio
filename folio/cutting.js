@@ -262,7 +262,7 @@ F.bindings.mv=el=>{
      const crop=$('i',b);
      delete b.dataset.view;F.drawStill(crop,'mv',p[j]);b.dataset.time=p[j];
      update($('time',b),stamp(p[j]));b.setAttribute('aria-label','从 '+stamp(p[j])+' 播放'+p[2]);
-     if(changed){crop.getAnimations().forEach(a=>a.cancel());animate(crop,[{clipPath:'inset(0 0 0 35%)',opacity:.12,scale:1.035},{clipPath:'inset(0 0 0 0)',opacity:1,scale:1}],{duration:490,delay:j*58,fill:'backwards'})}
+     if(changed){crop.getAnimations().forEach(a=>a.cancel());animate(crop,[{translate:(j?'-1.3%':'1.3%')+' 0',opacity:.91,scale:1.048},{translate:'0 0',opacity:1,scale:1}],{duration:425,delay:j*34,fill:'backwards'})}
    }
    picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
    update(state,p[3]);mark(strip,'--a',pct(p[0]/f.length));mark(strip,'--b',pct(p[1]/f.length));
@@ -507,8 +507,8 @@ F.views.bili=()=>{
        const image=$('.watch-bili',well);
        stage.getAnimations().forEach(a=>a.cancel());
        if(Math.abs(delta)>1)animate(stage,[{translate:delta+'px 0'},{translate:'0px 0'}],{duration:465});
-       const edge=delta>0?'0 90% 0 0':'0 0 0 90%';
-       animate(image,[{clipPath:'inset('+edge+')'},{clipPath:'inset(0)'}],{duration:480})
+       // Keep the selected image on screen for the whole width change.
+       animate(image,[{scale:1.026,opacity:.91},{scale:1,opacity:1}],{duration:425})
     }
     if(was){info.getAnimations().forEach(a=>a.cancel());animate(info,[{opacity:.38,translate:'0 .38em'},{opacity:1,translate:'0 0'}],{duration:340})}
  };

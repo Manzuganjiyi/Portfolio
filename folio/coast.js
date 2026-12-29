@@ -276,6 +276,18 @@ F.makeCoast=({mount,activate,position})=>{
        cache.set(name,img)
      }
      const next=at(id);if(!next)return;
+     // Allow the four stills to decode while people read the preceding work.
+     // Do not start a movie or request its audio when browsing the report.
+     if(id==='report'||id==='editorial'||id==='posters'){
+       for(const sec of [5,15,23,33]){
+         const src=F.frameFor('video',sec);
+         if(!src||cache.has(src))continue;
+         const im=new Image();im.decoding='async';im.fetchPriority=id==='report'?'low':'auto';
+         im.onerror=()=>cache.delete(src);cache.set(src,im);im.src=src;
+         if(im.decode)im.decode().catch(()=>{})
+       }
+       if(id!=='report')F.preflight(cuts.video[0])
+     }
      const following=track[next.i+1];
      if(following&&live&&['editorial','posters','product'].includes(following.id)&&!panes.has(following.id)){
        focus(following.id)
