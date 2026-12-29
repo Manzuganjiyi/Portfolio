@@ -104,47 +104,28 @@
   }
  };
  /* On the cover a scrub through the binding lifts the actual object into view. */
- const proof=$('.cover-proof'),action=$('.callout'),tag=$('.side-note span'),num=$('.folio-year'),explain=$('.edge-note>span');
- const proofDetails={
-   report:['翻开图鉴','整理数据、制作图表','行业图鉴　/　TTC'],
-   editorial:['读公众号','选题、写作与排版','公众号　/　TTC','page'],
-   posters:['看节日海报','中秋与国庆的视觉方案','节日海报　/　TTC','poster'],
-   culture:['看企业文化','从六格漫画到四句提问','企业文化　/　TTC','poster'],
-   video:['看路演短片','剪辑与字幕包装','路演视频　/　TTC','film'],
-   book:['看宣传物料','从 A4 单页到易拉宝','新书宣传　/　TTC','print'],
-   product:['打开笔搭子','试读、批注与作者匹配','独立产品　/　网站','demo'],
-   game:['进入三符契','一段七夜来信的故事','独立产品　/　叙事','demo'],
-   bili:['看 B 站创作','从填词到剪辑','独立影像　/　B 站','film'],
-   mv:['看音乐影像','两支非官方 MV','独立影像　/　MV','film'],
-   film:['看科普短片','二十而已，我正要长大','应用心理　/　短片','film'],
-   class:['走进课堂','友谊动物农场','应用心理　/　教学','demo'],
-   activities:['看活动策划','校园推送与培训','应用心理　/　组织','print'],
-   emotion:['看评测方法','情绪理解与语料标注','腾讯云雀　/　评测','type'],
-   music:['听潮信','止焰息流的四首歌','独立创作　/　音乐','lp']
- };
+ const proof=$('.cover-proof');
+ const proofDetails={report:'',editorial:'page',posters:'poster',video:'film',product:'demo',game:'demo',bili:'film',mv:'film',film:'film',class:'demo',activities:'print',emotion:'type',music:'lp'};
  let pending=0;
  function feature(id,motion=true){
   clearTimeout(pending);
-  if(intro.dataset.focus===id||!proofDetails[id])return;
-  const w=F.items.find(w=>w.id===id),[text,line,title,type]=proofDetails[id];
-  const item=F.items.indexOf(w);
+  if(intro.dataset.focus===id||!Object.hasOwn(proofDetails,id))return;
+  const w=F.items.find(w=>w.id===id),type=proofDetails[id];
   intro.dataset.focus=id;
+  if(F.id==='home')F.coverTarget?.(id);
   const first=id==='report';
   proof.hidden=first;book.inert=!first;
   if(!first){
-   proof.href=F.url(id);proof.ariaLabel=text;
+   proof.href=F.url(id);proof.ariaLabel=w.title;
    proof.innerHTML='<figure class="mini-'+type+'">'+F.art(w)+'</figure>';
    const image=$('img',proof);if(image)image.onerror=()=>{const figure=image.parentElement;if(figure)figure.innerHTML='<b class="fallback-title">'+w.title+'</b>'}
   }
-  action.href=F.url(id);action.innerHTML='<span class="point"></span>'+text+F.icon('out');
-  explain.textContent=line;tag.textContent=title;num.textContent=F.pad(item+1)+' / '+F.items.length;
   $$('[data-peek]').forEach(a=>a.classList.toggle('echo',a.dataset.peek===id&&!first));
   $$('[data-tick]').forEach(a=>a.classList.toggle('showing',a.dataset.tick===id&&!first));
   if(motion){
    const node=first?cover:proof;
    node.getAnimations().forEach(a=>a.cancel());
    animate(node,[{translate:'0 4%',rotate:'3deg',opacity:.18,scale:.91},{translate:'0 -1%',rotate:'-.7deg',opacity:1,offset:.74,scale:1.01},{translate:'0 0',rotate:'0deg',opacity:1,scale:1}],{duration:535});
-   animate($('.edge-note'),[{opacity:.15,translate:'-6px 0'},{opacity:1,translate:'0 0'}],{duration:320});
   }
  }
  // Only the binding previews. Passing over a text link must not replace

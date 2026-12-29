@@ -118,14 +118,14 @@ F.startView.activities=p=>position(current(p));
 F.views.activities=()=>{
  const el=section('activities',
    '<div class="campus-desk">'+
-   '<header class="desk-line class-heading"><h1>校心理气象站</h1><span>南京师范大学　/　基管部副部长</span>'+note('工作分工')+'</header>'+
-   '<div class="responsibilities"><span>南京师范大学</span><p>在南师大，我和同学一起办过户外拓展和心理知识密室逃脱。活动前排流程、分工，结束后收反馈、写通讯稿。</p></div>'+
+   '<header class="desk-line class-heading"><h1>校心理气象站</h1><span>南京师范大学</span>'+note('工作分工')+'</header>'+
+   '<div class="responsibilities"><p>我和同学策划户外拓展和心理知识密室逃脱，安排现场分工，写活动报道。</p></div>'+
    '<div class="press-cuttings" aria-label="南师心灵家园公众号推送">'+sequence.map((i,j)=>
      '<button class="tear-off" data-issue="'+i+'" data-chase aria-label="查看'+labels[i]+'"><span class="heading"><time>'+dates[i]+'</time><b>'+labels[i]+'</b>'+icon('zoom')+'</span>'+
      '<span class="scroll-print"><span class="mast-print" style="--point:-'+tops[i]*100+'%">'+F.printImage(cols[i][0],labels[i])+'</span>'+
      '<span class="column-ink">'+pullQuotes[i].map(s=>'<span>'+s+'</span>').join('')+'</span></span></button>').join('')+'</div>'+
    '<div class="later"><div><span>宜昌市　/　中心助理</span><h2>夷陵区青少年成长中心</h2></div>'+
-   '<p>我联系各校，协助筹备全市心理教师培训和“童心童绘”绘本工作坊，也担任过中小学心理漫画大赛评委。</p>'+
+   '<p>我对接学校，协助筹备心理教师培训、绘本工作坊，担任中小学心理漫画大赛评委。</p>'+
    '<button data-action="campus" class="desk-link">看三篇原稿 '+icon('zoom')+'</button></div></div>');
  F.focusPrints(el);
  const row=$('.press-cuttings',el),papers=$$('.tear-off',row);
@@ -180,7 +180,7 @@ F.views.activities=()=>{
 const F=window.Folio,{$,$$,section,note,animate,pad}=F;
 const {aim,clamp,mark,pct,update}=F.desk;
 const answer=[
- ['既然家人已经同意，接下来就好好准备吧！','只读第一句，这样回没问题。可对方接着说了“不想走”，再催他准备行李，就没听见他的犹豫。'],
+ ['家人都同意了，接下来就好好准备吧！','家人同意了，他却又不想走了。这时催他做准备，忽略了后半句的犹豫。'],
  ['原本盼着能走，真要收拾行李了，却又舍不得了。','他曾经盼着离开，眼下又舍不得。这句回复保留了两种心情，没替他下决定。']
 ];
 const cues=[
@@ -198,7 +198,7 @@ F.startView.emotion=p=>p.has('word')?clamp((+p.get('word')||0)/2):from(p);
 F.views.emotion=()=>{
  const el=section('emotion','<div class="language-desk">'+
    '<header class="desk-line class-heading"><h1>情绪语料与模型评测</h1><span>腾讯云雀　/　2026.05 — 08</span>'+note('评测工作')+'</header>'+
-   '<div class="writing-context"><b>600<sup>+</sup></b><span>条情绪文案由我撰写、标注。评测时，我会对照原话检查模型有没有漏读一句、误会一种心情。</span></div>'+
+   '<div class="writing-context"><b>600<sup>+</sup></b><span>条情绪语料由我编写、标注。我还参与评测模型对情绪的理解。</span></div>'+
    '<div class="work-on-text">'+
    '<blockquote class="utterance"><span>他们'+words(0)+'我去外地了。</span><span>可一看见我妈'+words(1)+'，</span><span>我'+words(2)+'。</span></blockquote>'+
    '<aside class="margin-response"><div class="reading-head"><i></i><em></em></div><p></p></aside>'+
@@ -384,22 +384,21 @@ const sigils=[
 function seal(i){
  return '<svg viewBox="0 0 72 72" class="seal-ink" fill="none" stroke="currentColor" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><circle cx="36" cy="36" r="34" stroke-dasharray="1 4" opacity=".83"/><path transform="translate(4 4)" stroke-width="1.75" d="'+sigils[i%13]+'"/></svg>'
 }
-const code=c=>[c.domainName,c.targetName,c.sentimentName,c.actionName].filter(Boolean).map(esc).join('<i></i>')+(c.price?'<i></i><span class="debt">代价</span>'+esc(c.price):'');
 F.bindings.game=el=>{
  const {app,strip,nav,prompt,quick,buttons,tools,hint}=F.studio(el);
  const mapButton=dom('button','map-tab','命簿');mapButton.setAttribute('aria-label','打开人物命簿与七夜来信');nav.prepend(mapButton);
  const board=dom('div','fortune-table',
-   '<div class="fates"><span>人物命簿</span><div class="house-names"></div><select aria-label="按执念寻找人物"></select><span class="population"></span></div>'+
+   '<div class="fates"><span>按执念选人</span><div class="house-names"></div><select aria-label="按执念寻找人物"></select><span class="population"></span></div>'+
    '<div class="stage-of-cards">'+
      '<div class="arc-hand" data-interactive><div class="card-fan" aria-label="选择人物"></div></div>'+
      '<article class="loose-letter">'+
        '<header><span class="letter-badge"></span><strong></strong><button class="return-cast">收起信件'+icon('close')+'</button></header>'+
-       '<p></p><button class="read-whole desk-link">读这一夜的原信'+icon('arrow')+'</button>'+
+       '<p></p><button class="read-whole desk-link">读整封信'+icon('arrow')+'</button>'+
      '</article></div>'+
    '<div class="house-control"><button class="previous-person">'+icon('arrow')+'<span></span></button>'+
-     '<button class="named-person"><span></span><small>打开人物卡'+icon('out')+'</small></button>'+
+     '<button class="named-person"><small>打开人物卡'+icon('out')+'</small></button>'+
      '<button class="next-person"><span></span>'+icon('arrow')+'</button></div>'+
-   '<div class="seven-marks" aria-label="七夜来信">'+[...digits].map((ch,i)=>'<button data-inspect="'+(i+1)+'">'+F.nightMark(i+1)+'<span>第'+ch+'夜</span></button>').join('')+'</div>');
+   '<div class="seven-marks" role="group" aria-label="七夜来信"><span class="night-label">读信</span>'+[...digits].map((ch,i)=>'<button data-inspect="'+(i+1)+'" aria-label="第'+ch+'夜"><span><i>第</i>'+ch+'<i>夜</i></span></button>').join('')+'</div>');
  app.after(board);
  const surface=$('.stage-of-cards',board),rack=$('.card-fan',board),rail=$('.arc-hand',board),leaf=$('.loose-letter',board),previous=$('.previous-person',board),following=$('.next-person',board),picked=$('.named-person',board);
  const tabs=$$('[data-inspect]',board),domains=$('.house-names',board),select=$('select',board),meta=$('.population',board);
@@ -414,11 +413,6 @@ F.bindings.game=el=>{
  const save=()=>{
    if(F.id==='game')F.query({mode:n?'letters':'map',person,...(n?{night:n}:{})})
  };
- const info=()=>{
-   update(prompt,n?'第'+digits[n-1]+'夜　/　共七夜':'我把愿望分给 208 个人物来实现。选一个人，读他的七封信。');
-   quick.innerHTML=n?'<button class="plain" data-read-letter>查人物关系'+icon('out')+'</button>':'<button class="plain" data-ritual>从许愿开始'+icon('arrow')+'</button>';
-   quick.firstChild.onclick=()=>n?open('cards'):open('index')
- };
  const open=(mode,nth)=>{
    if(mode==='cards'||mode==='reader')el.enterCast(mode,person,nth);
    else el.enterCast(mode);
@@ -427,7 +421,7 @@ F.bindings.game=el=>{
  function shade(){
    board.hidden=!visible;board.inert=!visible;app.hidden=visible;app.inert=visible;
    el.dataset.atlas=visible?'shown':'app';mapButton.setAttribute('aria-pressed',visible);
-   if(visible){for(const b of buttons)b.setAttribute('aria-pressed','false');delete el.dataset.engaged;info()}
+   if(visible){for(const b of buttons)b.setAttribute('aria-pressed','false');delete el.dataset.engaged}
  }
  el.releaseMap=()=>{
    visible=false;shade();drag=null;rail.classList.remove('scrubbing')
@@ -455,10 +449,10 @@ F.bindings.game=el=>{
  function fan(offset=0){
    if(!library||board.hidden||!surface.clientWidth)return;
    const w=surface.clientWidth,h=surface.clientHeight,mobile=w<640;
-   const height=Math.min(h*(mobile?.78:.84),w*(mobile?.68:.365));
+   const height=Math.min(h*(mobile?.78:.79),w*(mobile?.68:.365));
    const width=height*.575;
-   const amount=mobile?4:Math.min(11,Math.ceil((w*.54-width*.5)/Math.max(38,width*.25))+2);
-   const slot=clamp((w*.52-.46*width)/(amount-1),mobile?29:32,width*.49);
+   const amount=mobile?2:3;
+   const slot=clamp((w*.415-.63*width)/amount,mobile?29:32,width*.72);
    const now=+person-1;
    const shown=new Set();
    for(let i=-amount;i<=amount;i++){
@@ -467,8 +461,8 @@ F.bindings.game=el=>{
      const q=ease(d,0,1),deep=Math.max(d-1,0);
      const scale=1-q*.17-Math.min(.15,deep*.021);
      const x=w*.5+dx*slot+side*q*(width*.5-slot*.26);
-     const y=(h-height)*.39+q*(height*.11)+Math.pow(deep/amount,1.88)*height*.27;
-     const tilt=side*(q*3.8+deep*(mobile?6.5:3.1));
+     const y=(h-height)*.39+q*(height*.11)+Math.pow(deep/amount,1.88)*height*.13;
+     const tilt=side*(q*3.8+deep*(mobile?7:5.6));
      if(!b.parentNode)rack.append(b);
      shown.add(b);
      b.tabIndex=i===0?0:-1;
@@ -477,7 +471,7 @@ F.bindings.game=el=>{
      b.style.width=width+'px';b.style.height=height+'px';
      b.style.zIndex=String(32-Math.floor(d*2));
      b.style.transform='translate3d('+(x-width/2)+'px,'+y+'px,0) scale('+scale+') rotate('+tilt+'deg)';
-     mark(b,'--fade',Math.min(.65,.12*q+deep*.058).toFixed(3))
+     mark(b,'--fade',Math.min(.65,.225*q+deep*.101).toFixed(3))
    }
    for(const child of [...rack.children])if(!shown.has(child))child.remove();
    mark(board,'--wide',w+'px');mark(board,'--tall',height+'px')
@@ -493,7 +487,6 @@ F.bindings.game=el=>{
        update($('span',previous),prev.arche);previous.setAttribute('aria-label','前因 '+prev.arche);
        update($('span',following),neighbor.arche);following.setAttribute('aria-label','后果 '+neighbor.arche);
        previous.onclick=()=>choose(prev.id,true);following.onclick=()=>choose(neighbor.id,true);
-       $('span',picked).innerHTML=code(c)||esc(c.arche);
        picked.setAttribute('aria-label','打开'+c.arche+'的人物卡');
        $$('.domain-key',domains).forEach((b,i)=>b.setAttribute('aria-pressed',families[i].domain===c.domain));
        select.value=c.domain;
@@ -511,7 +504,6 @@ F.bindings.game=el=>{
         line.getAnimations().forEach(a=>a.cancel());
         animate(line,[{clipPath:'inset(0 0 86% 0)',opacity:.2,translate:'0 6px'},{clipPath:'inset(0)',opacity:1,translate:'0 0'}],{duration:415})
       }
-      info()
     }
  }
  const choose=(id,written,night=0)=>{
@@ -612,7 +604,7 @@ F.bindings.music=el=>{
  const buttons=$$('.playlist51 button',el),art=$('.music-layout',el),stamp=$('.lp-name h1',el);
  el.classList.add('listen');
  stamp.innerHTML='止焰息流<span>四首作品</span>';
- $('.lp-name a',el).innerHTML='网易云音乐'+icon('out');
+ $('.lp-name a',el).innerHTML='网易云'+icon('out');
  const meter=$('p',title);
  const readout=dom('span','tick-time');
  const minsec=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60));
@@ -756,7 +748,7 @@ F.bindings.music=el=>{
 'use strict';
 const F=window.Folio,{$,$$,dom,url,items,esc,leaf}=F;
 const map=new Map(),names={
- report:'view sector reason',editorial:'story reason column',posters:'print',culture:'voice split',book:'focus',video:'t',
+ report:'view sector reason',editorial:'story reason column',posters:'print',video:'t',
  bili:'clip sort',mv:'film pair t',film:'t',class:'animal part answer',activities:'issue',emotion:'word response',
  product:'mode',game:'mode person night',music:'track'
 };
@@ -785,11 +777,6 @@ const capture=(id,p)=>{
  }else if(id==='posters'){
     const k=F.prints.indexOf(val('print'));if(k<0)return;
     src=F.studioPrints.art[k][0];label=F.studioPrints.prints[k][2]
- }else if(id==='culture'){
-    const k=n('voice')-1;if(!F.studioPrints.voice[k])return;
-    src=F.studioPrints.voice[k][0];label=F.studioPrints.checks[k][0]
- }else if(id==='book'){
-    label=F.bookProof.zones[n('focus')]?.[0]||label
  }else if(id==='bili'){
     const p=window.publicBili21.find(q=>q.id===val('clip'));
     if(!p)return;
@@ -820,6 +807,7 @@ const capture=(id,p)=>{
  if(link)link.href=itemAt.href
 };
 F.chosenPrint=state;
+F.keepPrint=key=>capture('posters',new URLSearchParams({print:key}));
 const remember=e=>{
  const id=F.id,el=e.target.closest?.('.scene');
  if(!e.isTrusted||!el||el.id!==id||!names[id]||!e.target.closest('button,a,input,select,[role=slider],.arc-hand'))return;

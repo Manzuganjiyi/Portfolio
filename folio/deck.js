@@ -47,7 +47,7 @@
   notes.className = 'liner-link desk-link';
   notes.type = 'button';
   notes.setAttribute('data-notes','');
-  notes.innerHTML = '《潮信》制作说明'+window.Folio.icon('more');
+  notes.innerHTML = '制作手记'+window.Folio.icon('more');
   const description = oldCopy.querySelector(':scope > p:not(.annotation)');
   window.Folio.notes.music=['潮信 · Tidings','<section><h3>两个主唱</h3>'+(description?.outerHTML||'')+'</section><section><h3>其他曲目</h3><p>'+tracks.slice(1).map((t,i)=>'<a href="#project/music?track='+(i+2)+'" class="line-link">'+t.title+window.Folio.icon('arrow')+'</a>').join(' ')+'</p></section>','止焰息流　/　AI 音乐'];
   oldCopy.hidden = true;

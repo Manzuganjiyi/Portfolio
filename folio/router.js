@@ -23,6 +23,7 @@ try{document.documentElement.classList.toggle('still',localStorage.getItem('ren-
 function setMotion(){
  const state=quiet();
  motion.setAttribute('aria-pressed',state);motion.title=motion.ariaLabel=mediaMotion.matches?'已跟随系统减弱动效':state?'开启动效':'减弱动效';
+ motion.dataset.hint=state?'已减弱动效':'减弱动效';
  document.dispatchEvent(new Event('motion-changed'));
  if(state)transition?.finish()
 }
@@ -33,18 +34,13 @@ motion.onclick=()=>{
  setMotion();F.announce(quiet()?'已减弱动效':'已开启动效')
 };
 mediaMotion.addEventListener('change',setMotion);setMotion();
-const folder=groups.map(([title,rows],g)=>'<div class="part" data-part="'+g+'">'+
- stageLink(rows[0][0],title,'part-name')+'<div class="ticks">'+rows.map(([id,label])=>
+const folder=groups.map(([title,rows],g)=>'<div class="part" data-part="'+g+'" role="group" aria-label="'+esc(title)+'"><div class="ticks">'+rows.map(([id,label])=>
  '<a draggable="false" data-tick="'+id+'" aria-label="'+esc(label)+'" href="'+url(id)+'"></a>').join('')+'</div></div>').join('');
-rail.innerHTML=folder+'<button class="mobile-index" data-index></button>';
+rail.innerHTML=folder+'<button class="mobile-index" data-index aria-label="作品索引"></button>';
 const ticks=$$('[data-tick]');
-const tutor=dom('div','browse-signal','<svg viewBox="0 0 52 20" aria-hidden="true"><path d="M0 10 C15 -10 37 30 52 10"/><path d="M0 10 C15 30 37 -10 52 10"/><circle cx="26" cy="10" r="3.3"/></svg><span>滚轮浏览，也可左右拖动</span>');
-tutor.setAttribute('aria-hidden','true');
-$('.topbar').append(tutor);
-let tutorial=false;
-function understood(){
- if(tutorial)return;tutorial=true;tutor.classList.add('away')
-}
+const tutor=dom('span','rail-intro','<span>滚动或拖动浏览</span><span>滑动浏览</span>');
+tutor.setAttribute('aria-hidden','true');dock.append(tutor);
+function understood(){tutor.classList.add('used')}
 const pointer=dom('i','reading-marker');pointer.setAttribute('aria-hidden','true');rail.append(pointer);
 let centers=[];
 function makeScale(){
@@ -57,21 +53,12 @@ function position(i,j=i,k=0){
  const x=centers[i]+((centers[j]??centers[i])-centers[i])*k;
  pointer.style.transform='translate3d('+x.toFixed(2)+'px,0,0)';
  pointer.style.opacity=String(j>=centers.length?1-k:1);
- if(!tutorial&&i>=1)understood();
- else if(!tutorial&&i>=0){
-   const c=$('circle',tutor);c.setAttribute('cx',26+Math.sin(k*6.28)*16);c.setAttribute('cy',10+Math.sin(k*6.28)*5)
- }
+
 }
 function placeMarker(){position(items.findIndex(t=>t.id===F.id))}
 new ResizeObserver(makeScale).observe(rail);
 document.fonts.ready.then(makeScale);
 makeScale();
-$$('.part-name').forEach((p,i)=>{
- const id=groups[i][1][0][0];
- p.onpointerenter=e=>{if(e.pointerType==='mouse'&&!grab&&F.id==='home')F.previewCover(id,false,155)};
- p.onpointerleave=()=>{if(!grab)F.cancelPreview()};
- p.onfocus=()=>{if(p.matches(':focus-visible')&&F.id==='home')F.previewCover(id,true)}
-});
 function closeHint(){bloom();F.cancelPreview();hint.hidden=true;ticks.forEach(t=>t.classList.remove('seeking'))}
 function preview(i){
  let w=items[i];if(!w)return;bloom(i);
@@ -79,8 +66,7 @@ function preview(i){
  const r=ticks[i].getBoundingClientRect(),d=dock.getBoundingClientRect();
  if(hint.hidden||hint.dataset.id!==w.id){
   hint.dataset.id=w.id;
-  const sides=[items[i-1],items[i+1]].map(v=>v?.img?art(v):'<i></i>').join('');
-  hint.innerHTML='<div class="atlas-peek">'+sides+art(w)+'</div><div><span>'+pad(i+1)+'　'+w.group+'</span><b>'+w.title+'</b></div>';
+  hint.innerHTML='<div class="atlas-peek">'+art(w)+'</div><div><b>'+esc(w.title)+'</b></div>';
   hint.hidden=false;animate(hint,[{opacity:0,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:190});
  }
  hint.style.left=Math.max(0,Math.min(d.width-hint.offsetWidth,r.left+r.width/2-d.left-hint.offsetWidth/2))+'px';
@@ -132,7 +118,7 @@ function edgeTargets(id,prev,next){
    const el=$(selector,dock),forward=selector==='.next',label=$('span',el);
    el.dataset.dest=dest;
    el.ariaLabel=(forward?'向后浏览，':'向前浏览，')+pageName(dest);
-   label.textContent=id==='home'&&dest==='about'?'我的经历':id==='home'&&dest==='report'?'从图鉴开始':id==='contact'&&dest==='home'?'回到首页':stepName(dest)
+   label.textContent=id==='home'&&dest==='about'?'我的经历':id==='home'&&dest==='report'?'翻开图鉴':id==='contact'&&dest==='home'?'回到首页':stepName(dest)
  }
 }
 const stitch=dom('div','drift-context','<span></span><svg viewBox="0 0 68 16" aria-hidden="true"><path d="M0 8Q13 -3 34 8T68 8"/><path d="M0 8Q13 19 34 8T68 8"/><circle cx="34" cy="8" r="3"/></svg><span></span>');
@@ -142,7 +128,7 @@ function setSpread(pair){
  parked=pair;dock.classList.toggle('spread-open',!!pair);
  root.classList.toggle('open-water',!!pair);
  if(pair){
-    edgeTargets(F.id,...pair);tutor.hidden=true;
+    edgeTargets(F.id,...pair);
     stitch.firstChild.textContent=stepName(pair[0]);stitch.lastChild.textContent=stepName(pair[1])
  }else if(current)sync()
 }
@@ -165,22 +151,25 @@ F.rememberCurrent=anchor=>{
 function sync(){
  closeHint();const id=F.id,pos=order(id),item=find(id);
  root.dataset.case39=id;root.dataset.chapter=item?.gi??-1;
- if(!tutorial)tutor.hidden=['about','contact'].includes(id);
  $('#reader-title').textContent=pageName(id);
-  const running=$('.running-title');
-  running.hidden=!item;
-  if(item)running.innerHTML='<span>'+esc(item.group)+'</span><i></i><b>'+esc(item.id==='music'?'四首全曲':item.short)+'</b>';
-
- document.title=id==='home'?'任颢天 · 市场内容与项目协作':pageName(id)+' · 任颢天';
+ document.title=id==='home'?'任颢天 · 市场内容与独立创作':pageName(id)+' · 任颢天';
  $$('.topbar a').forEach(el=>{if(el.hash===url(id))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  const prev=pos>0?routes[pos-1]:id==='about'?'home':'about';
  const next=pos===routes.length-1?'home':pos<0?'contact':routes[pos+1];
  edgeTargets(id,...(parked||[prev,next]));
+ if(id==='home')F.coverTarget(cover.dataset.focus||'report');
  $$('.part',rail).forEach((p,i)=>p.classList.toggle('active',i===item?.gi));
  ticks.forEach((t,i)=>{if(t.dataset.tick===id)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
  placeMarker();
- $('.mobile-index').innerHTML=item?item.group+' <span>'+pad(pos)+' / '+items.length+'</span>':'作品索引 <span>'+items.length+'</span>';
+ const badge=$('.mobile-index');
+ badge.textContent=item?pad(pos)+' / '+items.length:'作品索引';
+ badge.setAttribute('aria-label',item?'第 '+pos+' 项，共 '+items.length+' 项，打开作品索引':'作品索引');
 }
+F.coverTarget=id=>{
+ if(F.id!=='home'||!find(id))return;
+ edgeTargets('home','about',id);
+ dock.dataset.picking=id==='report'?'no':'yes';
+};
 function step(dir){
  const el=$(dir>0?'.next':'.prev',dock);
  if(el.dataset.dest)resume(el.dataset.dest)
@@ -224,6 +213,8 @@ function groupLinks(){
  }).join('')+'</div></section>').join('')
 }
 index.innerHTML='<header class="drawer-top"><h2>作品索引 <sup>'+items.length+'</sup></h2><label class="catalog-search">'+icon('zoom')+'<input type="search" aria-label="搜索标题、方向或关键词" placeholder="搜索作品或关键词" spellcheck="false" autocomplete="off"></label><button data-dismiss>返回'+icon('close')+'</button></header><div class="cabinet"><div class="sample"></div><div class="catalog">'+groupLinks()+'<p hidden class="no-result" role="status">没有找到相关作品。<button>查看全部</button></p></div></div>';
+$('.drawer-top [data-dismiss]',index).before(motion);
+motion.hidden=false;
 function updateIndex(id){
  const sample=$('.sample',index),w=find(id);if(!w)return;
  $$('.catalog a').forEach(el=>el.classList.toggle('lit',el.dataset.choice===id));
@@ -242,13 +233,11 @@ $$('.catalog a').forEach(el=>{
 const finder=$('.catalog-search input');
 const aliases={
  report:'数据分析 产业地图 九城 薪资 白皮书 图表 人才研究 158',
- posters:'企业视觉 海报 设计 品牌 中秋 国庆 TTC 节日 文案',
- culture:'公开可接受 企业视觉 企业文化 海报 插画 漫画 设计 品牌 文案 TTC',
+ posters:'企业视觉 海报 品牌 中秋 国庆 TTC 节日 文案 公开可接受 企业文化 插画 漫画 设计 印刷 书籍 A4 单页 新书 易拉宝 1 号位的 AI 转型 1号位 预订',
  editorial:'白皮书 人才流动 跳槽 人工智能 技术报道 选题工具 文章 推文 稿件 编辑 公众号写作 Jev GPT-6 Astra',
  product:'文风分析 产品设计 AI 工具 朱自清 写作 网站',
  game:'恐怖游戏 互动叙事 角色卡 许愿 三符咒 人物卡 PLESHOSE',
  video:'路演 剪辑 字幕 团队 ChatCut 剪映 短片',
- book:'印刷 制作 设计 书籍 海报 A4 单页 新书',
  bili:'像我这样的人 嘉宾 AR AR Chalice Dota 2 填词 音频 Bilibili 剪辑',
  mv:'剪辑 视频 音乐 MV Frank Ocean Blood Orange',
  film:'应用心理 设计 短片 剪辑 成人初显期 心理科普',
@@ -327,14 +316,28 @@ function zoomTo(images,i=0){
  light={images,i};
  if(!zoom.open)zoom.showModal();
  const [src,caption]=images[i];
+ images.onSelect?.(i);
  zoom.innerHTML='<div class="zoom-top"><span>'+caption+'</span><button data-scale>放大原件 '+icon('zoom')+'</button><button data-dismiss aria-label="关闭原件">'+icon('close')+'</button></div>'+
  '<div class="zoom-scroll"><img alt="'+esc(caption)+'" src="'+esc(src)+'"></div>'+
  (images.length>1?'<footer><button data-zdir="-1" aria-label="上一张">'+icon('arrow')+'</button><span>'+pad(i+1)+' / '+pad(images.length)+'</span><button data-zdir="1" aria-label="下一张">'+icon('arrow')+'</button></footer>':'');
  const pane=$('.zoom-scroll'),button=$('[data-scale]');
+ let begin=null,moved=false;
+ pane.addEventListener('touchstart',e=>{
+   begin=images.length>1&&e.touches.length===1&&!pane.classList.contains('big')?e.touches[0]:null;moved=false;
+ },{passive:true});
+ pane.addEventListener('touchend',e=>{
+    if(!begin||!e.changedTouches[0])return;
+    const dx=e.changedTouches[0].clientX-begin.clientX,dy=e.changedTouches[0].clientY-begin.clientY;
+    if(Math.abs(dx)>46&&Math.abs(dx)>1.65*Math.abs(dy)){
+      moved=true;zoomTo(images,(i+(dx<0?1:-1)+images.length)%images.length)
+    }
+    begin=null
+ },{passive:true});
+ pane.ontouchcancel=()=>begin=null;
  const photo=$('img',pane);
  const measure=()=>{if(photo.naturalHeight>photo.naturalWidth*2.15)pane.classList.add('long-paper')};
  if(photo.complete)measure();else photo.addEventListener('load',measure,{once:true});
- pane.onclick=button.onclick=()=>{const big=pane.classList.toggle('big');button.innerHTML=(big?'适应屏幕':'放大原件')+icon('zoom');if(big)pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2};
+ pane.onclick=button.onclick=()=>{if(moved)return;const big=pane.classList.toggle('big');button.innerHTML=(big?'适应屏幕':'放大原件')+icon('zoom');if(big)pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2};
  $$('[data-zdir]').forEach(b=>b.onclick=()=>zoomTo(images,(i+Number(b.dataset.zdir)+images.length)%images.length));
  animate($('img',pane),[{opacity:0,scale:.96},{opacity:1,scale:1}],{duration:260});
  $('[data-dismiss]',zoom).focus({preventScroll:true})
@@ -378,6 +381,10 @@ function followIssue(id,params,from,source){
  return carried
 }
 function go(id,params={},replace=false){
+ if(['book','culture'].includes(id)){
+    const hash=F.restorePrint(pathOf(id,params));
+    id=idFor(hash);params=paramFor(hash)
+ }
  if(!routes.includes(id)&&id!=='about')return;
  const path=pathOf(id,followIssue(id,params,F.id,F.params));
  clearDialogs();
@@ -458,7 +465,7 @@ function turnBook(from,to){
 }
 function carryArtwork(from,to,edge){
  if(from!==cover||cover.dataset.focus!==to.id)return;
- const img=$('.cover-proof img'),selector=({editorial:'.news-fold.opened .drop-print',posters:'.sheet-fold[aria-pressed=true]',culture:'.versions',book:'.format-0 .artwork',product:'.real-app',game:'.fortune-table',video:'.ensemble',mv:'.pair-prints',film:'.moving-picture',bili:'.player-host',music:'.music-cover',activities:'.press-cuttings',class:'.name-tags'})[to.id];
+ const img=$('.cover-proof img'),selector=({editorial:'.news-fold.opened .drop-print',posters:'.print-triptych .print-cultural img',product:'.real-app',game:'.fortune-table',video:'.ensemble',mv:'.pair-prints',film:'.moving-picture',bili:'.player-host',music:'.music-cover',activities:'.press-cuttings',class:'.name-tags'})[to.id];
  if(!img||!selector||!img.naturalWidth)return;
  const dest=$(selector,to);if(!dest)return;
  const a=img.getBoundingClientRect(),b=dest.getBoundingClientRect(),area=stage.getBoundingClientRect();
@@ -539,7 +546,8 @@ function drift(id){
 }
 coast=F.coast=F.makeCoast({mount:openCase,activate:drift,position,onSpread:setSpread});
 function render(){
- const hash=location.hash;
+ const hash=F.restorePrint(location.hash);
+ if(hash!==location.hash)history.replaceState({...(history.state||{}),folio:'posters'},'',hash);
  let id=idFor(hash);
  if(id==='index'||id==='selected-work52'){if(current)return openIndex();id='home'}
  if(!routes.includes(id)&&id!=='about')id='home';

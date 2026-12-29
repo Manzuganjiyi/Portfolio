@@ -5,9 +5,7 @@ const groups=[
  ['TTC 工作',[
   ['report','AI 人才市场图鉴','行业图鉴','ttc-cover.webp','求职数据、图鉴与九城 AI 产业地图'],
   ['editorial','从图鉴到公众号','公众号','articles38/image-00.jpg','白皮书发布、跳槽专题，另有技术选题与稿件'],
-  ['posters','中秋与国庆','节日海报','atelier/moon.webp','TTC 节日海报的概念、文案与视觉设计'],
-  ['culture','公开可接受','企业文化','atelier/voice-2.webp','把四个工作场景写成四张企业文化海报'],
-  ['book','1 号位的 AI 转型','新书宣传','ttc-book-a4.png','从 A4 宣传页到易拉宝与演讲末页'],
+  ['posters','TTC 企业视觉','企业视觉','atelier/voice-1.webp','企业文化系列、新书预订物料与节日海报'],
   ['video','PICK ME 最终路演','路演视频','ttc-final-roadshow.jpg','从四支团队的现场发言剪出 52 秒成片']
  ]],
  ['独立影像',[

@@ -38,7 +38,7 @@ function migrate(){
  const person=p.get('person')||'0000018';
  switch(id){
    case'report': to(k<.54?'report':'editorial',k<.54?{view:'move',reason:p.get('reason')||0}:{reason:p.get('reason')||0});break;
-   case'editorial': if(k>.42)to('posters',{print:'meet'});else to('editorial',{story:'mobility'});break;
+   case'editorial': if(k>.42)to('posters',{print:'voice-1'});else to('editorial',{story:'mobility'});break;
    case'posters': to('culture',k<.48?{voice:2,comic:1}:{voice:2,split:50});break;
    case'culture': if(k<.36)to('culture',{voice:4});else to('book');break;
    case'book': if(k<.42)to('book',{format:2});else to('video',{t:23});break;
@@ -74,7 +74,7 @@ F.bindings.report=el=>{
  const topics=['图鉴第 7 页','图鉴第 22 页','产业地图研究稿','图鉴第 26 页'];
  const titles=['各赛道的招聘需求','年薪分布','九座城市，158 家企业','跳槽时看重什么？'];
  const refs=['企业占比和职位占比各按 100% 计。','图鉴第三章　/　年薪分位数','样本内按主要业务归类。','图 4.2　/　多选题，各项独立计算。'];
- const notes=['我参与了封面和内页排版，主要跟进前两章的数据核对和图表修改。','右页把三个学历放在同一条纵线上，可以逐档比较年薪。','我逐家核对企业的产品、总部和研发基地，再给地图写图签。','这张图后来用在了 11 月 13 日的公众号推送里。'];
+ const notes=['我核对前两章的数据、修改图表，也参与了封面和内页排版。','右页把三个学历放在同一条纵线上，可以逐档比较年薪。','我逐家核对企业的产品、总部和研发基地，再给地图写图签。','这张图后来用在了 11 月 13 日的公众号推送里。'];
  const folio=$('.chapter-index',book),page=$('.page-verso',book),side=$('.page-recto',book);
  const toIndex=()=>Math.max(0,['industry','pay','city','move'].indexOf(el.dataset.chart));
  const quick=dom('nav','pocket-index');quick.setAttribute('aria-label','翻阅图鉴');
@@ -292,10 +292,10 @@ F.startView.editorial=p=>where(p)/2;
 F.views.editorial=()=>{
  const titles=['AI 人才跳槽，<br>看重的都是什么？','《AI 人才市场图鉴》<br>行业白皮书正式发布','你醒啦，现在是<br>2009 年的一个午后'];
  const content=[
-   '<p>想换赛道的人比看重薪资的人多 1.7 个百分点。图鉴发布三天后，我们把第四章这张图单独写成了一篇推送。</p>'+
+   '<p>图鉴发布三天后，我们用第四章的调查数据，写了一篇关于跳槽的推送。</p>'+
    '<a class="source-point" href="#project/report?view=move"><b></b><span></span>'+icon('arrow')+'</a>',
-   '<p>AI 行业里，哪类岗位招人最多？发布稿里，我们按行业、职能、学历、收入分了四段，求职者可以从自己关心的问题读起。</p><nav class="cutouts">'+['行业','职能','学历','收入'].map((s,i)=>'<button data-clipping="'+i+'">'+s+icon('zoom')+'</button>').join('')+'</nav>',
-   '<p>电脑刚开机，QQ 还挂在右下角，《植物大战僵尸》占满了屏幕。向日葵吐出一颗阳光，豌豆射手朝着右边，僵尸慢吞吞地走进草坪。</p><p class="mini-credit">GPT-6 Astra　·　开篇节选</p>'
+   '<p>哪类岗位招人最多？我们按行业、职能、学历和收入四个问题，整理了这份发布稿。</p><nav class="cutouts">'+['行业','职能','学历','收入'].map((s,i)=>'<button data-clipping="'+i+'">'+s+icon('zoom')+'</button>').join('')+'</nav>',
+   '<p>电脑刚开机，QQ 还挂在右下角，《植物大战僵尸》占满了屏幕。</p><p class="mini-credit">GPT-6 Astra　·　开篇节选</p>'
  ];
  const credit=['白皮书第四章','图鉴发布','技术选题'];
  const srcs=['image-00','image-03','image-16'];
@@ -309,9 +309,9 @@ F.views.editorial=()=>{
  ];
  const issue=(s,i)=>'<article class="news-fold" data-row="'+i+'"><h2><button data-press="'+s.id+'" aria-expanded="false"><time>'+s.date+'</time><span class="press-title">'+titles[i]+'</span><span class="column-name">'+credit[i]+'</span><i class="paper-plus">'+icon('more')+'</i></button></h2>'+
    '<div class="unroll"><div class="story-cut">'+insert(i,s)+'<div class="press-copy">'+content[i]+'<div class="in-print"><button data-action="readArticle" class="desk-link" data-id="'+s.id+'">读全文'+icon('arrow')+'</button><a class="desk-link" target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">微信原文'+icon('out')+'</a></div></div>'+inspect[i]+'</div></div></article>';
- const el=section('editorial','<div class="news-bed"><header class="desk-line press-top"><h1 id="news-name">TTC <i>/</i> 公众号</h1><div>选题、撰稿与发布</div>'+note('选题与改稿')+'</header>'+
+ const el=section('editorial','<div class="news-bed"><header class="desk-line press-top"><h1 id="news-name">TTC 公众号</h1>'+note('选题与改稿')+'</header>'+
    '<div class="press-issues">'+archive.map(issue).join('')+'</div>'+
-   '<div class="desk-line press-end"><button class="desk-link" data-action="jev"><span>写作样稿</span> Jev '+icon('arrow')+'</button><button class="desk-link" data-action="pitch">11.27 选题单'+icon('more')+'</button></div></div>');
+   '</div>');
  F.focusPrints(el);
  const rows=$$('.news-fold',el),point=$('.source-point',el),figure=$('.bar-proof',el),choices=$$('[data-press]',el);
  const locations=[0,.47,1];let story=-1,focus=0,previous=-1;
@@ -418,7 +418,7 @@ F.bindings.home=()=>{
  const shoot=dom('a','cover-insert insert-film',negative());
  shoot.href=F.url('mv');shoot.setAttribute('aria-label','对照 Best to You 里的两个镜头');shoot.draggable=false;
  const moon=dom('a','cover-insert insert-moon','<img src="'+F.studioPrints.art[0][0]+'" alt="">');
- moon.href=F.url('posters');moon.setAttribute('aria-label','看 TTC 节日海报');moon.draggable=false;
+ moon.href=F.url('posters');moon.setAttribute('aria-label','看 TTC 企业视觉');moon.draggable=false;
  const moonArt=$('img',moon);moonArt.setAttribute('fetchpriority','low');moonArt.draggable=false;
  book.prepend(shoot,moon);
  const strip=$('.samples',shoot);
@@ -435,7 +435,7 @@ F.bindings.home=()=>{
  };
  shoot.addEventListener('pointermove',pull);
  const tip=dom('span','proof-reader');
- const caption=dom('span','proof-reader','节日海报'+icon('out'));
+ const caption=dom('span','proof-reader','企业视觉'+icon('out'));
  shoot.append(tip);moon.append(caption);
  function updateTip(k){
    const time=sec=>pad(Math.floor(sec/60))+':'+pad(sec%60);
@@ -459,7 +459,7 @@ F.bindings.home=()=>{
     const song=F.chosenPrint('music');
     if(song){
        const player=$('.now-playing',page);player.href=song.href;
-       $('img',player).src=song.src;$('em',player).textContent=song.label;
+       player.title='听 '+song.label;
        player.setAttribute('aria-label','听 '+song.label)
     }
   }

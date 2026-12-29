@@ -387,7 +387,7 @@ F.views.emotion=()=>{
 'use strict';
 const F=window.Folio,{$,$$,icon,section,link,animate,esc}=F;
 const cv=[
- ['2026','TTC　市场内容与项目协作','参与 AI 人才图鉴的数据整理和图表制作，跟进白皮书发布与衍生选题。设计节日、企业文化和新书宣传物料，剪辑路演视频。',[['图鉴','report'],['推送','editorial'],['海报','posters'],['企业文化','culture'],['新书','book'],['路演','video']]],
+ ['2026','TTC　市场内容与项目协作','参与 AI 人才图鉴的数据整理和图表制作，跟进白皮书发布与衍生选题。制作企业文化海报、新书宣传物料，剪辑路演视频。',[['图鉴','report'],['推送','editorial'],['企业视觉','posters'],['路演','video']]],
  ['2026.05 — 08','腾讯云雀　情绪模型训练员','撰写和标注 600 余条情绪语料，评测模型对情绪的理解。',[['评测方法','emotion']]],
  ['2025.09 — 2026.02','夷陵区青少年成长中心　中心助理','对接学校，协助筹备心理教师专项培训和绘本工作坊。',[['活动组织','activities']]],
  ['2025.09 — 2026.02','宜昌市东湖初中','与苏州实习同属学校心理工作，承担了课程教学、个体辅导和团体活动。',[['课堂试讲','class']]],
@@ -396,7 +396,7 @@ const cv=[
 ];
 const links=rows=>rows.map(([title,id])=>'<a href="'+F.url(id)+'">'+title+icon('out')+'</a>').join('');
 const education='<div class="schools"><h2>教育经历</h2><p><time>2024.09 — 2027.06（预计）</time><b>江汉大学</b> 应用心理硕士在读</p><p><time>2019.09 — 2023.06</time><b>南京师范大学</b> 应用心理学学士</p></div>';
-const basics='<div class="own-practice"><h2>个人创作</h2><p>我独立开发了写作工具「笔搭子」和互动叙事作品「三符契」，也在 B 站做 Dota 2 相关视频，累计播放 45.7 万。</p><nav>'+links([['笔搭子','product'],['三符契','game'],['B 站视频','bili']])+'</nav></div>';
+const basics='<div class="own-practice"><h2>个人创作</h2><p>独立开发「笔搭子」和「三符契」，也为 Dota 2 选手填词、剪视频。B 站选录的 '+window.selection62.count+' 支投稿共播放 '+window.selection62.wan+' 万次。</p><nav>'+links([['笔搭子','product'],['三符契','game'],['B 站视频','bili']])+'</nav></div>';
 F.views.about=()=>{
  const el=section('about','<div class="biography"><div class="summary"><span class="label">任颢天　/　经历</span><h1>市场内容与项目协作</h1><div class="contact-line">'+F.email()+'</div>'+education+basics+
  '<div class="bio-bottom"><button class="line-link" data-print>打印经历 / 存为 PDF'+icon('out')+'</button>'+link('联系我','contact')+'</div></div>'+
@@ -423,7 +423,7 @@ F.views.contact=()=>{
  }).join('');
  const el=section('contact','<div class="letter-close"><svg class="closing-waves" preserveAspectRatio="none" viewBox="0 0 1440 320" aria-hidden="true">'+waves+'</svg>'+
  '<a class="fold-mail" href="mailto:rhtpsy@163.com" aria-label="写一封邮件"><svg viewBox="0 0 248 164" aria-hidden="true"><path class="paper-back" d="M3 3h242v158H3z"/><path class="lid" d="M3 3h242L124 98Z"/><g class="stationery"><path d="M24 15h200v110H24z"/><path d="M44 38h74M44 53h149M44 67h126" fill="none" stroke="var(--green)"/></g><path class="paper-front" d="M3 3l121 95L245 3v158H3z"/><path d="M3 161l97-82m145 82-97-82"/></svg></a>'+
- '<div class="address"><h1>联系任颢天</h1>'+F.email()+'<div class="close-tools">'+link('查看经历','about')+'<button class="line-link" data-index>作品索引'+icon('list')+'</button></div></div></div>'+
+ '<div class="address"><h1>联系任颢天</h1>'+F.email()+'</div></div>'+
  '<div class="other-places">'+channels.map(([k,name,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><span>'+k+'</span><b>'+name+'</b>'+icon('out')+'</a>').join('')+'</div>');
  F.enter.contact=()=>{
   animate($('.fold-mail',el),[{opacity:0,transform:'translate(-70px,-50px) rotate(-20deg)'},{opacity:1,transform:'rotate(-6deg)'}],{duration:980,delay:140,fill:'backwards'});

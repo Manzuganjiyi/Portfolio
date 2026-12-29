@@ -9,7 +9,7 @@ const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 const series=[...items,{id:'contact'}];
 // First number = room for the actual activity; second = distance to the
 // adjoining work. One continuous coordinate, reversible down to the pixel.
-const span={report:[.91,.43],editorial:[.58,.45],posters:[1.11,.40],culture:[.82,.42],book:[.82,.43],
+const span={report:[.91,.43],editorial:[.58,.45],posters:[0,.43],
  video:[1.31,.45],bili:[1.36,.43],mv:[.81,.43],film:[1.18,.40],class:[.84,.43],activities:[.54,.43],
  emotion:[.54,.39],product:[.78,.46],game:[1.88,.45],music:[.18,.44],contact:[0,0]};
 let startAt=0;
@@ -27,7 +27,7 @@ const locate=x=>{
 };
 const bound=(v,a=0,b=1)=>clamp(v,a,b);
 const measure=(entry,value)=>entry.range?clamp((value-entry.a)/entry.range):0;
-const leadPrints={report:['image-00','meet','moon'],editorial:['comic','draft-2','voice-2','join','way','axis'],posters:['voice-4','ttc-book-a4','ttc-book-banner','talk'],mv:['image27','image26','image25'],film:['image33','image34'],product:['tide']};
+const leadPrints={report:['image-00','voice-1'],editorial:['moon','voice-1','ttc-book-a4'],posters:['ttc-final-roadshow'],mv:['image27','image26','image25'],film:['image33','image34'],product:['tide']};
 const marks=['M20 63 42 17 64 63ZM23 48h38','M30 13a24 24 0 1 0 25 39A27 27 0 0 1 30 13Z','M42 10l7 21L70 38 49 45 42 66 35 45 14 38 35 31Z','M42 7 67 37 42 68 17 37ZM42 24l10 13-10 14-10-14Z','M16 36c10-18 42-18 52 0-10 18-42 18-52 0Z M36 36a6 6 0 1 0 12 0 6 6 0 0 0-12 0','M10 31q10-9 21 0t21 0 21 0 M10 41q10-9 21 0t21 0 21 0','M42 8v56M14 36h56M24 18l36 36M60 18 24 54'];
 F.nightMark=i=>'<svg viewBox="0 0 84 76" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="'+marks[i-1]+'"/></svg>';
 const cuts={video:['ttc-final-roadshow',0,5,15,23,33,42,7,24,36],mv:['best-to-you',0,28,56,80,104,136,148,184,20,100,168,4,32,44,120,192,196,200],film:['twenty',0,20,55,105,90,125,175,260,65,160,270]};
@@ -83,7 +83,6 @@ F.makeCoast=({mount,activate,position})=>{
    }
    el.style.setProperty('--depth',depth.toFixed(4));
    el.style.setProperty('--travel',k.toFixed(4));
-   if(s.id==='culture'||s.id==='book')el.style.setProperty('--read',progress.toFixed(4));
    el.style.zIndex=active?'2':'1';
    if(active&&!mapping&&(!flight||flight.hand||d<.95)){
      el.flowAt?.(progress,{moving:!stopped,interactive:!flight||flight.hand,settled:stopped,k,hand:settlingHand||!!impulse||dragging||!!flight?.hand,dir:lastDir});
@@ -192,7 +191,7 @@ F.makeCoast=({mount,activate,position})=>{
      const position=panes.get(l.id)?.restAt?.(m,dir,measure(l,startX));
      if(Number.isFinite(position))goal=l.a+l.range*clamp(position);
      else{
-       const divisions={editorial:2,book:3,bili:5,mv:3,activities:2,emotion:2,game:7}[l.id];
+       const divisions={editorial:2,bili:5,mv:3,activities:2,emotion:2,game:7}[l.id];
        const here=panes.get(l.id);
        if(divisions&&!(l.id==='mv'&&!here?.matching?.())&&!(l.id==='game'&&!here?.inMap?.())){
          const k=Math.round(m*divisions);
@@ -278,7 +277,7 @@ F.makeCoast=({mount,activate,position})=>{
      }
      const next=at(id);if(!next)return;
      const following=track[next.i+1];
-     if(following&&live&&['editorial','posters','culture','book','product'].includes(following.id)&&!panes.has(following.id)){
+     if(following&&live&&['editorial','posters','product'].includes(following.id)&&!panes.has(following.id)){
        focus(following.id)
      }
      if(live&&id==='game')panes.get('game')?.prepareCards?.();

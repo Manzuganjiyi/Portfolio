@@ -110,7 +110,7 @@ function compose(el,title,credit,kind){
 // Each face on the opening slate is sampled from its own speaking time.
 // Crossing a take advances only that source. Choosing it plays at that time.
 F.bindings.video=el=>{
- const d=compose(el,'<em>PICK ME</em> 最终路演','现场剪辑、字幕包装与改版','showcase');
+ const d=compose(el,'<em>PICK ME</em> 最终路演','TTC','showcase');
  const {box,f,v,workspace,main,work}=d;
  const groups=f.cuts.slice(1,5),start=[5,15,23,33];
  const cast=dom('div','ensemble',groups.map(([t,n],i)=>
@@ -136,7 +136,7 @@ F.bindings.video=el=>{
  const intro=(n=-1)=>{
    const c=n+1;
    update($('strong',extra),n<0?'四支团队':f.cuts[c][1]);
-   update($('p',extra),n<0?'我对着转写稿选出四段发言，再回到现场录音里找切点，把每个人讲的重点标进字幕。':f.cuts[c][2]);
+   update($('p',extra),n<0?'我从四支团队的路演里各选一段发言，对照录音剪辑，再配上重点字幕。':f.cuts[c][2]);
    keys.forEach((b,i)=>b.setAttribute('aria-pressed',i===c));
  };
  const appear=flag=>{
@@ -398,14 +398,7 @@ F.bindings.film=el=>{
 const F=window.Folio,{$,$$,section,dom,esc,pad,animate,note,icon}=F;
 const {posts,picks,fields,count,display,watchable,address,extra,mv}=F.channel;
 const {update,clamp,pct,mark,roll}=F.desk;
-const sketches={
- BV1CK421h7iW:'我把词写成了 Chalice 的独白。比赛打完，他也想知道，坐在屏幕前的人能不能理解他。',
- BV16t421K7ZB:'我给 Chalice 写了第二个角色。他受邀赴宴，入席后却被人质疑。我用 ACE 虚拟歌姬的雀河音色做人声。',
- BV1UH4y1r75b:'我把 Azure Ray 的队名缩写念了两遍，取名《AR AR》。熟悉“小象”这个梗的观众，看到歌名就能猜到我改了哪首歌。',
- BV1G1b26FEh6:'录了 4 分 57 秒的赛后评论，从 fy 的表现聊到 TI8 整支队伍。这支视频下面有 353 条评论。',
- BV1Vx4y1a7SE:'这首写给 Azure Ray 的三号位。投稿时我还在简介里给它起了另一个名字，叫“布雷顿阵线联盟”。',
- BV1dr421T7vF:'这段只剪了 13 秒，是六支里最短的一支。300 次转发，22 枚投币。'
-};
+const source=window.selection62;
 const short=['像我这样的人','嘉宾','AR AR','fy 和 TI8','三号位阵线联盟','森贝儿洗澡'];
 const lookup=id=>picks.find(p=>p.id===id);
 const title=p=>short[picks.indexOf(p)]||extra[p.id]?.[0]||p.title;
@@ -413,19 +406,18 @@ const sorted=k=>picks.slice().sort((p,q)=>count(q[k]??-1)-count(p[k]??-1));
 const byKey=p=>Math.max(0,fields.findIndex(([n])=>n===(p.get('sort')||p.get('metric'))));
 F.startView.bili=p=>Math.max(0,sorted(fields[byKey(p)][0]).findIndex(v=>v.id===(p.get('clip')||picks[0].id)))/5;
 F.views.bili=()=>{
- const band=p=>'<button class="competitor" data-feature="'+p.id+'" data-chase><img referrerpolicy="no-referrer" draggable="false" alt="" src="'+esc(p.image)+'"><span class="band-order"></span><b>'+esc(title(p))+'</b><span class="band-v"></span></button>';
+ const band=p=>'<button class="competitor" data-feature="'+p.id+'" data-chase><img referrerpolicy="no-referrer" draggable="false" alt="" src="'+esc(p.image)+'"><b>'+esc(title(p))+'</b><span class="band-v"></span></button>';
  const el=section('bili',
    '<div class="channel-studio">'+
    '<header class="broadcast"><h1><a href="'+address+'" target="_blank" rel="noopener noreferrer">拟态型满足感极意 '+icon('out')+'</a></h1>'+
-   '<div class="account-sum"><b>45.7<em>万</em></b><span>累计播放</span></div>'+
-   '<div class="air-credit"><span class="responsibility">填词、声音制作、剪辑、封面和账号运营由我独立完成</span><button class="listen-again"></button></div>'+note('制作记录')+'</header>'+
+   '<button class="collection" data-action="archive" aria-label="查看 '+source.count+' 支选录视频，共播放 '+display(source.total)+' 次" title="'+source.day+' · 共播放 '+display(source.total)+' 次"><span>'+source.count+' 支选录</span><i></i><span>'+source.wan+' 万播放</span>'+icon('list')+'</button>'+note('制作记录')+'</header>'+
    '<div class="on-air"><div class="season">'+picks.map(band).join('')+
    '<div class="screening"><div class="player-host"></div></div></div></div>'+
    '<div class="broadcast-info"><div class="title-credit"><div><span></span><time></time></div><h2></h2></div>'+
      '<p></p><a target="_blank" rel="noopener noreferrer" class="desk-link">B 站观看'+icon('out')+'</a></div>'+
    '<div class="account-desk">'+
      '<div class="readership" aria-label="按数据重排六支投稿">'+fields.map(([key,s],i)=>'<button data-rank="'+i+'"><strong></strong><span>'+s+'</span><i></i></button>').join('')+'</div>'+
-     '<div class="account-menu"><button class="desk-link" data-action="archive">'+posts.length+ ' 支投稿'+icon('list')+'</button><span class="portable-total">累计播放 45.7 万</span><span>截至 2026.12.26</span></div>'+
+     '<div class="account-menu"><button class="listen-again"></button></div>'+
    '</div></div>');
  const season=$('.season',el),stage=$('.screening',season),info=$('.broadcast-info',el),well=$('.player-host',stage);
  const bands=$$('[data-feature]',el),opts=$$('[data-rank]',el),stat=$('.readership',el);
@@ -442,14 +434,13 @@ F.views.bili=()=>{
    for(const b of bands)b.classList.toggle('counterpart',b.dataset.feature===contrast?.id);
    stat.classList.toggle('with-peer',!!contrast);
    if(!contrast||v==null){
-     compare.disabled=true;compare.removeAttribute('aria-label');update(compare,chosen?.date?.replaceAll('-','.')+' 投稿');return
+     compare.disabled=true;delete compare.dataset.peer;compare.removeAttribute('aria-label');update(compare,chosen?.date?.replaceAll('-','.')+' 投稿');return
    }
    compare.disabled=false;
-   const diff=count(v)-count(contrast[key]),isView=i===0;
-   const delta=isView?(Math.abs(diff)/10000).toFixed(1).replace(/\.0$/,'')+' 万':display(Math.abs(diff));
-   const word=diff===0?'和《'+title(contrast)+'》的'+label+'量相近':'比《'+title(contrast)+'》'+(diff>0?'多':'少')+(isView?'约':'')+' '+delta+' '+units[i];
-   const caption='《'+title(chosen)+'》'+word;
-   if(compare.textContent!==caption){
+   const diff=count(v)-count(contrast[key]),delta=display(Math.abs(diff));
+    const caption=diff===0?'与《'+title(contrast)+'》'+label+'相同':'比《'+title(contrast)+'》'+(diff>0?'多':'少')+' '+delta+' '+units[i];
+   if(compare.textContent!==caption||compare.dataset.peer!==contrast.id){
+       compare.dataset.peer=contrast.id;
       compare.innerHTML='<span>'+esc(caption)+'</span>'+icon('arrow');
       compare.setAttribute('aria-label',caption+'，查看'+contrast.name)
    }
@@ -475,8 +466,8 @@ F.views.bili=()=>{
      const p=picks[i],n=next.indexOf(p),selected=chosen.id===p.id;
      b.style.order=n;
      b.hidden=selected;
-     update($('.band-order',b),pad(n+1));
-     update($('.band-v',b),display(p[key]));
+     update($('.band-v',b),p[key]>=1e4?(p[key]/1e4).toFixed(2)+'万':display(p[key]));
+     b.title=friendly+' '+display(p[key]);
      b.setAttribute('aria-label','查看'+p.name+'，'+friendly+' '+display(p[key]));
      mark(b,'--value',pct(count(p[key])/top))
    }
@@ -508,7 +499,7 @@ F.views.bili=()=>{
     const h=$('.title-credit h2',el);
     update($('.title-credit span',el),p.theme||p.kind);update($('.title-credit time',el),p.date.replaceAll('-','.'));
     update(h,p.name);h.classList.toggle('wide-title',p.name.length>8);
-    update($('.broadcast-info p',el),sketches[p.id]||p.decision||p.title);
+    update($('.broadcast-info p',el),p.decision||p.title);
     $('a',info).href=p.url;
     setMark();
     if(position&&season.clientWidth>650&&!F.quiet()){
@@ -533,6 +524,7 @@ F.views.bili=()=>{
     b.addEventListener('pointerleave',()=>compareWith(metric))
   });
  const choose=(n,move=true)=>{
+    el.dataset.comparing='true';
     const k=clamp(n,0,5);
     if(k===metric&&move)return;
     metric=k;setMark(move);
@@ -574,7 +566,7 @@ F.views.bili=()=>{
  };
  el.comparison=()=>({post:chosen,metric});el.measureBy=i=>choose(i);
  el.loadFilm=()=>{if(!chosen)set(picks[0].id)};
- F.routes.bili=()=>{metric=byKey(F.params);set(F.params.get('clip')||picks[0].id);setMark()};
+ F.routes.bili=()=>{metric=byKey(F.params);el.dataset.comparing=String(metric>0);set(F.params.get('clip')||picks[0].id);setMark()};
  const stop=()=>{
    $('iframe',well)?.remove();const b=$('.watch-bili',well);if(b)b.inert=false;
    markPlaying(false)

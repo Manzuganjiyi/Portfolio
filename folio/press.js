@@ -79,7 +79,7 @@ function finding(mode,i){
  if(mode===3){const [n,p]=motives[i];return '<strong>'+p.toFixed(1)+'%</strong> 的受访者提到<span class="keep-words">「'+n+'」。</span>'}
  if(mode===0){
   const [name,a,b]=industries[i],d=+(b-a).toFixed(1);
-  return '<b>'+name+'</b>的职位占比较企业占比'+(d<0?'低':'高')+' <strong>'+Math.abs(d)+'</strong> 个百分点。'
+  return '<b>'+name+'</b>的职位占比，<wbr><span class="reading-compare">比企业占比'+(d<0?'低':'高')+' <strong>'+Math.abs(d)+'</strong> 个百分点。</span>'
  }
  if(mode===1){
   const [k,a,b,c]=salary[i];
@@ -317,64 +317,5 @@ F.views.editorial=()=>{
   if(a&&!F.params.has('notes'))read(a.id)
  };
  return el
-};
-})();
-/* The loupe tracks the same content in the two print files, at their original positions. */
-(() => {
-'use strict';
-const F=window.Folio,{$,$$,icon,section,head,note,animate,tabs,mark}=F;
-const sheets=[['assets/ttc-book-a4.png','A4 宣传页'],['assets/ttc-book-banner.png','易拉宝']];
-const projection=['assets/atelier/talk.webp','谭亮 · 1 号位的 AI 转型　/　演讲末页'];
-const zones=[
- ['整版','单页拿在手里读，易拉宝在几步外看。到了演讲末页，我把预订入口放大，留在投影右侧。'],
- ['书名与卖点','易拉宝把书名放大到接近半幅宽，让“九问定方向，90 天打胜仗”紧接在书名下面。',[.039,.075,.915,.39],[.043,.076,.908,.386]],
- ['作者介绍','手持单页先读作者、后下单。换到易拉宝，把长段介绍移到底部，给预订入口腾出更高的位置。',[.04,.55,.91,.27],[.035,.712,.925,.266]],
- ['预订入口','单页上，两个入口并排收在页尾。易拉宝里，二维码移到作者介绍上方，现场扫码不用弯腰。',[.04,.847,.918,.13],[.04,.596,.92,.113]]
-];
-F.notes.book=['新书预订的三种场景',
- '<section><h3>营销沟通</h3><p>我给谭亮老师的新书《1 号位的 AI 转型》整理营销沟通建议，根据团队反馈调整宣传重点。书封、作者照片沿用项目已有素材。</p></section>'+
- '<section><h3>单页和现场展架</h3><p>两份物料都要讲清读者是谁、书里提供什么、如何预订。单页可以拿近了读，易拉宝要先让人从远处认出书名。我做了两种版式，调整二维码和介绍的顺序，导出印刷 PDF。</p></section>'+
- '<section><h3>演讲末页</h3><p>演讲结束时，观众还需要看清预约入口。我把宣传页改成 16∶9 的投影版式，把书封、作者照片、文案和二维码分成可单独替换的对象，方便下一场改动。</p><button class="lecture-slide" data-zoom="assets/atelier/talk.webp" data-caption="新书预订 · 演讲末页"><img src="assets/atelier/talk.webp" alt="演讲结束时的预订页面"></button></section>'+
- '<section><h3>预订跟进</h3><p>整理预订信息，和同事核对宣传版本、对应的预订入口和交付文件。</p></section>',
- 'TTC　/　新书宣传与印刷'];
-F.bookProof={sheets,projection,zones};
-F.views.book=()=>{
- const el=section('book',head('book','我负责新书宣传页、易拉宝和印刷文件，参与营销方案讨论，也把物料改成了演讲结束时投放的页面。',note('营销与交付'))+
- '<div class="print-table">'+sheets.map(([src,k],i)=>
- '<button class="sheet-piece sheet-'+i+'" data-sheet="'+i+'" aria-label="放大'+k+'"><div class="original-print">'+F.printImage(src,'《1 号位的 AI 转型》'+k)+'<span class="focus-box" hidden></span></div><span class="print-name">'+k+icon('zoom')+'</span></button>').join('')+
- '<div class="print-detail"><span class="eyebrow">从纸张到投影</span><button class="lecture-slide" aria-label="放大演讲末页">'+F.printImage('assets/leaf/talk.webp','演讲结束时的预订页')+'<span>演讲末页'+icon('zoom')+'</span></button><div class="magnified" hidden><div></div><div></div></div>'+
- '<h2>从手里到会场</h2><p></p></div></div>'+
- '<div class="print-tabs">'+tabs(zones.map(z=>z[0]),'data-loupe',0,'对比两种物料的信息位置')+'</div>');
- const targets=$$('.original-print',el),magnifier=$('.magnified',el),ending=$('.lecture-slide',el);
- F.focusPrints(el);
- ending.onclick=()=>F.zoom([...sheets,projection],2);
- function set(i){
-  mark($$('[data-loupe]',el),i);
-  el.loupe=i;
-  const current=zones[i];
-  magnifier.hidden=i===0;ending.hidden=!!i;
-  $('.print-detail h2',el).textContent=i?current[0]:'从手里到会场';
-  $('.print-detail p',el).textContent=current[1];
-  targets.forEach((t,j)=>{
-   const frame=$('.focus-box',t);
-   frame.hidden=!i;
-   t.classList.toggle('inspecting',!!i);
-   if(!i)return;
-   const [x,y,w,h]=current[2+j];
-   Object.assign(frame.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});
-   const part=magnifier.children[j];
-   part.style.backgroundImage=[sheets[j][0],F.leaf(sheets[j][0]),F.firstPrint(sheets[j][0])].map(url=>'url("'+url+'")').join(',');
-   part.style.backgroundSize=(100/w)+'% '+(100/h)+'%';
-   part.style.backgroundPosition=(100*x/(1-w))+'% '+(100*y/(1-h))+'%';
-   part.style.aspectRatio=(j?884/2200:1500/2104)*w/h;
-   part.setAttribute('aria-label',sheets[j][1]+'的'+current[0]);
-  });
-  animate($('.print-detail',el),[{opacity:.35,translate:'8px 0'},{opacity:1,translate:'0 0'}]);
- }
- el.inspect=(i)=>{if(el.loupe!==i)set(i)};
- $$('[data-sheet]',el).forEach((b,j)=>b.onclick=()=>F.zoom([...sheets,projection],j));
- $$('[data-loupe]',el).forEach((b,i)=>{b.onclick=()=>set(i);b.onfocus=()=>{if(b.matches(':focus-visible'))set(i)}});
- F.enter.book=({drift})=>!drift&&$$('.sheet-piece',el).forEach((b,j)=>animate(b,[{opacity:.05,translate:'0 20%',rotate:(j?-7:11)+'deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:730,delay:110+j*120,fill:'backwards'}));
- set(0);return el
 };
 })();
