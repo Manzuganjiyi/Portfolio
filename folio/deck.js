@@ -102,6 +102,7 @@
     index:active, t:audio.currentTime||0, playing:!audio.paused&&!audio.ended,
     progress:(audio.currentTime||0)/(audio.duration||tracks[active].duration)
   });
+  let previewAt=null;
   let lastPulse=0;
   function paintProgress() {
     const now=performance.now();
@@ -110,11 +111,12 @@
       document.dispatchEvent(new Event('sleeve-progress'));
     }
     const duration = Number.isFinite(audio.duration) ? audio.duration : tracks[active].duration;
-    const fraction = Math.min(1, Math.max(0, audio.currentTime / duration));
+    const cursor=previewAt??audio.currentTime;
+    const fraction = Math.min(1, Math.max(0, cursor / duration));
     seek.value = String(Math.round(fraction * 1000));
-    seek.setAttribute('aria-valuetext', formatTime(audio.currentTime) + ' / ' + formatTime(Math.round(tracks[active].duration)));
+    seek.setAttribute('aria-valuetext', formatTime(cursor) + ' / ' + formatTime(Math.round(tracks[active].duration)));
     deck.style.setProperty('--played51', (fraction * 100) + '%');
-    times[0].textContent = formatTime(audio.currentTime);
+    times[0].textContent = formatTime(cursor);
     times[1].textContent = formatTime(Math.round(tracks[active].duration));
   }
 
@@ -182,6 +184,7 @@
     if (index < 0 || index >= tracks.length) return;
     if (active !== index) {
       clearDelay();
+      previewAt=null;
       active = index;
       audio.src = 'assets/' + tracks[active].audio;
       error.hidden = true;
@@ -201,12 +204,19 @@
   };
   next.onclick = () => selectTrack(active + 1, !audio.paused);
   buttons.forEach((button, index) => { button.onclick = () => active===index&&!audio.paused?audio.pause():selectTrack(index,true); });
-  seek.oninput = () => {
-    const t = (Number.isFinite(audio.duration)?audio.duration:tracks[active].duration)*Number(seek.value)/1000;
-    if (audio.readyState===0&&audio.preload==='none'){audio.preload='metadata';audio.load()}
-    audio.currentTime=t;
+  // Range input updates the readout continuously. Commit a single byte-range seek on release.
+  seek.oninput=()=>{
+    previewAt=(Number.isFinite(audio.duration)?audio.duration:tracks[active].duration)*Number(seek.value)/1000;
     paintProgress();
   };
+  seek.onchange=()=>{
+    if(previewAt===null)return;
+    const t=previewAt;previewAt=null;
+    if(audio.readyState===0&&audio.preload==='none'){audio.preload='metadata';audio.load()}
+    audio.currentTime=t;paintProgress();
+  };
+  seek.addEventListener('pointercancel',()=>{previewAt=null;paintProgress()});
+  seek.addEventListener('blur',()=>{previewAt=null;paintProgress()});
   deck.querySelector('.volume51 input').oninput = (event) => {
     audio.volume = Number(event.currentTarget.value) / 100;
   };
