@@ -341,7 +341,9 @@ html.still #project-reader #stage #mv .study-frame img{transition:none}
 #detail .post-row b{text-wrap:pretty}
 #detail .post-row small{font-variant-numeric:tabular-nums}
 #detail .post-row>span{white-space:nowrap;font-variant-numeric:tabular-nums}
-#stage #bili .watch-bili .art-name{max-width:95%;margin-inline:auto;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;display:-webkit-box;overflow-wrap:anywhere}
+/* The title is already in the credit and the accessible play label.
+   A blocked or missing cover must not paint it under the play control. */
+#stage #bili .watch-bili .art-name,#stage #bili .watch-bili img[hidden]{display:none}
 #stage #bili .catalog-wait{position:absolute;inset:0;display:grid;gap:1.5rem;place-content:center;justify-items:center;color:var(--ink);font:450 var(--copy)/1.6 var(--cut)}
 #stage #bili .catalog-wait[hidden]{display:none}
 #stage #bili.catalog-loading .channel-studio{visibility:hidden}
