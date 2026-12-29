@@ -10,7 +10,7 @@ const series=[...items,{id:'contact'}];
 // First number = room for the actual activity; second = distance to the
 // adjoining work. One continuous coordinate, reversible down to the pixel.
 const span={report:[.91,.43],editorial:[.58,.45],posters:[0,.43],
- video:[1.31,.45],bili:[1.36,.43],mv:[.81,.43],film:[1.18,.40],class:[.84,.43],activities:[.54,.43],
+ video:[1.31,.45],bili:[1.36,.43],story:[1.68,.41],mv:[1.26,.43],film:[1.18,.40],class:[.84,.43],center:[.46,.41],activities:[.54,.43],
  emotion:[.54,.39],product:[.78,.46],game:[1.88,.45],music:[.18,.44],contact:[0,0]};
 let startAt=0;
 const track=series.map(({id},i)=>{
@@ -191,7 +191,7 @@ F.makeCoast=({mount,activate,position})=>{
      const position=panes.get(l.id)?.restAt?.(m,dir,measure(l,startX));
      if(Number.isFinite(position))goal=l.a+l.range*clamp(position);
      else{
-       const divisions={editorial:2,bili:5,mv:3,activities:2,emotion:2,game:7}[l.id];
+       const divisions={editorial:2,bili:5,mv:5,activities:2,emotion:2,game:7}[l.id];
        const here=panes.get(l.id);
        if(divisions&&!(l.id==='mv'&&!here?.matching?.())&&!(l.id==='game'&&!here?.inMap?.())){
          const k=Math.round(m*divisions);

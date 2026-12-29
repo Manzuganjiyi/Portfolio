@@ -16,7 +16,7 @@
   };
   deck.innerHTML = `
     <header class="player-title51">
-      <p>止焰息流</p>
+      <p>AI 音乐</p>
       <h2>${tracks[0].title}</h2>
     </header>
     <div class="wave51">

@@ -14,6 +14,7 @@ const historical={ttc:'report',practice:'class',psychology:'class',experience:'a
 const idFor=hash=>{
  const id=hash.split('?')[0].replace(/^#(project\/)?/,'')||'home';
  if(hash==='#video')return 'film';
+ if(id==='bili'&&paramFor(hash).get('clip')==='BV1s32HzMEy2')return 'story';
  return Object.hasOwn(historical,id)?historical[id]:id
 };
 const pageName=id=>find(id)?.title||({about:'经历',contact:'联系',home:'市场内容与项目协作'})[id]||'作品集';
@@ -218,11 +219,11 @@ motion.hidden=false;
 function updateIndex(id){
  const sample=$('.sample',index),w=find(id);if(!w)return;
  $$('.catalog a').forEach(el=>el.classList.toggle('lit',el.dataset.choice===id));
- const chosen=F.chosenPrint(id),target=chosen?.href||url(id);
+ const chosen=id==='mv'&&movieSearch()?movieSearch():F.chosenPrint(id),target=chosen?.href||url(id);
  if(sample.dataset.id===id&&sample.dataset.to===target)return;
  sample.dataset.id=id;sample.dataset.to=target;
  const picture=chosen?.src?'<img draggable="false" alt="" referrerpolicy="no-referrer" src="'+esc(F.leaf(chosen.src))+'">':art(w);
- const caption=chosen?'接着看　'+esc(chosen.label):w.desc;
+ const caption=chosen?(chosen.hint?'':'接着看　')+esc(chosen.label):w.desc;
  sample.innerHTML='<a href="'+esc(target)+'">'+picture+'<span>'+caption+icon('out')+'</span></a>';
  animate(sample.firstChild,[{opacity:.1,transform:'translateY(12px) rotate(-1deg)',clipPath:'inset(0 0 80% 0)'},{opacity:1,transform:'none',clipPath:'inset(0)'}],{duration:345})
 }
@@ -238,17 +239,27 @@ const aliases={
  product:'文风分析 产品设计 AI 工具 朱自清 写作 网站',
  game:'恐怖游戏 互动叙事 角色卡 许愿 三符咒 人物卡 PLESHOSE',
  video:'路演 剪辑 字幕 团队 ChatCut 剪映 短片',
- bili:'像我这样的人 嘉宾 AR AR Chalice Dota 2 填词 音频 Bilibili 剪辑',
- mv:'剪辑 视频 音乐 MV Frank Ocean Blood Orange',
+ bili:'像我这样的人 嘉宾 AR AR Chalice Dota 2 B站 填词 音频 Bilibili 剪辑',
+ mv:'剪辑 视频 音乐 MV Frank Ocean Blood Orange Caroline Polachek Weyes Blood 前期分镜 蝴蝶网 捕蝶网 Butterflynet',
  film:'应用心理 设计 短片 剪辑 成人初显期 心理科普',
- class:'教师 教案 教学 苏州 宜昌 初中 个体辅导 主题团辅',
- activities:'南京 夷陵 实习 绘本 教师 培训 组织策划',
+ class:'同伴交往 朋友 人际边界 倾听 友谊黄牌 动物身份证 教师 教案 教学 苏州 宜昌 初中 个体辅导 主题团辅',
+ center:'宜昌市 夷陵区 青少年成长中心 实习 接待 学校联络 童心童绘 绘本 心理教师 培训 心理漫画大赛 评委',
+ activities:'南京师范大学 南师心灵家园 心理气象站 基管部副部长 校园推送 组织策划 户外拓展 密室逃脱 心动 诗歌微电影大赛',
+ story:'我死后 女主播 竖屏 叙事 故事 动画 长片 地球 太阳 房管 心魔 沈仪 B 站 B站 Bilibili BV1s32HzMEy2',
  emotion:'情绪模型训练员 AI 数据标注 人工评测 大模型',
- music:'网易云 音乐作品 止焰息流 AI 音乐 歌曲 Suno Tidings Tide Fish Curse'
+ music:'音乐作品 AI 音乐 歌曲 Suno Tidings Tide Fish Curse'
 };
 const searchable=items.map(w=>[w.title,w.group,w.desc,w.short,aliases[w.id]].join(' ').toLowerCase());
 const choices=$$('.catalog a');
+function movieSearch(){
+ const term=finder.value.replace(/\s+/g,'').toLowerCase();
+ if(/butter|caroline|polachek|weyes|蝴蝶|捕蝶|前期分镜/.test(term))return {href:'#project/mv?film=butterfly',src:'assets/framing.svg',label:'Butterfly Net · 前期构图示意',hint:true};
+ if(/self|frank|ocean/.test(term))return {href:'#project/mv?film=self',src:'assets/submissions/BV1uy1BzdE2q.webp',label:'Self Control · 非官方 MV',hint:true};
+ if(/best|bloodorange/.test(term))return {href:'#project/mv?film=best',src:'assets/best-to-you.webp',label:'Best to You · 非官方 MV',hint:true};
+}
 function filterIndex(){
+ const movie=choices.find(a=>a.dataset.choice==='mv');
+ if(movie)movie.href=movieSearch()?.href||F.chosenPrint('mv')?.href||url('mv');
  const terms=finder.value.toLowerCase().trim().split(/\s+/);
  choices.forEach((el,i)=>el.hidden=!terms.every(t=>searchable[i].includes(t)));
  $$('.catalog section').forEach(s=>s.hidden=!$('a:not([hidden])',s));
@@ -507,7 +518,7 @@ function readRoute(id){
  else if(['product','game'].includes(id)&&F.params.has('mode')&&!restoring)current.dataset.engaged='yes';
  F.routes[id]?.();
  if(F.params.get('notes')==='1')showNotes();
- else if(F.params.get('archive')==='1'&&id==='bili')F.actions.archive();
+ else if(F.params.get('archive')==='1'&&(id==='bili'||id==='story'))F.actions.archive();
  else if(F.params.get('draft')==='pitch'&&id==='editorial')F.actions.pitch();
  else if(F.params.get('draft')==='jev'&&id==='editorial')F.actions.jev()
 }
@@ -529,7 +540,7 @@ function drift(id){
  const state=new URLSearchParams(F.params);sections.forEach(k=>state.delete(k));saved.set(prev,state);
  depart();select(id,next);
  F.params=new URLSearchParams(saved.get(id)||'');
-  if(id==='activities'&&prev==='class'&&!next.dataset.visited&&!F.params.has('issue'))F.params.set('issue','2');
+  if(id==='activities'&&prev==='center'&&!next.dataset.visited&&!F.params.has('issue'))F.params.set('issue','2');
  if(next.dataset.engaged)delete next.dataset.engaged;
  if((prev==='report'&&id==='editorial')||(prev==='editorial'&&id==='report')){
    if(prev==='report')F.params=new URLSearchParams();

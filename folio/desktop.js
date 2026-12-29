@@ -22,29 +22,31 @@ F.views.class=()=>{
  const label=([who,trait,n,x,y,w,h],i)=>'<button class="farm-tag animal-'+i+'" data-animal="'+i+'" data-chase aria-label="选择'+trait+'的'+who+'"><span class="tag-face">'+
    (i===1?piece(n,x,y,w,h):'<i></i>'+piece(n,x,y,w,h)+'<b>'+who+'</b><small>'+trait+'</small>')+'</span></button>';
  const el=section('class','<div class="field-trip">'+
-   '<header class="desk-line class-heading"><h1>友谊动物农场</h1><span>同伴交往课　/　课程设计与教学</span>'+note('教案和实习')+'</header>'+
+   '<header class="desk-line class-heading"><h1>友谊动物农场</h1><span>同伴交往课</span>'+note('课程设计')+'</header>'+
+   '<p class="lesson-purpose">学生先练习倾听和自我介绍，<wbr>再讨论朋友之间开玩笑的分寸。</p>'+
    '<div class="lesson-stage"><div class="name-tags">'+animals.map(label).join('')+'</div>'+
    '<div class="bad-call"><button data-source aria-label="放大友谊黄牌课件">'+F.printImage(images[2][0],'友谊黄牌')+'</button>'+
    '<button data-card aria-label="翻开友谊黄牌，看一种回应"><span>友谊黄牌</span><i>翻面 ↗</i></button></div></div>'+
    '<div class="dialogue"><p></p><blockquote></blockquote></div>'+
-   '<nav class="school-strip" aria-label="课堂体验"><div>'+['选动物','介绍接力','友谊黄牌'].map((k,i)=>'<button data-lesson="'+i+'"><i>'+pad(i+1)+'</i>'+k+'</button>').join('')+'</div>'+
+   '<nav class="school-strip" aria-label="课堂体验"><div>'+['自我介绍','倾听接力','友谊黄牌'].map((k,i)=>'<button data-lesson="'+i+'"><i>'+pad(i+1)+'</i>'+k+'</button>').join('')+'</div>'+
    '<button data-original class="desk-link">原课件'+icon('zoom')+'</button></nav></div>');
  const tags=$$('[data-animal]',el),steps=$$('[data-lesson]',el),quote=$('.dialogue blockquote',el),p=$('.dialogue p',el);
  const room=$('.lesson-stage',el),list=$('.name-tags',room),back=$('.bad-call',el),sign=$('[data-card]',el);
  F.focusPrints(el);
  let chosen=2,stage=-1,answer=false,tentative=-1,was=-1;
- const line=i=>(stage===1&&i!==1?'我前面是活泼开朗的兔子，<wbr>':'')+'我是<em>'+animals[i][1]+'的'+animals[i][0]+'</em>。';
+ const previous=i=>i===1?2:1;
+ const line=i=>(stage===1?'前一位是'+animals[previous(i)][1]+'的'+animals[previous(i)][0]+'，<wbr>':'')+'我是<em>'+animals[i][1]+'的'+animals[i][0]+'</em>。';
  function speak(i=chosen){
    let lead='',said='';
    if(stage===0){
-     lead='我请学生先给自己选一张动物身份证。';
-     said=i===chosen&&tentative===-1?'在这座农场里，你想做哪种动物？':line(i)
+     lead='给自己取个名字，写下一个爱好或性格特点。';
+     said=i===chosen&&tentative===-1?'你想让新朋友怎样认识你？':line(i)
    }else if(stage===1){
-     lead=i===1?'第一位同学先说名字和特点，下一位接着介绍。':'接力时，先介绍前一位同学，再说自己。';
+     lead='先介绍上一位同学，再介绍自己。';
      said=line(i)
    }else{
-     lead=answer?'试着把自己的感受和希望对方怎么做一起说出来。':'朋友叫了一个你不喜欢的外号，还说了这样一句话。';
-     said=answer?'“我不喜欢这个外号。<wbr><em>你可以直接叫我的名字。</em>”':'“他们都这样叫你，<wbr>我为什么不可以？”'
+     lead=answer?'说出不舒服的地方，告诉朋友你想怎么被称呼。':'你不喜欢这个外号，朋友却说……';
+     said=answer?'“我不喜欢这个外号，<wbr><em>叫我'+animals[chosen][0]+'就好。</em>”':'“他们都这样叫你，<wbr>我为什么不可以？”'
    }
    update(p,lead);
    if(quote.dataset.words!==said){
@@ -61,7 +63,7 @@ F.views.class=()=>{
    stage=i;answer=replied&&i===2;tentative=-1;
    el.dataset.lessonStage=stage;
    list.inert=i===2;back.inert=i!==2;
-   tags.forEach((b,k)=>{b.setAttribute('aria-pressed',k===chosen&&i===1);b.dataset.order=k===1&&chosen!==1?'first':k===chosen?'now':'out'});
+   tags.forEach((b,k)=>{b.setAttribute('aria-pressed',k===chosen&&i===1);b.dataset.order=k===previous(chosen)?'first':k===chosen?'now':'out'});
    steps.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
    el.classList.toggle('explained',answer);sign.setAttribute('aria-pressed',answer);
    sign.setAttribute('aria-label',answer?'重新看对方的说法':'翻开友谊黄牌，看一种回应');
@@ -118,15 +120,19 @@ F.startView.activities=p=>position(current(p));
 F.views.activities=()=>{
  const el=section('activities',
    '<div class="campus-desk">'+
-   '<header class="desk-line class-heading"><h1>校心理气象站</h1><span>南京师范大学</span>'+note('工作分工')+'</header>'+
-   '<div class="responsibilities"><p>我和同学策划户外拓展和心理知识密室逃脱，安排现场分工，写活动报道。</p></div>'+
+   '<header class="desk-line class-heading"><h1>校心理气象站</h1><span>南京师范大学　/　2019.09 — 2020.12</span>'+note('工作分工')+'</header>'+
+   '<div class="responsibilities"><p>我在<span class="campus-name">南京师范大学</span>校心理气象站担任基管部副部长，参与活动策划、现场协调和通讯稿撰写。</p></div>'+
    '<div class="press-cuttings" aria-label="南师心灵家园公众号推送">'+sequence.map((i,j)=>
-     '<button class="tear-off" data-issue="'+i+'" data-chase aria-label="查看'+labels[i]+'"><span class="heading"><time>'+dates[i]+'</time><b>'+labels[i]+'</b>'+icon('zoom')+'</span>'+
+     '<button class="tear-off" data-issue="'+i+'" data-chase aria-label="查看'+labels[i]+'"><span class="heading"><time>'+dates[i]+'</time><b>'+labels[i].replace('｜','<wbr>｜')+'</b>'+icon('zoom')+'</span>'+
      '<span class="scroll-print"><span class="mast-print" style="--point:-'+tops[i]*100+'%">'+F.printImage(cols[i][0],labels[i])+'</span>'+
      '<span class="column-ink">'+pullQuotes[i].map(s=>'<span>'+s+'</span>').join('')+'</span></span></button>').join('')+'</div>'+
-   '<div class="later"><div><span>宜昌市　/　中心助理</span><h2>夷陵区青少年成长中心</h2></div>'+
-   '<p>我对接学校，协助筹备心理教师培训、绘本工作坊，担任中小学心理漫画大赛评委。</p>'+
-   '<button data-action="campus" class="desk-link">看三篇原稿 '+icon('zoom')+'</button></div></div>');
+   '<div class="later"><div><span>南师心灵家园</span><h2></h2></div><p></p>'+
+   '<button data-action="campus" class="desk-link">放大原稿 '+icon('zoom')+'</button></div></div>');
+ const deskCopy=[
+   ['诗歌微电影征集','学校生活突然改变，怎么表达那些说不清的焦虑？这次征集请同学把自己的感受拍成一首影像诗。'],
+   ['校园征文','梧桐叶间的阳光，跑步时抬头看见的月亮。推送从这些校园片段写起，邀请同学讲讲自己怀念的事。'],
+   ['心理知识密室逃脱','这次活动把室内推理和户外游戏连在一起。同学组队找线索，在解谜中接触心理学知识。']
+ ];
  F.focusPrints(el);
  const row=$('.press-cuttings',el),papers=$$('.tear-off',row);
  let active=-1,last=0,aimed=false;
@@ -142,6 +148,8 @@ F.views.activities=()=>{
         pan(b,.5)
       });
       el.dataset.paperIndex=position(k)*2;
+      update($('.later h2',el),deskCopy[k][0]);update($('.later p',el),deskCopy[k][1]);
+      animate($('.later p',el),[{opacity:.45,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:285});
     }
     if(save&&F.id==='activities')F.query({issue:k+1});
  };
@@ -152,7 +160,7 @@ F.views.activities=()=>{
  papers.forEach((b,i)=>{
     const clip=$('.scroll-print',b),n=+b.dataset.issue;
     b.onfocus=()=>{if(b.matches(':focus-visible'))moveTo(b,n)};
-    b.onclick=()=>active===n||innerWidth>706?F.zoom(cols,n):moveTo(b,n);
+    b.onclick=()=>{const zoom=active===n||innerWidth>706;moveTo(b,n);if(zoom)F.zoom(cols,n)};
     b.onpointerenter=e=>{
       if(e.pointerType!=='mouse'||F.stage.classList.contains('moving')||F.quiet()||innerWidth<706)return;
       aimed=true;set(n);
@@ -603,8 +611,7 @@ F.bindings.music=el=>{
  const platter=$('.platter',el),wave=$('.wave51',el),progress=$('input',wave),title=$('.player-title51',el);
  const buttons=$$('.playlist51 button',el),art=$('.music-layout',el),stamp=$('.lp-name h1',el);
  el.classList.add('listen');
- stamp.innerHTML='止焰息流<span>四首作品</span>';
- $('.lp-name a',el).innerHTML='网易云'+icon('out');
+ stamp.innerHTML='AI 音乐<span>四首作品</span>';
  const meter=$('p',title);
  const readout=dom('span','tick-time');
  const minsec=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60));
@@ -749,7 +756,7 @@ F.bindings.music=el=>{
 const F=window.Folio,{$,$$,dom,url,items,esc,leaf}=F;
 const map=new Map(),names={
  report:'view sector reason',editorial:'story reason column',posters:'print',video:'t',
- bili:'clip sort',mv:'film pair t',film:'t',class:'animal part answer',activities:'issue',emotion:'word response',
+ bili:'clip sort',story:'t',center:'page',mv:'film pair t angle',film:'t',class:'animal part answer',activities:'issue',emotion:'word response',
  product:'mode',game:'mode person night',music:'track'
 };
 const state=id=>map.get(id);
@@ -781,7 +788,14 @@ const capture=(id,p)=>{
     const p=window.publicBili21.find(q=>q.id===val('clip'));
     if(!p)return;
     src=p.image;label=$('#bili .title-credit h2')?.textContent||label
+ }else if(id==='story'){
+    label='我死后 · '+time(n('t'))
+ }else if(id==='center'){
+    src='assets/center/'+(n('page')===2?'stage':'blue')+'.png';label='童心童绘 · '+(n('page')===2?'上台':'蓝蓝')
+ }else if(id==='mv'&&val('film')==='butterfly'){
+    src='assets/framing.svg';label='Butterfly Net · 前期构图示意'
  }else if(id==='mv'&&val('film')==='self'){
+    src='assets/submissions/BV1uy1BzdE2q.webp';
     label='Self Control'
  }else if(id==='mv'&&n('pair')){
     const k=n('pair')-1;

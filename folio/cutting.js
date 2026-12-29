@@ -206,7 +206,7 @@ const pairs=[
  [4,200,'校门','开头只有一个人朝校门走去。结尾两个人又站在门前，中间隔着一段画过的路。']
 ];
 const number=p=>clamp((Math.floor(+p.get('pair'))||1)-1,0,3);
-F.startView.mv=p=>p.get('film')==='self'?1:p.has('t')?at('mv',+p.get('t')||0):number(p)/3;
+F.startView.mv=p=>p.get('film')==='butterfly'?1:p.get('film')==='self'?.8:p.has('t')?at('mv',+p.get('t')||0):number(p)/5;
 F.bindings.mv=el=>{
  const d=compose(el,'音乐影像','非官方 MV','cinemv');
  const {v,f,main,work,line,other,box}=d;
@@ -266,7 +266,7 @@ F.bindings.mv=el=>{
    }
    picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
    update(state,p[3]);mark(strip,'--a',pct(p[0]/f.length));mark(strip,'--b',pct(p[1]/f.length));
-   if(write){savePair();F.coast.setLocal('mv',k/3)}
+   if(write){savePair();F.coast.setLocal('mv',k/5)}
  };
  const toFilm=(t,play=false)=>{
    show(false);if(play)d.playAt(t);else d.seek(t);
@@ -314,28 +314,41 @@ F.bindings.mv=el=>{
     moments.forEach((b,i)=>b.setAttribute('aria-pressed',i===c&&mode==='play'));
     if(mode==='play')update(state,f.cuts[c][2])
  };
+ const study=F.studyForMV(el,work);
  el.changeTitle=i=>{
-   focused=i?'self':'best';other.inert=!i;
-   $('.notes-go',line).innerHTML=(i?'分镜构思':'创作手记')+icon('more')
+   focused=['best','self','butterfly'][i];other.inert=i!==1;
+   const seeing=!study.node.hidden;
+   study.node.hidden=i!==2;
+   if(i===2&&!seeing)animate(study.node,[{opacity:.3,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:420});
+   $('.notes-go',line).innerHTML=['创作手记','分镜构思','分镜手记'][i]+icon('more')
  };
- $$('[data-mv]',line).forEach((b,i)=>b.onclick=()=>{
-    el.switchFilm(i);el.changeTitle(i);
-    if(i===1){F.coast.setLocal('mv',1);F.query({film:'self'})}
-    else {select(current,true);el.changeTitle(0)}
- });
+ function pickSource(i,save=false){
+   el.switchFilm(i);el.changeTitle(i);
+   if(i===0){select(current,save);return}
+   if(save){
+      F.coast.setLocal('mv',i===1?.8:1);
+      if(i===1)F.query({film:'self'});else study.frame(study.angle(),true)
+   }
+ }
+ $$('[data-mv]',line).forEach((b,i)=>b.onclick=()=>pickSource(i,true));
  const route=F.routes.mv,slide=el.flowAt;
- el.matching=()=>mode==='pair'&&focused!=='self';
+ el.matching=()=>mode==='pair'||focused!=='best';
  F.routes.mv=()=>{
-   route();el.changeTitle(el.dataset.film==='self'?1:0);
-   if(el.dataset.film==='self')return;
+   route();el.changeTitle(el.dataset.film==='butterfly'?2:el.dataset.film==='self'?1:0);
+   if(focused==='butterfly'){study.frame(Number(F.params.get('angle'))-1);return}
+   if(focused==='self')return;
    if(F.params.has('t')){show(false);d.refresh()}else select(number(F.params))
  };
  el.flowAt=(u,o)=>{
-   if(focused==='self'){if(o.hand&&u<.80&&o.dir<0){el.switchFilm(0);select(3);savePair()}return}
-   if(mode==='play'){slide(u,o);return}
-   if(o.hand&&o.k===0){
-     let n=Math.round(u*3);
-     if(current!==n){select(n);savePair()}
+   if(mode==='play'&&focused==='best'){slide(u,o);return}
+   if(!o.hand||o.k!==0||F.id!=='mv')return;
+   const n=Math.round(clamp(u)*5);
+   if(n<4){
+     if(focused!=='best'||current!==n){el.switchFilm(0);select(n);savePair()}
+   }else if(n===4&&focused!=='self'){
+     pickSource(1);F.query({film:'self'})
+   }else if(n===5&&focused!=='butterfly'){
+     pickSource(2);study.frame(study.angle(),true)
    }
  };
  d.after=restore;

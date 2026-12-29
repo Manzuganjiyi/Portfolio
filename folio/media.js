@@ -309,7 +309,7 @@ const address='https://space.bilibili.com/398586729';
 const base='https://www.bilibili.com/video/';
 const mv=[
  {id:'BV1cGkizFEWf',image:'assets/best-to-you.webp',title:'Best to You · 粉笔城市',duration:'03:46',kind:'音乐影像'},
- {id:'BV1uy1BzdE2q',image:'https://i0.hdslb.com/bfs/archive/d36fdac503769c3323a0b37bfdd3456737981565.jpg@672w_378h_1c.webp',title:'Self Control',duration:'04:12',kind:'音乐影像'}
+ {id:'BV1uy1BzdE2q',image:'assets/submissions/BV1uy1BzdE2q.webp',title:'Self Control',duration:'04:12',kind:'音乐影像'}
 ].map(x=>({...x,url:base+x.id+'/'}));
 const statsById=new Map(window.postSnapshot57.map(t=>[t.id,t]));
 const posts=[...mv,...window.publicBili21].map(t=>({...t,...statsById.get(t.id)}));
@@ -365,6 +365,8 @@ F.notes.bili=['拟态型满足感极意',
  '<section><h3>写给 Chalice 的两首歌</h3><p>《像我这样的人》是选手自己的独白。《嘉宾》写他受邀赴宴，入席后却受到质疑。我用 ACE 虚拟歌姬的雀河音色制作人声，再按新词剪画面、做字幕。</p><p>两支合计播放 '+display(picks[0].views+picks[1].views)+' 次。</p><a class="line-link" href="#project/bili?clip=BV16t421K7ZB&sort=coins">对比两支的投币'+icon('arrow')+'</a></section>'+
  '<section><h3>给《想森的夜》换曲子</h3><p>我原本想填《故乡的云》，又怕熟悉这个圈子的观众听到原曲，会以为我在挖苦选手。最后换了曲子，保留了预选赛那一夜的场景。</p><a class="line-link" href="#project/bili?clip=BV1pJ4m1T7r3">看《想森的夜》'+icon('arrow')+'</a></section>'+
  '<section><h3>换到对手那一边</h3><p>TI10 结束时，我很好奇，赢的一方会怎么看待落败一方的难过？后来轮到另一支队伍失利，我就从 Sneyking 粉丝的角度写了《世界末日》。</p><a class="line-link" href="#project/bili?clip=BV1NC41137id">看《世界末日》'+icon('arrow')+'</a></section>'+
+ '<section><h3>竖屏长片《我死后》</h3><p>我把故事放进直播间。从主播给一个已经去世的人设了房管开始，一路讲到地球和太阳交手。</p><a href="#project/story" class="line-link">看长片分段'+icon('arrow')+'</a></section>'+
+ '<section><h3>我死后</h3><p>这次我把直播间里的一次误会写成了 46 分钟的竖屏动画。开头，主播给了一个已故观众管理权限，随后有两个账号都说自己是他。</p><a class="line-link" href="#project/story">看六段故事'+icon('arrow')+'</a></section>'+
  '<section><h3>选录数据</h3><p>截至 '+day+'，收录的 '+totalPosts+' 支公开视频共播放 '+display(total)+' 次。评论数不含弹幕。</p>'+outside(address,'打开 B 站主页','line-link')+'</section>',
  'B 站　/　创作与发布'];
 F.actions.archive=()=>{
@@ -374,13 +376,14 @@ F.actions.archive=()=>{
  '<select aria-label="作品类型" class="kind-pick">'+types.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><select aria-label="排序依据" class="order-pick">'+fields.map(([k,label])=>'<option value="'+k+'">按'+label+'</option>').join('')+'<option value="date">按时间</option></select></div><div class="post-list"></div>'+outside(address,'拟态型满足感极意','line-link'),
  'B 站　/　'+posts.length+' 支 · '+display(total)+' 次播放 · '+day,'all-posts');
  const field=$('.post-tools input'),type=$('.kind-pick'),order=$('.order-pick'),menu=$('.post-list');
+ if(F.id==='story')order.value='shares';
  function list(){
   const key=field.value.toLowerCase().trim();
   const shown=posts.filter(t=>(type.value===types[0]||t.kind===type.value)&&(t.title+t.kind+t.id).toLowerCase().includes(key));
   const sort=order.value||'views',label=fields.find(pair=>pair[0]===sort)?.[1]||'';
   shown.sort((a,b)=>sort==='date'?b.date.localeCompare(a.date):count(b[sort]??-1)-count(a[sort]??-1));
   menu.innerHTML=shown.map(t=>{
-   const go=mv.some(v=>v.id===t.id)?'#project/mv?film='+(t.id===mv[1].id?'self':'best'):'#project/bili?clip='+t.id;
+   const go=t.id==='BV1s32HzMEy2'?'#project/story':mv.some(v=>v.id===t.id)?'#project/mv?film='+(t.id===mv[1].id?'self':'best'):'#project/bili?clip='+t.id;
    return '<div class="post-row"><a href="'+go+'"><small>'+t.kind+'　·　'+t.duration+(sort==='date'?'':'　·　'+t.date.replaceAll('-','.'))+'</small><b>'+esc(t.title)+'</b></a><span>'+display(t[sort])+' '+label+'</span>'+outside(t.url,'原片')+'</div>'
   }).join('')||'<p>没有找到这支投稿，换个关键词试试。</p>'
  }
@@ -396,7 +399,7 @@ F.views.mv=()=>{
  title.querySelector('.label').textContent='独立影像　/　非官方 MV';
  title.querySelector('h1').textContent='音乐影像';
  const fresh=mv[1];
- cap.insertAdjacentHTML('afterend','<div class="mv-pick">'+tabs(['Best to You','Self Control'],'data-mv',0,'两支非官方 MV')+'<div class="mv-original"></div></div>');
+ cap.insertAdjacentHTML('afterend','<div class="mv-pick">'+tabs(['Best to You','Self Control','Butterfly Net'],'data-mv',0,'音乐影像和分镜')+'<div class="mv-original"></div></div>');
  el.insertAdjacentHTML('beforeend','<div class="self-screen" hidden><a href="'+fresh.url+'" target="_blank" rel="noopener" class="self-poster" aria-label="在 B 站观看 Self Control 全片"><img src="'+fresh.image+'" referrerpolicy="no-referrer" alt=""><span class="play-symbol">'+icon('play')+'</span><span class="watch-caption">B 站观看全片　04:12 '+icon('out')+'</span></a>'+
  '<div class="self-context"><span class="label">Frank Ocean　/　非官方 MV</span><h2>Self Control</h2><p>最后的镜头停在暗窗和空房间。声音还在，人已经不在画面里了。</p>'+outside(fresh.url,'打开完整投稿','line-link')+'</div></div>');
  const other=$('.self-screen',el),video=$('video',el),poster=$('.self-poster img',el);
@@ -404,22 +407,22 @@ F.views.mv=()=>{
  const oldRoute=F.routes.mv;
  let active=-1;
  function switchFilm(i){
-  const self=i===1;
+  const self=i===1,study=i===2;
   if(active===i)return;active=i;
-  if(self)video.pause();
-  other.hidden=!self;main.hidden=self;mark($$('[data-mv]',el),i);
+  if(i!==0)video.pause();
+  other.hidden=!self;main.hidden=i!==0;mark($$('[data-mv]',el),i);
   more.innerHTML=self?'我为 Frank Ocean 的《Self Control》做了非官方 MV。故事从歌里的 UFO 意象展开，两个人醒着的时间总是错开。':initial;
-  $('.mv-original',el).innerHTML=outside(mv[i].url,'原投稿');
-  el.dataset.film=self?'self':'best';
+  $('.mv-original',el).innerHTML=study?'<span>前期构图示意</span>':outside(mv[i].url,'原投稿');
+  el.dataset.film=study?'butterfly':self?'self':'best';
   el.changeTitle?.(i);
-  F.notes.mv=self?F.notes.self:F.notes.best;
+  F.notes.mv=study?F.notes.butterfly:self?F.notes.self:F.notes.best;
   $('.case-actions [data-notes]',el).innerHTML=(self?'分镜构思':'创作手记')+icon('more');
-  animate(self?other:main,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}])
+  if(!study)animate(self?other:main,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}])
  }
- $$('[data-mv]',el).forEach((b,i)=>b.onclick=()=>{switchFilm(i);F.query({film:i?'self':'best'})});
+ $$('[data-mv]',el).forEach((b,i)=>b.onclick=()=>{switchFilm(i);F.query({film:i===2?'butterfly':i?'self':'best'})});
  el.switchFilm=switchFilm;
  switchFilm(0);
- F.routes.mv=()=>{const film=F.params.get('film');switchFilm(film?Number(film==='self'):F.params.has('t')?0:Math.max(0,active));oldRoute()};
+ F.routes.mv=()=>{const film=F.params.get('film');switchFilm(film==='butterfly'?2:film?Number(film==='self'):F.params.has('t')?0:Math.max(0,active));oldRoute()};
  return el
 };
 })();

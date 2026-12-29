@@ -16,7 +16,7 @@
   };
   deck.innerHTML = `
     <header class="player-title51">
-      <p>止焰息流</p>
+      <p>AI 音乐</p>
       <h2>${tracks[0].title}</h2>
     </header>
     <div class="wave51">
@@ -49,7 +49,7 @@
   notes.setAttribute('data-notes','');
   notes.innerHTML = '制作手记'+window.Folio.icon('more');
   const description = oldCopy.querySelector(':scope > p:not(.annotation)');
-  window.Folio.notes.music=['潮信 · Tidings','<section><h3>两个主唱</h3>'+(description?.outerHTML||'')+'</section><section><h3>其他曲目</h3><p>'+tracks.slice(1).map((t,i)=>'<a href="#project/music?track='+(i+2)+'" class="line-link">'+t.title+window.Folio.icon('arrow')+'</a>').join(' ')+'</p></section>','止焰息流　/　AI 音乐'];
+  window.Folio.notes.music=['潮信 · Tidings','<section><h3>两个主唱</h3>'+(description?.outerHTML||'')+'</section><section><h3>其他曲目</h3><p>'+tracks.slice(1).map((t,i)=>'<a href="#project/music?track='+(i+2)+'" class="line-link">'+t.title+window.Folio.icon('arrow')+'</a>').join(' ')+'</p></section>','AI 音乐　/　创作手记'];
   oldCopy.hidden = true;
   oldCopy.after(deck);
   music.querySelector('.lp-name').append(notes);

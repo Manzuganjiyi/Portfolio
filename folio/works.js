@@ -10,12 +10,14 @@ const groups=[
  ]],
  ['独立影像',[
   ['bili','B 站视频创作','B 站投稿',window.publicBili21.find(v=>v.id==='BV1CK421h7iW').image,'六支投稿的创作过程与观众反馈'],
-  ['mv','音乐影像','音乐影像','best-to-you.webp','Best to You 与 Self Control 两支独立 MV']
+  ['story','我死后','竖屏长片','submissions/BV1s32HzMEy2.webp','一支 46 分钟的竖屏叙事动画，从直播间的一条遗愿讲起'],
+  ['mv','音乐影像','音乐影像','best-to-you.webp','Best to You、Self Control 与 Butterfly Net 的分镜构思']
  ]],
  ['心理实践',[
   ['film','二十而已，我正要长大','心理科普','image17.webp','把成人初显期写成给同龄人的短片'],
-  ['class','友谊动物农场','学校课程','image27.webp','两所学校的心理教学与团体辅导'],
-  ['activities','校园活动与培训','活动组织','image34.webp','从校园策划到青少年成长中心'],
+  ['class','友谊动物农场','学校课程','image27.webp','从自我介绍到认识彼此的交往界限'],
+  ['center','夷陵区青少年成长中心','成长中心','center/blue.png','中心助理 · 学校联络、教师培训与绘本工作坊'],
+  ['activities','校心理气象站','校心理气象站','image34.webp','南京师范大学 · 校园心理活动策划与通讯'],
   ['emotion','情绪语料与模型评测','语料评测','','腾讯云雀 · 情绪文案、标注与人工评测']
  ]],
  ['产品与叙事',[
@@ -23,10 +25,10 @@ const groups=[
   ['game','三符契','三符契','folio/wish.jpg','一次许愿，七夜来信，208 张人物卡']
  ]],
  ['AI 音乐',[
-  ['music','止焰息流','AI 音乐','tide.webp','潮信、鱼泪、Be Mum 与诅咒 · 四首全曲']
+  ['music','AI 音乐作品','AI 音乐','tide.webp','潮信、鱼泪、Be Mum 与诅咒 · 四首全曲']
  ]]
 ];
-const items=groups.flatMap(([group,rows],gi)=>rows.map(([id,title,short,img,desc])=>({id,title,short,img:img&&(img.startsWith('folio/')||/https:/.test(img)?img:'assets/'+img),desc,group,gi})));
+const items=groups.flatMap(([group,rows],gi)=>rows.map(([id,title,short,img,desc])=>({id,title,short,img:img&&(/^(?:folio\/|assets\/|https:)/.test(img)?img:'assets/'+img),desc,group,gi})));
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const dom=(tag,cls='',html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;return el};
 const pad=i=>String(i).padStart(2,'0');

@@ -261,97 +261,21 @@ const slide=[
 ];
 const images=slide.map(s=>['assets/'+s[0],s[1]]);
 F.classroom={slide,images};
-F.notes.class=['一堂同伴交往课',
- '<section><h3>先让学生有话可说</h3><p>我把自我介绍放到“友谊动物农场”里。先选喜欢的动物，想一个名字、一个爱好和一个性格特点。轮到下一位时，先介绍上一位，再介绍自己。为了接得上，同学们得留意别人究竟说了什么。</p></section>'+
- '<section><h3>拿出一张友谊黄牌</h3><p>什么事在运动场上会犯规？换到朋友之间呢？我用“黄牌”引出人际边界，让学生尝试说清楚自己不喜欢哪一种做法。</p><button class="line-link" data-action="lessonPages">翻阅原课件'+icon('zoom')+'</button></section>'+
- '<section><h3>两段学校实践</h3><p>宜昌市东湖初中　2025.09 — 2026.02<br>苏州市彩香实验中学校　2023.02 — 2023.06</p><p>我参与备课和教学，内容覆盖自我认识、学习、人际关系、情绪调适、生涯规划和社会适应。课外还参与个体辅导、团体活动、心理筛查和家校沟通。</p>'+link('校园活动与教师培训','activities')+'</section>',
+F.notes.class=['友谊动物农场',
+ '<section><h3>听见对方怎样介绍自己</h3><p>我给学生发一张动物身份证，让他们选一个名字，写上自己的爱好和性格。轮到下一位同学，得先把前一位的名字和特点说对，再介绍自己。这样，即使在准备自己的发言，也要留心同伴说了什么。</p></section>'+
+ '<section><h3>玩笑开到哪里该停？</h3><p>我用“友谊黄牌”请学生想一想，朋友做什么会让自己不舒服。同样一个外号，有人觉得亲切，有人不愿意听。两个人的答案不同，正好可以练习怎么说出感受、听懂对方的拒绝。</p><p>网页用“叫外号”示范这个练习。翻开黄牌，能看到一种说法。</p><button class="line-link" data-action="lessonPages">看三页原课件'+icon('zoom')+'</button></section>'+
+ '<section><h3>学校心理教学与辅导</h3><p>宜昌市东湖初中　2025.09 — 2026.02<br>苏州市彩香实验中学校　2023.02 — 2023.06</p><p>我参与备课和教学，内容涵盖自我认识、学习、人际关系、情绪调适、生涯规划和社会适应。课外还参与个体辅导、团体活动、心理筛查和家校沟通。</p></section>',
  '学校心理　/　课程设计与教学'];
 F.actions.lessonPages=()=>F.zoom(images,0);
-F.views.class=()=>{
- const el=section('class',
- '<header class="class-band"><div><span class="label">学校心理　/　同伴交往课</span><h1>友谊动物农场</h1></div>'+
- '<p>介绍自己的时候，还要说出前一位同学想让大家记住的事。我把这段练习编成了一场接力。</p>'+note('课程设计')+'</header>'+
- '<div class="classroom"><div class="blackboard"><div class="lesson-turn">'+
- '<button class="lesson-wing earlier-lesson" data-lesson-turn="-1" aria-label="上一张课件"><img alt=""><small></small></button>'+
- '<button class="slide-media" aria-label="放大课件"><img><i>'+icon('zoom')+'</i></button>'+
- '<button class="lesson-wing next-lesson" data-lesson-turn="1" aria-label="下一张课件"><img alt=""><small></small></button></div>'+
- '<div class="teaching"><div class="questioning"><span class="label">课堂试讲</span><h2></h2><p></p></div><div class="try-answer"></div>'+
- tabs(slide.map(s=>s[2]),'data-lesson',0,'试讲步骤')+'</div></div></div>'); const speak=$('.teaching',el),media=$('.slide-media img',el),reply=$('.try-answer',el);
- let at=0,animal='兔子';
- const doBtn=(text,n)=>'<button data-choice-step="'+n+'" class="line-link">'+text+icon('arrow')+'</button>';
- function show(i){
-  at=i;mark($$('[data-lesson]',el),i);
-   $$('.lesson-wing',el).forEach((b,j)=>{
-     const next=(i+(j?1:-1)+3)%3;
-     F.focusPrint($('img',b),images[next][0]);$('small',b).textContent=slide[next][2];b.setAttribute('aria-label','切到'+slide[next][2]);
-     b.onclick=()=>{show(next);F.query({part:next})}
-   });
-   speak.dataset.part=i;
-   $('.questioning .label',speak).textContent=slide[i][2]+'　/　0'+(i+1);
-   F.focusPrint(media,images[i][0]);media.alt=images[i][1];
-  $('h2',speak).textContent=slide[i][3];$('p',speak).textContent=slide[i][4];
-  if(i===0)reply.innerHTML=doBtn('做兔子',1)+doBtn('做小松鼠',1);
-  if(i===1)reply.innerHTML='<blockquote>'+(animal==='兔子'?'“我是活泼开朗的兔子。”':'“我是活泼开朗的兔子后面的、喜欢画画的小松鼠。”')+'</blockquote>'+doBtn('下一步，友谊黄牌',2);
-  if(i===2)reply.innerHTML='<button class="line-link" data-answer>试试怎么回应'+icon('more')+'</button>';
-  $$('[data-choice-step]',reply).forEach(b=>b.onclick=()=>{if(i===0)animal=b.textContent.slice(1);show(+b.dataset.choiceStep);F.query({part:at})});
-  if(i===2)$('[data-answer]',reply).onclick=()=>{
-    reply.innerHTML='<blockquote>“我不喜欢这个外号。你可以直接叫我的名字。”</blockquote>'+doBtn('重新选角色',0);
-    $('button',reply).onclick=()=>{show(0);F.query({part:0})}
-  };
-  animate(media,[{opacity:.4,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:510});
-  animate(reply,[{opacity:.1,translate:'0 9px'},{opacity:1,translate:'0 0'}])
- }
- $$('[data-lesson]',el).forEach((b,i)=>b.onclick=()=>{show(i);F.query({part:i})});
- $('.slide-media',el).onclick=()=>F.zoom(images,at);
- el.lessonPage=()=>at;el.lessonAnimal=()=>animal;
- el.tryLesson=i=>{if(i!==at)show(i)};
- F.routes.class=()=>{const n=+F.params.get('part');if(F.params.has('part')&&[0,1,2].includes(n))show(n)};show(at);return el
-};
 const clippings=[
  ['image34.webp','诗歌微电影大赛'],['image33.webp','我想听你说｜我怀念的'],['image32.webp','心动 Be with you']
 ].map(([img,title])=>['assets/'+img,title]);
 F.notices=clippings;
-F.notes.activities=['校园和区青少年成长中心',
- '<section><h3>心理气象站 · 基管部副部长</h3><p>我和同学们策划过户外拓展、心理知识密室逃脱等活动，参与方案、人员分工、现场执行、反馈整理和通讯稿撰写。部门日常还要组织干事选拔、考核和管理。</p><button data-action="campus" class="line-link">翻阅校园推送'+icon('zoom')+'</button></section>'+
- '<section><h3>区青少年成长中心 · 中心助理</h3><p>在宜昌市夷陵区青少年成长中心，我协助对接学校，接待来访、接听咨询电话，整理档案与活动台账。培训期间，参与全市心理教师专项培训、督导及技能训练的会务支持。</p></section>'+
- '<section><h3>童心童绘</h3><p>参与绘本疗愈工作坊的前期筹备，担任中小学心理漫画大赛评委。</p></section>',
- '心理实践　/　活动组织'];
-F.actions.campus=()=>F.zoom(clippings);
-F.views.activities=()=>{
- const el=section('activities','<header class="campus-cap"><h1>校园活动与培训</h1>'+note('工作范围')+'</header>'+
- '<div class="campus-view"><div class="field-notes"><span class="eyebrow">南京师范大学　/　校心理气象站</span><h2>从活动策划到校园推送</h2>'+
- '<p>户外拓展、心理知识密室逃脱，得先把活动流程排出来。我参与方案设计和现场分工，结束后收集反馈、撰写通讯稿。</p>'+
- '<button data-action="campus" class="line-link">翻阅三篇推送'+icon('zoom')+'</button></div>'+
- '<div class="bulletins"><div class="notices">'+clippings.map(([src,t],i)=>'<button data-issue="'+i+'" aria-label="校园推送 · '+t+'">'+F.printImage(src,t)+'</button>').join('')+'</div>'+
- '<nav class="notice-notes">'+clippings.map(([src,t],i)=>'<button class="plain" data-bulletin="'+i+'"><i>'+F.pad(i+1)+'</i>'+t+'</button>').join('')+'</nav></div>'+
- '<div class="field-notes workshop"><span class="eyebrow">夷陵区青少年成长中心　/　中心助理</span><h2>教师培训与绘本工作坊</h2><p>对接学校，协助全市心理教师培训和“童心童绘”工作坊筹备，担任中小学心理漫画大赛评委。</p></div></div>');
- F.focusPrints(el);
- const stack=$$('.notices button',el),issued=$$('[data-bulletin]',el);
- let k=-1;
- const render=(i,user)=>{
-   if(k===i){if(user)F.zoom(clippings,i);return}
-   k=i;
-   stack.forEach((b,j)=>{
-    b.dataset.face=(j-i+3)%3;
-    b.setAttribute('aria-pressed',j===i);issued[j].setAttribute('aria-pressed',j===i);
-    b.setAttribute('aria-label',(j===i?'放大':'选取')+clippings[j][1])
-   });
-   if(user)F.query({issue:i+1})
- };
- stack.forEach((b,j)=>{
-   b.onclick=issued[j].onclick=()=>render(j,true);
-   b.onpointermove=e=>{
-     if(j!==k||e.pointerType!=='mouse'||F.quiet())return;
-     const rect=b.getBoundingClientRect();
-     b.style.setProperty('--read-to',Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*120-10))+'%')
-   };
-   b.onpointerleave=()=>b.style.removeProperty('--read-to');
- });
- el.issuePage=()=>k;
- el.openNews=i=>render(i,false);
- F.routes.activities=()=>{const i=Number(F.params.get('issue'))-1;render([0,1,2].includes(i)?i:Math.max(0,k),false)};
- render(0,false);return el
-};
+F.notes.activities=['校心理气象站',
+ '<section><h3>校园活动</h3><p>我和同学策划户外拓展、心理知识密室逃脱等活动。前期写方案、排流程，现场协调人员和场地，结束后收集反馈、撰写通讯稿。</p><button data-action="campus" class="line-link">翻阅校园推送'+icon('zoom')+'</button></section>'+
+ '<section><h3>基管部副部长</h3><p>我协助管理部门干事，参与招新和考核，也和同学一起修订考勤与绩效评估标准。</p></section>',
+ '南京师范大学　/　2019.09 — 2020.12'];
+F.actions.campus=()=>F.zoom(clippings,document.getElementById('activities')?.issuePage?.()??1);
 F.notes.emotion=['情绪模型训练与人工评测',
  '<section><h3>语料撰写与标注</h3><p>我参与语料清洗、筛选和词库优化，独立撰写并标注 600 余条情绪文案。标注时要结合表达者的处境，留意一句话里同时出现的几种感受。</p></section>'+
  '<section><h3>人工评测</h3><p>逐条查看模型回复，记录误判情绪、忽略上下文、套用刻板印象等问题。我也参与过 AI 蒸馏难点题的编写。页面里的对话是为演示评测方法另写的例子。</p></section>',
@@ -389,14 +313,14 @@ const F=window.Folio,{$,$$,icon,section,link,animate,esc}=F;
 const cv=[
  ['2026','TTC　市场内容与项目协作','参与 AI 人才图鉴的数据整理和图表制作，跟进白皮书发布与衍生选题。制作企业文化海报、新书宣传物料，剪辑路演视频。',[['图鉴','report'],['推送','editorial'],['企业视觉','posters'],['路演','video']]],
  ['2026.05 — 08','腾讯云雀　情绪模型训练员','撰写和标注 600 余条情绪语料，评测模型对情绪的理解。',[['评测方法','emotion']]],
- ['2025.09 — 2026.02','夷陵区青少年成长中心　中心助理','对接学校，协助筹备心理教师专项培训和绘本工作坊。',[['活动组织','activities']]],
+ ['2025.09 — 2026.02','夷陵区青少年成长中心　中心助理','对接学校，协助筹备全市心理教师专项培训和绘本工作坊。',[['绘本工作坊','center']]],
  ['2025.09 — 2026.02','宜昌市东湖初中','与苏州实习同属学校心理工作，承担了课程教学、个体辅导和团体活动。',[['课堂试讲','class']]],
  ['2023.02 — 06','苏州市彩香实验中学校','学校心理教师实习。',[]],
- ['2019.09 — 2020.12','校心理气象站　基管部副部长','策划心理活动，协调现场分工，撰写通讯稿。',[['校园材料','activities']]]
+ ['2019.09 — 2020.12','南京师范大学校心理气象站　基管部副部长','策划心理活动，协调现场分工，撰写通讯稿。',[['校园推送','activities']]]
 ];
 const links=rows=>rows.map(([title,id])=>'<a href="'+F.url(id)+'">'+title+icon('out')+'</a>').join('');
 const education='<div class="schools"><h2>教育经历</h2><p><time>2024.09 — 2027.06（预计）</time><b>江汉大学</b> 应用心理硕士在读</p><p><time>2019.09 — 2023.06</time><b>南京师范大学</b> 应用心理学学士</p></div>';
-const basics='<div class="own-practice"><h2>个人创作</h2><p>独立开发「笔搭子」和「三符契」，也为 Dota 2 选手填词、剪视频。B 站选录的 '+window.selection62.count+' 支投稿共播放 '+window.selection62.wan+' 万次。</p><nav>'+links([['笔搭子','product'],['三符契','game'],['B 站视频','bili']])+'</nav></div>';
+const basics='<div class="own-practice"><h2>个人创作</h2><p>独立开发「笔搭子」和「三符契」，还做过 Dota 2 填词视频和竖屏叙事动画。B 站选录的 '+window.selection62.count+' 支投稿共播放 '+window.selection62.wan+' 万次。</p><nav>'+links([['笔搭子','product'],['三符契','game'],['B 站视频','bili'],['我死后','story']])+'</nav></div>';
 F.views.about=()=>{
  const el=section('about','<div class="biography"><div class="summary"><span class="label">任颢天　/　经历</span><h1>市场内容与项目协作</h1><div class="contact-line">'+F.email()+'</div>'+education+basics+
  '<div class="bio-bottom"><button class="line-link" data-print>打印经历 / 存为 PDF'+icon('out')+'</button>'+link('联系我','contact')+'</div></div>'+
@@ -414,7 +338,6 @@ F.views.about=()=>{
 const channels=[
  ['哔哩哔哩','拟态型满足感极意','https://space.bilibili.com/398586729'],
  ['小红书','二十一世纪新锐文盲','https://xiaohongshu.com/user/profile/67c10888000000000d00a9bb'],
- ['网易云音乐','止焰息流','https://music.163.com/song?id=3431087251']
 ];
 F.views.contact=()=>{
  const waves=Array.from({length:42},(_,i)=>{
