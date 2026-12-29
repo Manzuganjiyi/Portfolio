@@ -305,3 +305,6 @@ html.still #project-reader :is(.vertical-still,.folio-spread button,.signature p
 }
 @media(prefers-reduced-motion:reduce){#project-reader #stage #mv .study-frame img{transition:none}}
 html.still #project-reader #stage #mv .study-frame img{transition:none}
+#project-reader #stage .movie-problem{color:var(--ink);max-width:calc(100% - 24px);gap:clamp(10px,1.2vw,20px);flex-wrap:wrap}
+#project-reader #stage .movie-problem a{color:var(--ink);text-decoration:underline;text-underline-offset:.23em}
+#project-reader #stage .movie-problem button{color:var(--rust)}

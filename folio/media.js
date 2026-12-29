@@ -81,7 +81,7 @@ function make(id){
  const el=section(id,head(id,f.intro,note(id==='mv'?'Self Control 分镜':id==='film'?'脚本设计':'剪辑手记'))+
  '<div class="cinema" data-interactive><div class="reel-title"><span class="eyebrow">'+(id==='mv'?'粉笔城市　/　Best to You':id==='film'?'心理科普　/　05:22':'现场剪辑　/　00:52')+'</span><nav class="chapters horizontal" aria-label="片段定位">'+cuts.map(([n,k],i)=>'<button data-cut="'+i+'" aria-pressed="false"><time>'+time(n)+'</time><span>'+k+'</span></button>').join('')+'</nav></div>'+
  '<div class="screen-box"><div class="moving-picture">'+
- '<video playsinline preload="metadata" aria-label="'+esc(f.title)+'" poster="assets/'+f.image+'" src="assets/'+f.file+'.mp4" controls></video>'+
+ '<video playsinline preload="metadata" aria-label="'+esc(f.title)+'" poster="'+(id==='film'&&F.illustratedPoster||'assets/'+f.image)+'" src="assets/'+f.file+'.mp4" controls></video>'+
  '<button class="screen-hit" aria-label="播放影片"><span>'+icon('play')+'</span></button></div>'+
  '<div class="transport"><button class="switch-play" aria-label="播放">'+icon('play')+'</button><output>00:00</output>'+
  '<div class="jog"><div class="jog-line"><b></b>'+cuts.slice(1).map(([s])=>'<i style="left:'+(s/f.length*100)+'%"></i>').join('')+'</div>'+
