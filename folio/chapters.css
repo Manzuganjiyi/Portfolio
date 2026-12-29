@@ -308,3 +308,31 @@ html.still #project-reader #stage #mv .study-frame img{transition:none}
 #project-reader #stage .movie-problem{color:var(--ink);max-width:calc(100% - 24px);gap:clamp(10px,1.2vw,20px);flex-wrap:wrap}
 #project-reader #stage .movie-problem a{color:var(--ink);text-decoration:underline;text-underline-offset:.23em}
 #project-reader #stage .movie-problem button{color:var(--rust)}
+/* Shared dates and counts. Leave the existing sea palette and player grid intact. */
+#stage #bili .collection b,.archive-totals b{font-weight:520;font-variant-numeric:tabular-nums}
+#stage #bili .broadcast .as-of{white-space:nowrap;color:var(--muted);font:430 var(--fine)/1.5 var(--cut);font-variant-numeric:tabular-nums}
+#stage #bili .broadcast .as-of time{white-space:nowrap}
+#story .stat-line time{white-space:nowrap}
+#detail .archive-totals{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:.65em 0 .28em;color:var(--dim);font:450 var(--fine)/1.6 var(--cut)}
+#detail .archive-totals b{color:var(--ink)}
+#detail .archive-totals span:last-child{white-space:nowrap}
+@media screen and (min-width:731px) and (min-aspect-ratio:4/5) and (max-width:1080px){
+ #stage #bili .broadcast .as-of>span{display:none}
+ #project-reader #stage #bili .broadcast{gap:1.6cqw}
+}
+@media screen and (max-width:730px),screen and (max-aspect-ratio:4/5){
+ #project-reader #stage #bili .broadcast{grid-template-columns:minmax(0,1fr) max-content}
+ #project-reader #stage #bili .broadcast>button.why,#project-reader #stage #bili .broadcast>[data-notes]{grid-area:1/2;justify-self:end}
+ #project-reader #stage #bili .broadcast .as-of{grid-area:2/2;align-self:center;justify-self:end;font-size:clamp(13px,3.5vw,16px)}
+ #project-reader #stage #bili .broadcast .as-of>span{display:none}
+ #project-reader #stage #bili .broadcast .collection{width:max-content;gap:.5em}
+}
+@media screen and (max-height:545px) and (orientation:landscape){
+ #project-reader #stage #bili .broadcast .as-of>span{display:none}
+ #project-reader #stage #bili .broadcast .as-of{font-size:12px}
+}
+@media screen and (max-width:370px){
+ #project-reader #stage #bili .broadcast .collection{gap:.38em;font-size:13px}
+ #project-reader #stage #bili .broadcast .collection svg{margin-left:0}
+ #project-reader #stage #bili .broadcast .as-of{font-size:12px}
+}

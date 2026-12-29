@@ -423,7 +423,8 @@ F.views.bili=()=>{
  const el=section('bili',
    '<div class="channel-studio">'+
    '<header class="broadcast"><h1><a href="'+address+'" target="_blank" rel="noopener noreferrer">拟态型满足感极意 '+icon('out')+'</a></h1>'+
-   '<button class="collection" data-action="archive" aria-label="查看 '+source.count+' 支选录视频，共播放 '+display(source.total)+' 次" title="'+source.day+' · 共播放 '+display(source.total)+' 次"><span>'+source.count+' 支选录</span><i></i><span>'+source.wan+' 万播放</span>'+icon('list')+'</button>'+note('制作记录')+'</header>'+
+   '<button class="collection" data-action="archive" aria-label="查看 '+source.count+' 支投稿，共播放 '+display(source.total)+' 次" title="'+source.stamp+' · 共播放 '+display(source.total)+' 次"><span>'+source.count+' 支投稿</span><i></i><span><b data-bili-total>'+display(source.total)+'</b> 播放</span>'+icon('list')+'</button>'+
+   '<span class="as-of"><span>更新于 </span><time data-bili-time>'+source.short+'</time></span>'+note('制作记录')+'</header>'+
    '<div class="on-air"><div class="season">'+picks.map(band).join('')+
    '<div class="screening"><div class="player-host"></div></div></div></div>'+
    '<div class="broadcast-info"><div class="title-credit"><div><span></span><time></time></div><h2></h2></div>'+
@@ -438,11 +439,14 @@ F.views.bili=()=>{
  let chosen=null,metric=0,ranking=picks.slice(),last=-1;
  const compare=$('.listen-again',el);
  const matchIndex=[1,0,4,5,2,3];
+ const duos=['BV1LtS7zQExQ','BV1EKSnzYEzC'].map(id=>posts.find(p=>p.id===id));
+ const partner=id=>duos.find(p=>p?.id===id)?duos.find(p=>p&&p.id!==id):null;
+ const duet=()=>{if(partner(chosen?.id))update($('.broadcast-info p',el),'两集企鹅短片在同一天发布，合计播放 '+display(duos[0].views+duos[1].views)+' 次。')};
  const units=['次播放','枚投币','个赞','条评论','次收藏','次转发'];
  let contrast=null,peer=null;
  const compareWith=i=>{
    const row=picks.findIndex(p=>p.id===chosen?.id);
-   contrast=row>=0&&peer&&peer.id!==chosen?.id?peer:picks[matchIndex[row]];
+   contrast=row>=0&&peer&&peer.id!==chosen?.id?peer:picks[matchIndex[row]]||partner(chosen?.id);
    const key=fields[i][0],v=chosen?.[key],label=fields[i][1];
    for(const b of bands)b.classList.toggle('counterpart',b.dataset.feature===contrast?.id);
    stat.classList.toggle('with-peer',!!contrast);
@@ -455,7 +459,7 @@ F.views.bili=()=>{
    if(compare.textContent!==caption||compare.dataset.peer!==contrast.id){
        compare.dataset.peer=contrast.id;
       compare.innerHTML='<span>'+esc(caption)+'</span>'+icon('arrow');
-      compare.setAttribute('aria-label',caption+'，查看'+contrast.name)
+      compare.setAttribute('aria-label',caption+'，查看'+title(contrast))
    }
    opts.forEach((b,n)=>{
       const name=fields[n][0],best=Math.max(1,...picks.map(p=>count(p[name])||0));
@@ -512,7 +516,7 @@ F.views.bili=()=>{
     const h=$('.title-credit h2',el);
     update($('.title-credit span',el),p.theme||p.kind);update($('.title-credit time',el),p.date.replaceAll('-','.'));
     update(h,p.name);h.classList.toggle('wide-title',p.name.length>8);
-    update($('.broadcast-info p',el),p.decision||p.title);
+    update($('.broadcast-info p',el),p.decision||p.title);duet();
     $('a',info).href=p.url;
     setMark();
     if(position&&season.clientWidth>650&&!F.quiet()){
@@ -576,6 +580,15 @@ F.views.bili=()=>{
  const showPlayer=()=>{
    markPlaying(true);
    closer.focus({preventScroll:true})
+ };
+ el.updateStats=()=>{
+   const button=$('.collection',el);
+   button.setAttribute('aria-label','查看 '+source.count+' 支投稿，共播放 '+display(source.total)+' 次');
+   button.title=source.stamp+' · 共播放 '+display(source.total)+' 次';
+   if(!chosen)return;
+   const item=posts.find(p=>p.id===chosen.id);
+   if(item)for(const [k] of fields)chosen[k]=item[k];
+   setMark();duet()
  };
  el.comparison=()=>({post:chosen,metric});el.measureBy=i=>choose(i);
  el.loadFilm=()=>{if(!chosen)set(picks[0].id)};

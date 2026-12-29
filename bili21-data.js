@@ -16,5 +16,7 @@ window.publicBili21=[
  {"id":"BV1CK421h7iW","image":"assets/submissions/BV1CK421h7iW.webp","title":"【Chalice】《像我这样的人》——会不会有人心疼","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1CK421h7iW/","duration":"03:35"},
  {"id":"BV1N84y1X7bV","image":"assets/submissions/BV1N84y1X7bV.webp","title":"《我是一只鱼》——不再玉玉的森哥，赛场还会再见么？","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1N84y1X7bV/","duration":"04:18"},
  {"id":"BV1UH4y1r75b","image":"assets/submissions/BV1UH4y1r75b.webp","title":"【DOTA2】《AR AR》——小象小象6.0（×）","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1UH4y1r75b/","duration":"02:43"},
- {"id":"BV1s32HzMEy2","title":"我死后 · 女主播尊重遗愿，给我的尸体上了个房管，我却骂她是心魔，变身地球大战太阳","kind":"竖屏长片","url":"https://www.bilibili.com/video/BV1s32HzMEy2/","duration":"46:18","image":"assets/submissions/BV1s32HzMEy2.webp"}
+ {"id":"BV1s32HzMEy2","title":"我死后 · 女主播尊重遗愿，给我的尸体上了个房管，我却骂她是心魔，变身地球大战太阳","kind":"竖屏长片","url":"https://www.bilibili.com/video/BV1s32HzMEy2/","duration":"46:18","image":"assets/submissions/BV1s32HzMEy2.webp"},
+ {"id":"BV1LtS7zQExQ","image":"assets/submissions/BV1LtS7zQExQ.webp","title":"猪考子钝评雅考子","kind":"动画短片","url":"https://www.bilibili.com/video/BV1LtS7zQExQ/","duration":"01:42"},
+ {"id":"BV1EKSnzYEzC","image":"assets/submissions/BV1EKSnzYEzC.webp","title":"猪考子钝评雅考子（2）","kind":"动画短片","url":"https://www.bilibili.com/video/BV1EKSnzYEzC/","duration":"00:56"}
 ];

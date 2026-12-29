@@ -105,7 +105,7 @@ F.views.story=()=>{
  '<a class="view-at" target="_blank" rel="noopener noreferrer"><span></span>'+icon('out')+'</a></div>'+
  '<div class="strip-slot"><a class="screen-tall" target="_blank" rel="noopener noreferrer">'+
  '<span class="vertical-still"></span><i>'+icon('play')+'</i></a></div>'+
- '<div class="film-stat"><div class="stat-line"><button class="stat-rank" data-action="archive" aria-label="按转发数查看全部选录">'+count+' 支选录中转发第 '+rank+icon('arrow')+'</button><time>'+window.selection62.day+'</time></div><dl>'+values+'</dl></div></div>'+
+ '<div class="film-stat"><div class="stat-line"><button class="stat-rank" data-action="archive" aria-label="按转发数查看全部投稿">'+count+' 支中转发第 '+rank+icon('arrow')+'</button><time data-bili-time>'+window.selection62.short+'</time></div><dl>'+values+'</dl></div></div>'+
  '<div class="long-seek"><div class="read-frame"><time>00:00</time><div class="film-rail"><i></i>'+
  '<input type="range" data-interactive min="0" max="'+last+'" step="1" value="0" aria-label="浏览长片画面，选择原片起点"></div><time>46:18</time></div>'+
  '<nav aria-label="长片场景">'+marks+'</nav></div></div>');
@@ -183,6 +183,11 @@ F.views.story=()=>{
     const k=Math.round(u*6),n=Math.round(start*6);
     if(Math.abs(u-start)<.036&&Math.abs(u-k/6)>.027)return u;
     return clamp((k===n&&Math.abs(u-start)>.052?n+dir:k)/6)
+ };
+ el.updateStats=()=>{
+   const rank=1+F.channel.posts.filter(x=>x.shares>source.shares).length;
+   $('.stat-rank',el).innerHTML=count+' 支中转发第 '+rank+icon('arrow');
+   $$('dl dd',el).forEach((n,i)=>{n.textContent=F.channel.display(source[F.channel.fields[i][0]])})
  };
  el.storyTime=()=>current;
  seek(0);
